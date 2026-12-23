@@ -39,6 +39,8 @@ Actions and route handlers stay thin: validate, check the role, then call a plai
 ## Git
 
 - Work on a branch; never commit to `main` directly. Commit or push only when asked.
+- Branch names are `<area>/<what>` in `kebab-case`. The area is where the work lives: `marketing`, `app`, `core`, `ui`, `db`, or `repo` for tooling, CI and this folder. Examples: `marketing/home-hero`, `app/onboarding`, `db/initial-schema`, `core/rules-engine`.
+- One branch does one thing and is short-lived. A change that spans areas takes the area of its main purpose.
 - One concern per commit. Subject in the imperative, 72 characters or fewer, no trailing full stop. The body says why, not what.
 - Never commit `.env*` files (except `.env.example`), keys, real customer data or anything under `node_modules`, `.next`, `dist` or `.astro`.
 - Do not rewrite published history or skip hooks.
