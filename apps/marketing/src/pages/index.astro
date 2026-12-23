@@ -1,0 +1,22 @@
+---
+import { Font } from "astro:assets";
+import icon from "@repo/ui/brand/mark-solid.svg?url";
+import "../styles/global.css";
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href={icon} />
+		<meta name="viewport" content="width=device-width" />
+		<title>Vetside</title>
+		<Font cssVariable="--font-figtree" />
+		<Font cssVariable="--font-newsreader" />
+		<Font cssVariable="--font-plex-mono" />
+	</head>
+	<body class="bg-background font-sans text-foreground">
+		<main class="p-8">
+			<h1 class="font-display text-4xl text-primary">Vetside marketing</h1>
+		</main>
+	</body>
+</html>

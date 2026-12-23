@@ -1,0 +1,91 @@
+/*
+ * The design system's single source of truth. Brand: Evergreen and Oat, with the stamp.
+ *
+ * Layer 1, brand: the only place a colour value is written. Rebranding or retuning means editing these blocks
+ * and nothing else. Dark mode overrides only the values that move.
+ * Layer 2, roles: what components use (bg-background, text-muted-foreground, border-input). Names follow shadcn/ui
+ * so its components work unchanged.
+ *
+ * Every text pair below is WCAG AA checked in both modes. Check any new pair before using it.
+ */
+
+/* Dark mode is opt-in: put class="dark" on <html>. dark: utilities follow the same switch. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --brand-ground: #f7f3ec; /* oat */
+  --brand-ground-2: #efe8dc;
+  --brand-paper: #ffffff;
+  --brand-ink: #13201c;
+  --brand-ink-2: #55625d;
+  --brand-primary: #1a5c4e; /* evergreen */
+  --brand-primary-hover: #12483d;
+  --brand-on-primary: #ffffff;
+  --brand-deep: #0a2621;
+  --brand-on-deep: #ffffff;
+  --brand-tint: #ddebe5; /* mint */
+  --brand-line: #e3dccf;
+  --brand-control: #857e70; /* 3:1 or more on ground and paper: input and control borders */
+  --brand-highlight: #f0c28e; /* apricot: small emphasis and foil stamps on dark panels */
+  --brand-on-highlight: #13201c;
+  --brand-danger: #b42318;
+  --brand-on-danger: #ffffff;
+  --brand-warning: #8a5a00;
+  --brand-warning-ground: #fcf0d8;
+}
+
+.dark {
+  color-scheme: dark;
+  --brand-ground: #0b1714;
+  --brand-ground-2: #101e1a;
+  --brand-paper: #12211d;
+  --brand-ink: #ecf2ef;
+  --brand-ink-2: #a3b3ad;
+  --brand-primary: #7cc7ad;
+  --brand-primary-hover: #93d4bc;
+  --brand-on-primary: #0b1714;
+  --brand-deep: #06100e;
+  --brand-on-deep: #ecf2ef;
+  --brand-tint: #1b3a32;
+  --brand-line: #223530;
+  --brand-control: #6f8079;
+  --brand-danger: #f28b7d;
+  --brand-on-danger: #0b1714;
+  --brand-warning: #f2cf8a;
+  --brand-warning-ground: #3a2a08;
+}
+
+@theme inline {
+  --color-background: var(--brand-ground);
+  --color-foreground: var(--brand-ink);
+  --color-muted: var(--brand-ground-2);
+  --color-muted-foreground: var(--brand-ink-2);
+  --color-card: var(--brand-paper);
+  --color-card-foreground: var(--brand-ink);
+  --color-popover: var(--brand-paper);
+  --color-popover-foreground: var(--brand-ink);
+  --color-primary: var(--brand-primary);
+  --color-primary-hover: var(--brand-primary-hover);
+  --color-primary-foreground: var(--brand-on-primary);
+  --color-secondary: var(--brand-tint);
+  --color-secondary-foreground: var(--brand-ink);
+  --color-accent: var(--brand-tint);
+  --color-accent-foreground: var(--brand-ink);
+  --color-highlight: var(--brand-highlight);
+  --color-highlight-foreground: var(--brand-on-highlight);
+  --color-inverse: var(--brand-deep);
+  --color-inverse-foreground: var(--brand-on-deep);
+  --color-destructive: var(--brand-danger);
+  --color-destructive-foreground: var(--brand-on-danger);
+  --color-warning: var(--brand-warning-ground);
+  --color-warning-foreground: var(--brand-warning);
+  --color-border: var(--brand-line);
+  --color-input: var(--brand-control);
+  --color-ring: var(--brand-primary);
+
+  /* Newsreader, Figtree, IBM Plex Mono. Each app sets the variables: next/font in apps/app, Astro fonts in apps/marketing. */
+  --font-display: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace; /* stamps, record labels and counters only */
+}
