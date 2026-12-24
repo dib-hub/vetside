@@ -1,0 +1,158 @@
+{
+  "app": {
+    "name": "Vetside",
+    "description": "Vetside owner app and clinic console.",
+    "homeTitle": "Vetside app",
+    "openConsole": "Open the clinic console"
+  },
+  "common": {
+    "close": "Close",
+    "tryAgain": "Try again",
+    "backToToday": "Back to Today",
+    "skipToContent": "Skip to content"
+  },
+  "error": {
+    "title": "This screen did not load",
+    "body": "Nothing was changed. Try again, and if it keeps happening tell your clinic admin."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The link may be old or typed wrong.",
+    "home": "Go to the start page"
+  },
+  "roles": {
+    "clinic_admin": "Clinic admin",
+    "vet": "Vet",
+    "nurse": "Nurse or tech",
+    "front_desk": "Front desk"
+  },
+  "species": {
+    "dog": "Dog",
+    "cat": "Cat",
+    "rabbit": "Rabbit",
+    "bird": "Bird",
+    "reptile": "Reptile",
+    "small_mammal": "Small mammal",
+    "other": "Other"
+  },
+  "visitMode": {
+    "video": "Video",
+    "in_person": "In clinic"
+  },
+  "status": {
+    "visit": {
+      "pending_payment": "Awaiting payment",
+      "booked": "Booked",
+      "checked_in": "Checked in",
+      "in_progress": "In progress",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "no_show": "No-show",
+      "expired": "Hold expired"
+    },
+    "intake": {
+      "not_started": "Intake not started",
+      "submitted": "Intake submitted",
+      "summary_ready": "Intake to approve",
+      "approved": "Intake approved",
+      "needs_info": "Intake waiting on owner"
+    },
+    "ownerSummary": {
+      "draft": "Summary to approve",
+      "approved": "Summary to send",
+      "sent": "Summary sent"
+    }
+  },
+  "console": {
+    "navigation": "Clinic console",
+    "openMenu": "Open menu",
+    "menuDescription": "Move between the screens your role can open.",
+    "demoNotice": "Demo with made-up data. Changes are not saved.",
+    "account": {
+      "label": "Account:",
+      "previewAs": "Preview as"
+    },
+    "screens": {
+      "today": "Today",
+      "calendar": "Calendar",
+      "intake": "Intake",
+      "patients": "Patients",
+      "vcpr": "VCPR tracker",
+      "follow-ups": "Follow-ups",
+      "referrals": "Referrals",
+      "reminders": "Reminders",
+      "messages": "Messages",
+      "reports": "Reports",
+      "settings": "Settings",
+      "visits": "Visit"
+    },
+    "noAccess": {
+      "title": "Your role can’t open {screen}",
+      "body": "You are signed in as {role}. Ask a clinic admin if you need this screen."
+    },
+    "notBuilt": {
+      "title": "{screen} is not built yet",
+      "body": "It comes in phase {phase} of the clinic plan."
+    }
+  },
+  "today": {
+    "loading": "Loading today’s visits…",
+    "metrics": {
+      "title": "Key numbers",
+      "careWonBack": "Care won back",
+      "careWonBackPeriod": "This month",
+      "noShowRate": "No-show rate",
+      "videoCompletion": "Video visits completed",
+      "intakeApprovedAsDrafted": "Intakes approved unedited",
+      "reminderConversion": "Reminders that led to a booking",
+      "lastThirtyDays": "Last 30 days"
+    },
+    "counters": {
+      "title": "Needs attention",
+      "intakes": "{count, plural, one {# intake to approve} other {# intakes to approve}}",
+      "summaries": "{count, plural, one {# summary to approve} other {# summaries to approve}}",
+      "followUps": "{count, plural, one {# follow-up due today} other {# follow-ups due today}}",
+      "messages": "{count, plural, one {# unread message} other {# unread messages}}"
+    },
+    "filters": {
+      "vet": "Vet",
+      "location": "Location",
+      "allVets": "All vets",
+      "allLocations": "All locations"
+    },
+    "board": {
+      "title": "Visits",
+      "shown": "{count, plural, one {# visit shown} other {# visits shown}}",
+      "columns": {
+        "upcoming": "Upcoming",
+        "waiting": "Waiting room",
+        "in_progress": "In progress",
+        "needs_approval": "Needs approval",
+        "done": "Done"
+      },
+      "emptyColumns": {
+        "upcoming": "No more visits today.",
+        "waiting": "Nobody is waiting.",
+        "in_progress": "No visit is running.",
+        "needs_approval": "Nothing to approve.",
+        "done": "No finished visits yet."
+      },
+      "emptyColumnFiltered": "None for these filters.",
+      "petDetails": "{species}, {breed}",
+      "owner": "Owner: {name}",
+      "ownerTime": "{time} for the owner",
+      "checkIn": "Check in",
+      "checkInLabel": "Check in {pet}",
+      "checkedIn": "{pet} is checked in and in the waiting room."
+    },
+    "noVisits": {
+      "title": "No visits today",
+      "body": "New bookings appear here as they come in."
+    },
+    "empty": {
+      "title": "No visits match these filters",
+      "body": "Try another vet or location.",
+      "clear": "Show all visits"
+    }
+  }
+}

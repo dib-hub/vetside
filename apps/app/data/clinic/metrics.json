@@ -1,0 +1,9 @@
+{
+  "careWonBack": { "amountCents": 486000, "currency": "USD" },
+  "noShowRate": 0.061,
+  "videoCompletion": 0.93,
+  "intakeApprovedAsDrafted": 0.78,
+  "reminderConversion": 0.34,
+  "followUpsDueToday": 3,
+  "unreadMessages": 5
+}
