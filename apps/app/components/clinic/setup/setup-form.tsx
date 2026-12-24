@@ -40,6 +40,7 @@ export function SetupForm<Input extends FieldValues, Output>({
   step,
   onSave,
   isSecondary = false,
+  saveLabel,
   children,
 }: {
   form: Form<Input, Output>;
@@ -48,6 +49,8 @@ export function SetupForm<Input extends FieldValues, Output>({
   onSave?: (values: Output) => void;
   /** For the second form on a screen, which has one primary button. */
   isSecondary?: boolean;
+  /** Says what is saved when the screen has more to save. */
+  saveLabel?: string;
   children: React.ReactNode;
 }) {
   const t = useTranslations("setup");
@@ -70,7 +73,7 @@ export function SetupForm<Input extends FieldValues, Output>({
       {children}
       <div className="flex flex-wrap items-center gap-4 border-t border-border pt-6">
         <Button type="submit" variant={isSecondary ? "outline" : "default"}>
-          {t(onboarding ? "saveAndContinue" : "save")}
+          {saveLabel ?? t(onboarding ? "saveAndContinue" : "save")}
         </Button>
         <p role="status" className="text-sm">
           {wasSaved && !isDirty && t("saved")}

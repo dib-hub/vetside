@@ -4,22 +4,28 @@ import auditLogJson from "@/data/clinic/audit-log.json";
 import availabilityJson from "@/data/clinic/availability.json";
 import clinicJson from "@/data/clinic/clinic.json";
 import importsJson from "@/data/clinic/imports.json";
+import intakesJson from "@/data/clinic/intakes.json";
 import invitesJson from "@/data/clinic/invites.json";
 import metricsJson from "@/data/clinic/metrics.json";
 import patientsJson from "@/data/clinic/patients.json";
+import plansJson from "@/data/clinic/plans.json";
 import recordsJson from "@/data/clinic/records.json";
+import ruleDecisionsJson from "@/data/clinic/rule-decisions.json";
 import rulesJson from "@/data/clinic/rules.json";
 import servicesJson from "@/data/clinic/services.json";
 import staffJson from "@/data/clinic/staff.json";
 import templatesJson from "@/data/clinic/templates.json";
 import timeOffJson from "@/data/clinic/time-off.json";
 import twoStepJson from "@/data/clinic/two-step.json";
+import vcprEventsJson from "@/data/clinic/vcpr-events.json";
+import visitNotesJson from "@/data/clinic/visit-notes.json";
 import visitsJson from "@/data/clinic/visits.json";
 import { ROLES } from "@/lib/auth/roles";
 import { dateInZone } from "./dates";
 import { IMPORT_FIELDS } from "./import";
 import { COUNTRIES, LICENSE_REGIONS } from "./regions";
 import { AVAILABILITY_MODES, COLLECT, CREDENTIALS, LANGUAGES, LATE_CANCEL_REFUNDS, SERVICE_MODES, SPECIES } from "./setup-schemas";
+import { DRUG_CLASSES, VISIT_PATHS } from "./visit-path";
 
 // The only file that reads the dummy JSON. The backend replaces these function bodies; screens stay as they are.
 
@@ -264,10 +270,111 @@ const ruleSchema = z.discriminatedUnion("key", [
   z.object({
     ...ruleFields,
     key: z.literal("in_person_drug_classes"),
-    value: z.array(z.enum(["antimicrobial", "antiparasitic", "controlled"])),
+    value: z.array(z.enum(DRUG_CLASSES)),
   }),
 ]);
 export type Rule = z.infer<typeof ruleSchema>;
+
+const intakeSummarySchema = z.object({
+  presentingProblem: z.string(),
+  duration: z.string(),
+  keyHistory: z.array(z.string()),
+  currentMeds: z.array(z.string()),
+  allergies: z.array(z.string()),
+  relevantItemIds: z.array(z.uuid()),
+  missingInfo: z.array(z.string()),
+  questionsForVet: z.array(z.string()),
+  /** AI drafts it only for owners who agreed to that. */
+  writtenBy: z.enum(["ai", "staff"]),
+  /** Staff changed the draft of the AI. */
+  isEdited: z.boolean(),
+});
+export type IntakeSummary = z.infer<typeof intakeSummarySchema>;
+
+/** Its status is on the visit. */
+const intakeSchema = z.object({
+  visitId: z.uuid(),
+  answers: z.object({
+    problem: z.string(),
+    since: z.string(),
+    eating: z.string(),
+    energy: z.string(),
+    stomach: z.string(),
+  }),
+  summary: intakeSummarySchema.nullable(),
+  approvedById: z.uuid().nullable(),
+  approvedAt: z.iso.datetime().nullable(),
+  /** What staff asked the owner to add, the oldest first. */
+  requests: z.array(z.object({ question: z.string(), askedAt: z.iso.datetime(), askedById: z.uuid() })),
+});
+export type Intake = z.infer<typeof intakeSchema>;
+
+const ownerSummarySchema = z.object({
+  headline: z.string(),
+  whatWeFound: z.string(),
+  whatToDo: z.array(z.string()),
+  watchFor: z.array(z.string()),
+  nextSteps: z.array(z.string()),
+});
+export type OwnerSummary = z.infer<typeof ownerSummarySchema>;
+
+const visitNoteSchema = z.object({
+  visitId: z.uuid(),
+  authorId: z.uuid(),
+  body: z.string(),
+  /** Its status is on the visit. */
+  ownerSummary: ownerSummarySchema.nullable(),
+  approvedById: z.uuid().nullable(),
+  sentAt: z.iso.datetime().nullable(),
+});
+export type VisitNote = z.infer<typeof visitNoteSchema>;
+
+const medicineSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  dose: z.string(),
+  frequency: z.string(),
+  durationDays: z.int(),
+  refills: z.int(),
+  drugClass: z.enum([...DRUG_CLASSES, "none"]),
+});
+export type Medicine = z.infer<typeof medicineSchema>;
+
+const planSchema = z.object({
+  visitId: z.uuid(),
+  medicines: z.array(medicineSchema),
+  nextCheckOn: z.iso.date().nullable(),
+  watchFor: z.array(z.string()),
+});
+export type Plan = z.infer<typeof planSchema>;
+
+const ruleDecisionSchema = z.object({
+  visitId: z.uuid(),
+  path: z.enum(VISIT_PATHS),
+  maxSupplyDays: z.int(),
+  maxRefills: z.int(),
+  blockedDrugClasses: z.array(z.enum(DRUG_CLASSES)),
+  reasons: z.array(
+    z.enum(["vet_not_licensed", "vcpr_valid", "video_starts_vcpr", "rx_allowed", "no_rx_rule", "no_class_rule", "not_checked"]),
+  ),
+  ruleIds: z.array(z.uuid()),
+  /** What a vet chose instead, each one stricter than the one before. */
+  stricter: z.array(
+    z.object({ path: z.enum(VISIT_PATHS), reason: z.string(), chosenById: z.uuid(), chosenAt: z.iso.datetime() }),
+  ),
+});
+export type RuleDecision = z.infer<typeof ruleDecisionSchema>;
+
+const vcprEventSchema = z.object({
+  id: z.uuid(),
+  patientId: z.uuid(),
+  vetId: z.uuid(),
+  kind: z.enum(["in_person_exam", "video_exam"]),
+  occurredOn: z.iso.date(),
+  /** Empty for an exam from before the clinic used the app. */
+  visitId: z.uuid().nullable(),
+});
+export type VcprEvent = z.infer<typeof vcprEventSchema>;
 
 const importRunSchema = z.object({
   id: z.uuid(),
@@ -358,6 +465,27 @@ export async function getAvailability() {
 
 export async function getTimeOff() {
   return z.array(timeOffSchema).parse(timeOffJson);
+}
+
+export async function getIntakes() {
+  return z.array(intakeSchema).parse(intakesJson);
+}
+
+export async function getVisitNotes() {
+  return z.array(visitNoteSchema).parse(visitNotesJson);
+}
+
+export async function getPlans() {
+  return z.array(planSchema).parse(plansJson);
+}
+
+/** One for every video visit. A visit in the clinic needs none. */
+export async function getRuleDecisions() {
+  return z.array(ruleDecisionSchema).parse(ruleDecisionsJson);
+}
+
+export async function getVcprEvents() {
+  return z.array(vcprEventSchema).parse(vcprEventsJson);
 }
 
 export async function getTodayMetrics() {

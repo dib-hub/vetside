@@ -1,0 +1,349 @@
+[
+  {
+    "visitId": "30000000-0000-4000-8000-000000000105",
+    "path": "telemedicine",
+    "maxSupplyDays": 0,
+    "maxRefills": 0,
+    "blockedDrugClasses": [],
+    "reasons": [
+      "vcpr_valid",
+      "no_rx_rule"
+    ],
+    "ruleIds": [
+      "90000000-0000-4000-8000-000000000003"
+    ],
+    "stricter": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000106",
+    "path": "telemedicine",
+    "maxSupplyDays": 0,
+    "maxRefills": 0,
+    "blockedDrugClasses": [],
+    "reasons": [
+      "vcpr_valid",
+      "no_rx_rule"
+    ],
+    "ruleIds": [
+      "90000000-0000-4000-8000-000000000003"
+    ],
+    "stricter": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000110",
+    "path": "telemedicine",
+    "maxSupplyDays": 0,
+    "maxRefills": 0,
+    "blockedDrugClasses": [],
+    "reasons": [
+      "vcpr_valid",
+      "no_rx_rule"
+    ],
+    "ruleIds": [
+      "90000000-0000-4000-8000-000000000003"
+    ],
+    "stricter": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000111",
+    "path": "telemedicine",
+    "maxSupplyDays": 0,
+    "maxRefills": 0,
+    "blockedDrugClasses": [],
+    "reasons": [
+      "vcpr_valid",
+      "no_rx_rule"
+    ],
+    "ruleIds": [
+      "90000000-0000-4000-8000-000000000003"
+    ],
+    "stricter": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000101",
+    "path": "telemedicine",
+    "maxSupplyDays": 0,
+    "maxRefills": 0,
+    "blockedDrugClasses": [],
+    "reasons": [
+      "vcpr_valid",
+      "no_rx_rule"
+    ],
+    "ruleIds": [
+      "90000000-0000-4000-8000-000000000003"
+    ],
+    "stricter": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000003",
+    "path": "telemedicine",
+    "maxSupplyDays": 0,
+    "maxRefills": 0,
+    "blockedDrugClasses": [],
+    "reasons": [
+      "vcpr_valid",
+      "no_rx_rule"
+    ],
+    "ruleIds": [
+      "90000000-0000-4000-8000-000000000003"
+    ],
+    "stricter": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000005",
+    "path": "telemedicine",
+    "maxSupplyDays": 0,
+    "maxRefills": 0,
+    "blockedDrugClasses": [],
+    "reasons": [
+      "vcpr_valid",
+      "no_rx_rule"
+    ],
+    "ruleIds": [
+      "90000000-0000-4000-8000-000000000003"
+    ],
+    "stricter": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000006",
+    "path": "telemedicine",
+    "maxSupplyDays": 0,
+    "maxRefills": 0,
+    "blockedDrugClasses": [],
+    "reasons": [
+      "vcpr_valid",
+      "no_rx_rule"
+    ],
+    "ruleIds": [
+      "90000000-0000-4000-8000-000000000003"
+    ],
+    "stricter": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000008",
+    "path": "telemedicine",
+    "maxSupplyDays": 0,
+    "maxRefills": 0,
+    "blockedDrugClasses": [],
+    "reasons": [
+      "vcpr_valid",
+      "no_rx_rule"
+    ],
+    "ruleIds": [
+      "90000000-0000-4000-8000-000000000003"
+    ],
+    "stricter": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000011",
+    "path": "telemedicine",
+    "maxSupplyDays": 0,
+    "maxRefills": 0,
+    "blockedDrugClasses": [],
+    "reasons": [
+      "vcpr_valid",
+      "no_rx_rule"
+    ],
+    "ruleIds": [
+      "90000000-0000-4000-8000-000000000003"
+    ],
+    "stricter": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000012",
+    "path": "telemedicine",
+    "maxSupplyDays": 0,
+    "maxRefills": 0,
+    "blockedDrugClasses": [],
+    "reasons": [
+      "vcpr_valid",
+      "no_rx_rule"
+    ],
+    "ruleIds": [
+      "90000000-0000-4000-8000-000000000003"
+    ],
+    "stricter": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000013",
+    "path": "prescribe_limited",
+    "maxSupplyDays": 14,
+    "maxRefills": 1,
+    "blockedDrugClasses": [
+      "antimicrobial",
+      "antiparasitic",
+      "controlled"
+    ],
+    "reasons": [
+      "video_starts_vcpr",
+      "rx_allowed",
+      "no_class_rule"
+    ],
+    "ruleIds": [
+      "90000000-0000-4000-8000-000000000004",
+      "90000000-0000-4000-8000-000000000007",
+      "90000000-0000-4000-8000-000000000008",
+      "90000000-0000-4000-8000-000000000009",
+      "90000000-0000-4000-8000-000000000005",
+      "90000000-0000-4000-8000-000000000006"
+    ],
+    "stricter": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000113",
+    "path": "telemedicine",
+    "maxSupplyDays": 0,
+    "maxRefills": 0,
+    "blockedDrugClasses": [],
+    "reasons": [
+      "vcpr_valid",
+      "no_rx_rule"
+    ],
+    "ruleIds": [
+      "90000000-0000-4000-8000-000000000003"
+    ],
+    "stricter": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000114",
+    "path": "prescribe_limited",
+    "maxSupplyDays": 14,
+    "maxRefills": 1,
+    "blockedDrugClasses": [
+      "antimicrobial",
+      "antiparasitic",
+      "controlled"
+    ],
+    "reasons": [
+      "video_starts_vcpr",
+      "rx_allowed",
+      "no_class_rule"
+    ],
+    "ruleIds": [
+      "90000000-0000-4000-8000-000000000004",
+      "90000000-0000-4000-8000-000000000007",
+      "90000000-0000-4000-8000-000000000008",
+      "90000000-0000-4000-8000-000000000009",
+      "90000000-0000-4000-8000-000000000005",
+      "90000000-0000-4000-8000-000000000006"
+    ],
+    "stricter": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000120",
+    "path": "telemedicine",
+    "maxSupplyDays": 0,
+    "maxRefills": 0,
+    "blockedDrugClasses": [],
+    "reasons": [
+      "vcpr_valid",
+      "no_rx_rule"
+    ],
+    "ruleIds": [
+      "90000000-0000-4000-8000-000000000003"
+    ],
+    "stricter": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000123",
+    "path": "telemedicine",
+    "maxSupplyDays": 0,
+    "maxRefills": 0,
+    "blockedDrugClasses": [],
+    "reasons": [
+      "vcpr_valid",
+      "no_rx_rule"
+    ],
+    "ruleIds": [
+      "90000000-0000-4000-8000-000000000003"
+    ],
+    "stricter": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000124",
+    "path": "telemedicine",
+    "maxSupplyDays": 0,
+    "maxRefills": 0,
+    "blockedDrugClasses": [],
+    "reasons": [
+      "vcpr_valid",
+      "no_rx_rule"
+    ],
+    "ruleIds": [
+      "90000000-0000-4000-8000-000000000003"
+    ],
+    "stricter": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000127",
+    "path": "telemedicine",
+    "maxSupplyDays": 0,
+    "maxRefills": 0,
+    "blockedDrugClasses": [],
+    "reasons": [
+      "vcpr_valid",
+      "no_rx_rule"
+    ],
+    "ruleIds": [
+      "90000000-0000-4000-8000-000000000003"
+    ],
+    "stricter": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000126",
+    "path": "advice",
+    "maxSupplyDays": 0,
+    "maxRefills": 0,
+    "blockedDrugClasses": [],
+    "reasons": [
+      "vet_not_licensed"
+    ],
+    "ruleIds": [],
+    "stricter": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000130",
+    "path": "telemedicine",
+    "maxSupplyDays": 0,
+    "maxRefills": 0,
+    "blockedDrugClasses": [],
+    "reasons": [
+      "vcpr_valid",
+      "no_rx_rule"
+    ],
+    "ruleIds": [
+      "90000000-0000-4000-8000-000000000003"
+    ],
+    "stricter": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000131",
+    "path": "telemedicine",
+    "maxSupplyDays": 0,
+    "maxRefills": 0,
+    "blockedDrugClasses": [],
+    "reasons": [
+      "vcpr_valid",
+      "no_rx_rule"
+    ],
+    "ruleIds": [
+      "90000000-0000-4000-8000-000000000003"
+    ],
+    "stricter": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000133",
+    "path": "telemedicine",
+    "maxSupplyDays": 0,
+    "maxRefills": 0,
+    "blockedDrugClasses": [],
+    "reasons": [
+      "vcpr_valid",
+      "no_rx_rule"
+    ],
+    "ruleIds": [
+      "90000000-0000-4000-8000-000000000003"
+    ],
+    "stricter": []
+  }
+]

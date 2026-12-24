@@ -370,5 +370,29 @@
     "confirmedOn": null,
     "endsOn": null,
     "file": null
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000029",
+    "patientId": "70000000-0000-4000-8000-000000000007",
+    "kind": "vaccine",
+    "date": "2027-01-12",
+    "name": "Rabies, 1 year",
+    "detail": "Next due Jan 12, 2028.",
+    "source": "clinic",
+    "confirmedOn": null,
+    "endsOn": null,
+    "file": null
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000030",
+    "patientId": "70000000-0000-4000-8000-000000000007",
+    "kind": "vaccine",
+    "date": "2027-01-12",
+    "name": "Distemper and parvo",
+    "detail": "Next due Jan 12, 2028.",
+    "source": "clinic",
+    "confirmedOn": null,
+    "endsOn": null,
+    "file": null
   }
 ]

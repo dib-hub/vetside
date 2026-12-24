@@ -4,6 +4,7 @@ import { MobileBar, QuickSearch, Sidebar } from "@/components/clinic/console-she
 import { IdleLock } from "@/components/clinic/idle-lock";
 import { QuickSearchProvider } from "@/components/clinic/quick-search";
 import { ScheduleProvider } from "@/components/clinic/schedule-context";
+import { VisitFilesProvider } from "@/components/clinic/visit-files";
 
 export default async function ConsoleLayout({ children }: { children: React.ReactNode }) {
   const t = await getTranslations();
@@ -30,7 +31,9 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
             </p>
           </header>
           <main id="main" tabIndex={-1} className="px-4 py-6 outline-none md:px-6">
-            <ScheduleProvider>{children}</ScheduleProvider>
+            <ScheduleProvider>
+              <VisitFilesProvider>{children}</VisitFilesProvider>
+            </ScheduleProvider>
           </main>
         </div>
         <Suspense fallback={null}>

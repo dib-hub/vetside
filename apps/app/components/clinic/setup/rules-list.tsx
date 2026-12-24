@@ -1,10 +1,11 @@
 import { ChevronRightIcon, CircleCheckIcon } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { getClinic, getPatients, getRules, type Rule } from "@/lib/clinic/data";
+import { getClinic, getPatients, getRules } from "@/lib/clinic/data";
 import { dateInZone } from "@/lib/clinic/dates";
 import { LICENSE_REGIONS, type RegionCode } from "@/lib/clinic/regions";
 import { CHECK_AGAIN_AFTER_DAYS, rulesFor } from "@/lib/clinic/rules";
+import { RuleAnswer } from "../rule-answer";
 import { FinishStep } from "./finish-step";
 
 /** The rules of the clinic's own region, and of every other region its patients live in. Read only. */
@@ -69,7 +70,7 @@ async function RegionRules({ rows }: { rows: ReturnType<typeof rulesFor> }) {
           <dt>{t(`questions.${key}`)}</dt>
           <dd className="min-w-0">
             <p className="font-medium tabular-nums">
-              {status === "verified" ? <Answer rule={rule} /> : t(`strictest.${key}`)}
+              {status === "verified" ? <RuleAnswer rule={rule} /> : t(`strictest.${key}`)}
             </p>
             {status === "stale" ? (
               <StatusBadge tone="attention">{t("stale", { date: day(rule.checkedOn) })}</StatusBadge>
@@ -98,20 +99,4 @@ async function RegionRules({ rows }: { rows: ReturnType<typeof rulesFor> }) {
       ))}
     </dl>
   );
-}
-
-async function Answer({ rule }: { rule: Rule }) {
-  const [t, format] = await Promise.all([getTranslations("rules"), getFormatter()]);
-  switch (rule.key) {
-    case "vcpr_validity":
-      return t("answers.validity", { inPerson: rule.value.inPersonMonths, video: rule.value.videoMonths });
-    case "rx_max_supply_days":
-      return t("answers.days", { count: rule.value });
-    case "rx_max_refills":
-      return t("answers.refills", { count: rule.value });
-    case "in_person_drug_classes":
-      return format.list(rule.value.map((drugClass) => t(`drugClasses.${drugClass}`)));
-    default:
-      return t(rule.value ? "answers.yes" : "answers.no");
-  }
 }

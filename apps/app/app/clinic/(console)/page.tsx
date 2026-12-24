@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { StaffOnly } from "@/components/clinic/staff-only";
 import { TodayBoard } from "@/components/clinic/today-board";
+import { TodayCounters } from "@/components/clinic/today-counters";
 import { Skeleton } from "@/components/ui/skeleton";
 import { can } from "@/lib/auth/roles";
 import { getStaff } from "@/lib/auth/session";
@@ -37,34 +37,6 @@ async function Today() {
     getTodayMetrics(),
   ]);
 
-  const counters = [
-    {
-      key: "intakes",
-      count: visits.filter((v) => v.intakeStatus === "summary_ready" && ["booked", "checked_in"].includes(v.status)).length,
-      href: "/clinic/intake",
-      visible: can(viewer.role, "intake.approve"),
-    },
-    {
-      key: "summaries",
-      count: visits.filter((v) => v.ownerSummaryStatus === "draft").length,
-      href: "#needs_approval",
-      visible: can(viewer.role, "owner_summaries.approve"),
-    },
-    {
-      key: "followUps",
-      count: metrics.followUpsDueToday,
-      href: "/clinic/follow-ups",
-      visible: can(viewer.role, "follow-ups.view"),
-    },
-    {
-      key: "messages",
-      count: metrics.unreadMessages,
-      href: "/clinic/messages",
-      visible: can(viewer.role, "messages.view"),
-    },
-  ] as const;
-  const openCounters = counters.filter((counter) => counter.visible && counter.count > 0);
-
   return (
     <div className="flex flex-col gap-8">
       <header>
@@ -82,25 +54,13 @@ async function Today() {
 
       <KeyNumbers metrics={metrics} />
 
-      {openCounters.length > 0 && (
-        <section aria-labelledby="counters-title" className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <h2 id="counters-title" className="w-full text-sm font-semibold sm:w-auto">
-            {t("today.counters.title")}
-          </h2>
-          <ul className="flex flex-wrap gap-2">
-            {openCounters.map(({ key, count, href }) => (
-              <li key={key}>
-                <Link
-                  href={href}
-                  className="inline-flex min-h-11 items-center rounded-md border border-input bg-card px-3 text-sm text-card-foreground transition-colors duration-150 ease-out outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring active:border-ring"
-                >
-                  {t(`today.counters.${key}`, { count })}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <TodayCounters
+        visits={visits}
+        followUps={can(viewer.role, "follow-ups.view") ? metrics.followUpsDueToday : 0}
+        messages={can(viewer.role, "messages.view") ? metrics.unreadMessages : 0}
+        canApproveIntake={can(viewer.role, "intake.approve")}
+        canApproveSummaries={can(viewer.role, "owner_summaries.approve")}
+      />
 
       <TodayBoard
         visits={visits}

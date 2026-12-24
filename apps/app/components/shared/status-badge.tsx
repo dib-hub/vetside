@@ -38,6 +38,13 @@ export const OWNER_SUMMARY_TONE: Record<Status<"ownerSummary">, Tone> = {
   sent: "good",
 };
 
+export const VCPR_TONE: Record<Status<"vcpr">, Tone> = {
+  none: "neutral",
+  valid: "good",
+  expiring: "attention",
+  expired: "danger",
+};
+
 export const LICENSE_TONE = { valid: "good", expiring: "attention", expired: "danger" } as const satisfies Record<string, Tone>;
 
 export const STRIPE_TONE = { not_connected: "attention", pending: "attention", active: "good" } as const satisfies Record<

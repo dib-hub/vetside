@@ -20,7 +20,7 @@ export function PatientProfile({ patient, today }: { patient: Patient; today: st
 
   const facts = [
     { label: t("profile.sex"), text: t(`profile.${sexGroup}.${sex}`) },
-    { label: t("profile.born"), text: bornOn ? day(bornOn) : t("profile.unknown"), extra: !deceasedOn && bornOn && <Age bornOn={bornOn} today={today} /> },
+    { label: t("profile.born"), text: bornOn ? day(bornOn) : t("profile.unknown"), extra: !deceasedOn && bornOn && <span className="block text-muted-foreground"><Age bornOn={bornOn} today={today} /></span> },
     ...(deceasedOn ? [{ label: t("profile.died"), text: day(deceasedOn) }] : []),
     { label: t("profile.weight"), text: format.number(weightKg, { style: "unit", unit: "kilogram", maximumFractionDigits: 2 }) },
     { label: t("profile.microchip"), text: microchip ? <span className="font-mono">{microchip}</span> : t("noMicrochip") },
@@ -95,12 +95,8 @@ export function PatientProfile({ patient, today }: { patient: Patient; today: st
   );
 }
 
-function Age({ bornOn, today }: { bornOn: string; today: string }) {
+export function Age({ bornOn, today }: { bornOn: string; today: string }) {
   const t = useTranslations("patients.profile");
   const months = monthsBetween(bornOn, today);
-  return (
-    <span className="block text-muted-foreground">
-      {months < 12 ? t("ageMonths", { count: months }) : t("ageYears", { count: Math.floor(months / 12) })}
-    </span>
-  );
+  return months < 12 ? t("ageMonths", { count: months }) : t("ageYears", { count: Math.floor(months / 12) });
 }

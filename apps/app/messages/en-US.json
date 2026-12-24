@@ -18,7 +18,11 @@
       "body": "You will lose everything filled in for it.",
       "cancel": "Keep it"
     },
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "stamp": {
+      "approved": "Approved · {date}",
+      "by": "{name}, {time}"
+    }
   },
   "error": {
     "title": "This screen did not load",
@@ -70,6 +74,12 @@
       "draft": "Summary to approve",
       "approved": "Summary to send",
       "sent": "Summary sent"
+    },
+    "vcpr": {
+      "none": "No relationship yet",
+      "valid": "Valid",
+      "expiring": "Expires soon",
+      "expired": "Expired"
     }
   },
   "auth": {
@@ -195,7 +205,8 @@
       "onboarding": "Clinic setup",
       "publish": "Publish your clinic page",
       "patient": "Patient",
-      "weekly-hours": "Weekly hours"
+      "weekly-hours": "Weekly hours",
+      "video-room": "Video room"
     },
     "noAccess": {
       "title": "Your role can’t open {screen}",
@@ -221,7 +232,7 @@
     },
     "counters": {
       "title": "Needs attention",
-      "intakes": "{count, plural, one {# intake to approve} other {# intakes to approve}}",
+      "intakes": "{count, plural, one {# intake to approve for today} other {# intakes to approve for today}}",
       "summaries": "{count, plural, one {# summary to approve} other {# summaries to approve}}",
       "followUps": "{count, plural, one {# follow-up due today} other {# follow-ups due today}}",
       "messages": "{count, plural, one {# unread message} other {# unread messages}}"
@@ -354,7 +365,25 @@
       "time": "Choose a time.",
       "samePlace": "The visit is already at this time. Choose another one.",
       "reason": "Enter the reason for the visit.",
-      "lastDay": "The last day cannot be before the first day."
+      "lastDay": "The last day cannot be before the first day.",
+      "presentingProblem": "Describe the problem.",
+      "howLong": "Enter how long it has been going on, or “Not applicable”.",
+      "question": "Enter your question for the owner.",
+      "path": "Choose a path.",
+      "pathReason": "Enter the reason. It stays with the visit.",
+      "medicineName": "Enter the medicine and its strength.",
+      "dose": "Enter how much to give, and how.",
+      "frequency": "Enter how often to give it.",
+      "supplyDays": "Enter 1 to 365 days.",
+      "refills": "Enter 0 to 12 refills.",
+      "drugClass": "Choose a drug class.",
+      "nextCheck": "Choose a day after the visit.",
+      "noPrescribing": "Remove this medicine. This visit does not allow prescribing.",
+      "supplyLimit": "This is more than the rules allow for this visit.",
+      "refillLimit": "This is more refills than the rules allow for this visit.",
+      "drugClassLimit": "The rules ask for an exam in person before this kind of medicine.",
+      "headline": "Enter a headline for the owner.",
+      "whatWeFound": "Tell the owner what you found."
     },
     "profile": {
       "logo": "Logo",
@@ -790,7 +819,7 @@
       "no": "No",
       "validity": "{inPerson, number} months after an exam in person, {video, number} months after a video exam",
       "days": "{count, plural, one {Up to # day} other {Up to # days}}",
-      "refills": "{count, plural, =0 {None} one {# refill} other {# refills}}"
+      "refills": "{count, plural, =0 {No refills} one {Up to # refill} other {Up to # refills}}"
     },
     "strictest": {
       "virtual_vcpr_allowed": "No",
@@ -983,7 +1012,9 @@
       "owner": "Owner",
       "reason": "Reason",
       "openPatient": "Open the patient record",
-      "move": "Move visit"
+      "move": "Move visit",
+      "range": "{from} to {to}",
+      "openVisit": "Open visit"
     },
     "unblock": {
       "open": "Open this time again",
@@ -1079,6 +1110,258 @@
       "noticeHint": "Hours between booking and the visit.",
       "ahead": "Farthest ahead",
       "aheadHint": "Days from today."
+    }
+  },
+  "intake": {
+    "queueAbout": "What owners said before their visits. A vet or nurse approves each summary before the visit.",
+    "shown": "{count, plural, one {# intake shown} other {# intakes shown}}",
+    "filters": {
+      "status": "Status",
+      "allStatuses": "All statuses"
+    },
+    "none": {
+      "title": "No intakes to prepare",
+      "body": "Every booked visit appears here with what its owner filled in.",
+      "calendar": "Open the calendar"
+    },
+    "empty": {
+      "title": "No intakes match these filters",
+      "body": "Try another status or vet.",
+      "clear": "Show all intakes"
+    },
+    "title": "Intake for {pet}",
+    "about": "{time}, {mode}, {vet}",
+    "summaryTitle": "Summary for the vet",
+    "answersTitle": "What the owner said",
+    "requestTitle": "Asked the owner",
+    "requestBy": "{name}, {time}",
+    "byAi": "AI drafted this from the owner’s answers and the confirmed record.",
+    "byAiToCheck": "AI drafted this from the owner’s answers and the confirmed record. Check it before you approve it.",
+    "byAiEdited": "AI drafted this, and your team changed it.",
+    "byStaff": "Your team wrote this.",
+    "aiPending": "AI is drafting the summary. A vet or nurse can also write it.",
+    "noAiConsent": "The owner did not agree to the use of AI, so a vet or nurse writes the summary from their answers.",
+    "notStarted": {
+      "title": "The owner has not filled this in yet",
+      "body": "Their answers appear here as soon as they send them."
+    },
+    "answers": {
+      "problem": "Main problem",
+      "since": "Since when",
+      "eating": "Eating and drinking",
+      "energy": "Energy",
+      "stomach": "Vomiting or diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Problem",
+      "duration": "How long",
+      "keyHistory": "History that matters",
+      "currentMeds": "Current medicines",
+      "allergies": "Allergies",
+      "missingInfo": "Still missing",
+      "questionsForVet": "Questions to ask",
+      "relevantItemIds": "Records to look at",
+      "noMedicines": "None listed here. Check the record and ask the owner.",
+      "noAllergies": "None listed here. Check the record and ask the owner before you prescribe."
+    },
+    "form": {
+      "lines": "One on each line.",
+      "recordsHint": "Tick what the vet should read before the visit.",
+      "record": "{kind}: {name}, {date}",
+      "save": "Save summary",
+      "cancel": "Cancel",
+      "unsaved": {
+        "title": "Leave this summary unsaved?",
+        "body": "Your changes to it are lost.",
+        "keep": "Keep editing",
+        "discard": "Discard changes"
+      }
+    },
+    "approve": "Approve",
+    "edit": "Edit",
+    "write": "Write summary",
+    "ask": {
+      "open": "Ask owner for more",
+      "title": "Ask {owner} for more",
+      "about": "The intake waits until the owner answers.",
+      "question": "Your question",
+      "hint": "Ask for facts or photos. Do not give advice here.",
+      "send": "Send question"
+    },
+    "done": {
+      "approved": "{pet}’s intake is approved.",
+      "saved": "The summary is saved. It still needs to be approved.",
+      "asked": "Your question is saved. This demo does not send the owner a message."
+    }
+  },
+  "visit": {
+    "title": "{pet}’s visit",
+    "about": "{time}, {service}, {vet}",
+    "livesIn": "Lives in {region}",
+    "tabs": {
+      "label": "Parts of the visit",
+      "visit": "Notes and plan",
+      "patient": "Patient",
+      "rules": "Rules"
+    },
+    "records": "Recent records",
+    "openRecord": "Open the full record",
+    "openIntake": "Open the intake",
+    "intakeNotApproved": "Shown here once a vet or nurse has approved it.",
+    "onlyHere": {
+      "title": "{pet}’s visit is only in this tab",
+      "body": "You booked it in this demo, so there is nothing to open yet. Try a visit that was there from the start.",
+      "back": "Open the calendar"
+    },
+    "notes": {
+      "title": "Visit notes",
+      "label": "Your notes",
+      "hint": "For your team. The owner only gets the summary a vet approves. Kept as you type.",
+      "none": "No notes yet.",
+      "by": "Started by {name}"
+    },
+    "plan": {
+      "title": "Plan",
+      "none": "No plan yet.",
+      "medicines": "Medicines",
+      "medicine": "Medicine {number, number}",
+      "addMedicine": "Add medicine",
+      "removeMedicine": "Remove medicine {number, number}",
+      "noMedicines": "No medicines.",
+      "noPrescribing": "The rules do not allow a prescription in this visit.",
+      "name": "Medicine and strength",
+      "nameHint": "For example: Carprofen 75 mg.",
+      "dose": "Dose",
+      "frequency": "How often",
+      "durationDays": "Days of supply",
+      "refills": "Refills",
+      "drugClass": "Drug class",
+      "otherClass": "None of these",
+      "nextCheckOn": "Next check",
+      "watchFor": "Watch for",
+      "watchForHint": "Signs that mean the owner should call you. One on each line.",
+      "doseLine": "{dose}. {frequency}.",
+      "supplyLine": "{days, plural, one {For # day} other {For # days}}, {refills, plural, =0 {no refills} one {# refill} other {# refills}}",
+      "unsaved": "Save your changes to the plan first.",
+      "pastLimits": "The plan goes past what the rules allow for this visit. Change it first.",
+      "save": "Save plan",
+      "allergies": "Allergies: {names}",
+      "noAllergies": "No confirmed allergies on record. Ask the owner before you prescribe.",
+      "unconfirmedAllergies": "Not confirmed by the owner: {names}",
+      "weight": "Weight on record: {weight}"
+    },
+    "rules": {
+      "title": "What the rules allow",
+      "inClinic": "This visit is in the clinic, so the limits for video visits do not apply.",
+      "paths": {
+        "prescribe_limited": {
+          "title": "Examine by video and prescribe",
+          "about": "You can examine, diagnose and prescribe within these limits."
+        },
+        "telemedicine": {
+          "title": "Examine by video, no prescribing",
+          "about": "You can examine, diagnose and advise, but not prescribe medicine."
+        },
+        "triage": {
+          "title": "Judge how urgent it is",
+          "about": "You can say how soon the pet needs to be seen, but not diagnose or treat."
+        },
+        "advice": {
+          "title": "General advice only",
+          "about": "You can explain and inform, but not judge this pet’s condition."
+        },
+        "in_person_required": {
+          "title": "Exam in the clinic needed",
+          "about": "This cannot be handled by video. The pet has to come in."
+        }
+      },
+      "supply": "Supply",
+      "refills": "Refills",
+      "inPersonOnly": "Only after an exam in person",
+      "noBlockedClasses": "None",
+      "chosenBy": "{name} chose: {path}",
+      "rulesAllowed": "The rules allowed: {path}.",
+      "why": "Why",
+      "reasons": {
+        "vet_not_licensed": "{vet} has no license for {region}, where the pet lives.",
+        "vcpr_valid": "The pet has a valid vet-client-patient relationship (VCPR).",
+        "video_starts_vcpr": "In {region}, a video visit can start the vet-client-patient relationship (VCPR).",
+        "rx_allowed": "{region} allows prescribing after a video visit, within limits.",
+        "no_rx_rule": "No checked rule allows prescribing by video in {region}, so the strictest answer counts.",
+        "no_class_rule": "No checked rule says which medicines need an exam in person in {region}, so all three drug classes do.",
+        "not_checked": "The rules were not checked for this vet on this day, so the strictest answer counts."
+      },
+      "rulesUsed": "{count, plural, one {# rule used} other {# rules used}}",
+      "open": "Choose stricter path",
+      "openAbout": "You cannot go back to a less strict path afterwards.",
+      "newPath": "New path",
+      "reason": "Reason",
+      "reasonHint": "It stays with the visit and is not shown to the owner.",
+      "choose": "Use this path",
+      "changed": "The path is now: {path}. This visit does not allow prescribing."
+    },
+    "vcpr": {
+      "title": "Relationship (VCPR)",
+      "inPerson": "Last exam in person",
+      "video": "Last video exam",
+      "validUntil": "Valid until",
+      "never": "None on record",
+      "noRule": "No checked rule says how long it lasts in {region}, so it counts as expired.",
+      "record": "Record in-person exam",
+      "recorded": "The exam in person is recorded.",
+      "confirm": {
+        "title": "Record an exam in person for {pet}?",
+        "body": "It counts from today for the vet-client-patient relationship, and you cannot take it back.",
+        "cancel": "Not now",
+        "record": "Record exam"
+      }
+    },
+    "actions": {
+      "start": "Start visit",
+      "complete": "Complete visit",
+      "room": "Open video room",
+      "completed": "The visit with {pet} is complete.",
+      "confirm": {
+        "title": "Complete the visit with {pet}?",
+        "body": "You can still change the notes and the plan until the owner summary is sent.",
+        "noExam": "No in-person exam is recorded for this visit, so the vet-client-patient relationship stays as it is.",
+        "cancel": "Not yet",
+        "sent": "The owner summary is already approved, so the notes and the plan stay as they are.",
+        "videoExam": "This also records a video exam for the vet-client-patient relationship."
+      },
+      "started": "The visit with {pet} has started."
+    },
+    "summary": {
+      "title": "Owner summary",
+      "aboutAi": "AI turns your notes and plan into a draft for {owner}. You change it, approve it and send it. This demo copies your notes instead of using AI.",
+      "aboutNoAi": "{owner} did not agree to the use of AI, so you write the summary yourself. The plan is filled in for you.",
+      "noneYet": "No vet has written the summary for {owner} yet.",
+      "generate": "Generate owner summary",
+      "write": "Write owner summary",
+      "needsNotes": "Write your visit notes first.",
+      "draftAi": "A draft from the visit notes and the plan. {owner} sees nothing until you approve it.",
+      "draftNoAi": "A draft. {owner} sees nothing until you approve it.",
+      "waitsForVet": "A draft. It waits for a vet to approve it.",
+      "headline": "Headline",
+      "whatWeFound": "What we found",
+      "medicines": "Medicines",
+      "noMedicines": "No medicines in the plan.",
+      "whatToDo": "What to do",
+      "watchFor": "Call us if you see",
+      "nextSteps": "Next steps",
+      "lines": "One on each line.",
+      "nextCheck": "Next check",
+      "save": "Save draft",
+      "saved": "Draft saved.",
+      "send": "Approve and send",
+      "confirm": {
+        "title": "Send this summary to {owner}?",
+        "body": "After this, the summary, the notes and the plan can no longer change. This demo sends no message.",
+        "cancel": "Keep editing",
+        "send": "Approve and send"
+      },
+      "fromPlanHint": "The medicines and the next check come from the plan. To change them, change the plan.",
+      "sentNow": "The summary for {owner} is approved."
     }
   }
 }

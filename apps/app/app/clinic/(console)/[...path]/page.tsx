@@ -17,8 +17,8 @@ export default function PlannedPage({ params }: PageProps<"/clinic/[...path]">) 
 async function PlannedScreen({ params }: Pick<PageProps<"/clinic/[...path]">, "params">) {
   const { path } = await params;
   const planned =
-    path.length === 2 && path[0] === "visits"
-      ? ({ key: "visits", capability: "visits.view", phase: 5 } as const)
+    path.length === 3 && path[0] === "visits" && path[2] === "room"
+      ? ({ key: "video-room", capability: "visits.run", phase: 6 } as const)
       : SCREENS.filter((screen) => "phase" in screen).find((screen) => screen.href === `/clinic/${path.join("/")}`);
   if (!planned) notFound();
 

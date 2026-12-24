@@ -13,7 +13,7 @@ Source: [build-spec.pdf](build-spec.pdf), mainly pages 1 to 3 and 5. Where this 
 | 2. Clinic setup | Onboarding, settings, staff | Done |
 | 3. Patients | Patient list, patient record, CSV import, rules | Done |
 | 4. Schedule | Today, calendar, weekly hours | Done |
-| 5. Intake and visits | Intake queue, visit workspace, owner summary | |
+| 5. Intake and visits | Intake queue, visit workspace, owner summary | Done |
 | 6. Video and payments | Video room, charges, refunds | |
 | 7. Continuity of care | VCPR tracker, estimates, follow-ups, referrals | |
 | 8. Outreach | Messages, reminders, notifications | |
@@ -75,18 +75,18 @@ apps/app/
         layout.tsx  error.tsx
         page.tsx                  Today
         [...path]/                "not built yet" page for planned screens
-        calendar/  calendar/availability/  intake/  patients/  patients/[id]/  vcpr/  visits/[id]/
+        calendar/  calendar/availability/  intake/  intake/[id]/  patients/  patients/[id]/  vcpr/  visits/[id]/
         follow-ups/  referrals/  reminders/  messages/  reports/
         settings/                 settings/[section], settings/staff/[id], settings/templates/[id]
       (focus)/                    no sidebar: onboarding/[step], visits/[id]/room
   components/
     ui/                           shadcn, trimmed to the design system
-    clinic/                       console only; calendar/ holds the schedule, setup/ the forms that settings and onboarding share
+    clinic/                       console only; one folder per area: calendar/, intake/, visits/, and setup/ for the forms that settings and onboarding share
     shared/                       used by console and owner app; auth/ holds the sign-in forms
   data/clinic/                    dummy JSON
   lib/
     auth/                         roles.ts, session.ts, idle.ts, schemas.ts
-    clinic/                       data.ts, screens.ts, board.ts, schedule.ts; setup.ts (sections and steps), setup-schemas.ts (one per form)
+    clinic/                       data.ts, screens.ts, board.ts, schedule.ts, visit-path.ts, vcpr.ts; setup.ts (sections and steps), setup-schemas.ts (one per form)
     actions/                      auth/, clinic/
   messages/                       en-US.json
   tests/e2e/
@@ -168,18 +168,33 @@ Settled while building:
 - Cancelling and marking a no-show first say what the owner gets back by the clinic's cancellation rule. No money moves before Phase 6.
 - Blocking time never cancels visits. The form says how many are in the way.
 - Only a vet marks a no-show, as spec page 6 says. A vet blocks only their own time; front desk and clinic admins block anyone's and edit the weekly hours.
-- Booking does not check the rules, the vet's licenses or the species they treat. That comes with the rules engine and the decision card in Phase 5.
+- Booking does not check the rules, the vet's licenses or the species they treat. That needs the rules engine.
 
 ## Phase 5. Intake and visits
 
-Data: `intakes.json`, `visit-notes.json`, `plans.json`, `rule-decisions.json`
+Data: `intakes.json`, `visit-notes.json`, `plans.json`, `rule-decisions.json`, `vcpr-events.json`. All on Thursday, January 14: Moose has an intake to approve, Willow lives in Arizona and may get a prescription by video within limits, Rocket is in a clinic visit that can be completed. Willow's visit on January 19 is with a vet who has no Arizona license. The owners of Juniper, Tank and Hazel did not agree to AI, so staff write those summaries.
 
-- [ ] Intake queue and detail: Approve, Edit, Ask owner for more
-- [ ] Visit workspace in three columns; side columns become tabs at 768px
-- [ ] Notes editor and plan builder, with the plan blocked when it breaks the rule limits
-- [ ] Rules decision card with "Choose stricter path" and a required reason
-- [ ] Owner summary: draft, edit, approve and send, for vets only
-- [ ] Record exam and complete visit
+- [x] Intake queue and detail: Approve, Edit, Ask owner for more
+- [x] Visit workspace in three columns; side columns become tabs at 768px
+- [x] Notes editor and plan builder, with the plan blocked when it breaks the rule limits
+- [x] Rules decision card with "Choose stricter path" and a required reason
+- [x] Owner summary: draft, edit, approve and send, for vets only
+- [x] Record exam and complete visit
+
+Settled while building:
+
+- An intake summary says who wrote it: AI, AI with changes by the team, or the team alone. Without the owner's consent to AI there is no draft, and staff write it.
+- The workspace shows an intake only after someone approved it. An approved intake can still be edited, and then needs a new approval.
+- Notes are kept as you type. The plan has its own save button, because it is checked against the limits. A visit cannot be completed while the plan is unsaved or past the limits.
+- The rules decision and its limits apply to video visits only. A stricter path needs a reason and cannot be undone.
+- A decision holds for one vet on one day. When a video visit moves to another vet or day, or has no decision, the strictest path applies until the rules are checked again. The demo cannot check them again.
+- A medicine group that no checked rule covers counts as "only after an exam in person".
+- Completing a video visit records a video exam, unless the path was triage, advice or "exam in the clinic". An exam in person is recorded with its own button.
+- The owner summary takes its medicines and the next check from the plan, so they cannot differ. It can be written once the visit has started. After it is sent, notes, plan and summary are read only.
+- Allergies and weight are repeated above the plan, including allergies the owner has not confirmed, labeled as such. The patient's column can be in another tab or scrolled away while someone prescribes.
+- "Generate owner summary" copies the notes and the plan. No AI runs, and no owner gets a message.
+- The decisions are rows in the dummy data. A test checks each one against the rule rows, the vet's licenses and the pet's VCPR.
+- "Create estimate" and "Create referral" join the workspace in Phase 7. The video room button opens a "not built yet" page until Phase 6.
 
 ## Phase 6. Video and payments
 
@@ -191,7 +206,7 @@ Data: `payments.json`
 
 ## Phase 7. Continuity of care
 
-Data: `vcpr.json`, `estimates.json`, `follow-ups.json`, `referrals.json`
+Data: `vcpr-events.json` (from Phase 5), `estimates.json`, `follow-ups.json`, `referrals.json`
 
 - [ ] VCPR tracker: table, filters, bulk "Send exam reminder"
 - [ ] Estimate builder
@@ -236,10 +251,11 @@ Data: `reports.json`, `subscription.json`
 | 7 | Can one person hold licenses in several regions? Page 3 has room for one number and one expiry date. | Yes, each region has its own number and date | Before the tables are built |
 | 8 | Arizona: page 7 says 14 days' supply and 1 refill. The law we link to (A.R.S. § 32-2240.03, read December 24, 2026) now allows 30 days and one 30-day renewal for most medicines. | 14 days and 1 refill, as the spec says | Before the rules engine |
 | 9 | Antimicrobials: California and Arizona both stop at 14 days after a video exam, without a refill. No rule key can hold that. | Not shown; the rules page says the law can say more | Before the rules engine |
-| 10 | Page 7 gives most states one or two rules and treats every missing one as the strictest answer. Read literally, California allows a video VCPR, yet "exam before telemedicine" is missing and so blocks it. Which missing keys may be ignored? | Literally: the rules page shows the strictest answer | Before the rules engine |
+| 10 | Page 7 gives most states one or two rules and treats every missing one as the strictest answer. Read literally, California allows a video VCPR, yet "exam before telemedicine" is missing and so blocks it. Which missing keys may be ignored? | Literally: no video visit in California may prescribe, because no rule row allows it. The demo shows this | Before the rules engine |
 | 11 | Do the shortest notice and "how far ahead" also hold for staff? Page 5 puts them on the calendar without saying. | No: they limit owners who book online, and staff can book any free time | Before the owner app |
 | 12 | How does an owner pay when staff book the visit? The spec only describes the owner's own booking. | The visit is booked at once; payment is settled in Phase 6 | Phase 6 |
 | 13 | Does the owner lose the deposit when the clinic itself cancels late? The spec has one rule for both. | Yes, by the same rule; staff can refund the rest in Phase 6 | Phase 6 |
+| 14 | Arizona: are the three rows we added right? They say a video exam can start a VCPR and allow a prescription, with an Arizona license. We took them from the law in decision 8; no lawyer has checked them. | Yes, as shown | Before the rules engine |
 
 ## Left for the backend
 
@@ -247,7 +263,7 @@ Not in this plan. Each screen above needs these before real use.
 
 - **Data and access:** Supabase tables, row-level security per role, sign-in with 2FA (including the `/auth/callback` page the email link opens), an idle lock the server enforces too, staff invites, audit log rows for every important write.
 - **Rules engine:** `decide(input, rules)` in `packages/core`, seeded with the verified rows on spec page 7, one test per row.
-- **Schedule:** checking again on the server that a time is free, double-booking protection, telling owners about a new time, live updates on Today.
+- **Schedule:** checking again on the server that a time is free, running the rules decision again when a visit moves, double-booking protection, telling owners about a new time, live updates on Today.
 - **Integrations:** Stripe Connect, charges and webhooks; Daily rooms and webhooks; Gemini tasks with personal details removed; Resend emails.
 - **Scheduled jobs:** AI queue, notifications, expired holds and links, nightly VCPR check.
 - **Files:** a short-lived link from a record item to the page it was read from.
@@ -262,6 +278,8 @@ The spec describes these but gives them nowhere to be stored:
 - `visits`: location, which the Today filter uses.
 - `availability`: `mode` needs a value for hours that take both kinds of visit; we use `any`.
 - `record_items`: the last day of a medicine, and when the owner confirmed an item. `rules`: the name of the source.
+- `pets`: the date of the weight, because an old weight means a wrong dose.
+- `intakes`: when it was approved, and the questions staff asked the owner. `rule_decisions`: which stricter path the vet chose, and when; it only has room for the reason and the person.
 - `follow_ups`: linked visit, close reason, call log.
 - `threads`: assigned staff member. Saved replies can be a kind of `templates`.
 - `referrals`: receiving clinic, needed for the incoming tab.

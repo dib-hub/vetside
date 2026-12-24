@@ -25,7 +25,8 @@ export function ItemList({
   addLabel: string;
   emptyText: string;
   error?: string;
-  onAdd: () => void;
+  /** Left out when nothing may be added. */
+  onAdd?: () => void;
   onRemove: (index: number) => void;
   children: (index: number) => React.ReactNode;
 }) {
@@ -50,10 +51,12 @@ export function ItemList({
           {children(index)}
         </fieldset>
       ))}
-      <Button ref={addButton} variant="outline" type="button" onClick={onAdd}>
-        <PlusIcon aria-hidden strokeWidth={1.5} />
-        {addLabel}
-      </Button>
+      {onAdd && (
+        <Button ref={addButton} variant="outline" type="button" onClick={onAdd}>
+          <PlusIcon aria-hidden strokeWidth={1.5} />
+          {addLabel}
+        </Button>
+      )}
       {items.length === 0 && error && <FieldError>{error}</FieldError>}
     </div>
   );

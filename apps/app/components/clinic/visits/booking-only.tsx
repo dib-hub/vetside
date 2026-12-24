@@ -1,0 +1,38 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { StatusBadge, VISIT_TONE } from "@/components/shared/status-badge";
+import type { Clinic, Service, Visit } from "@/lib/clinic/data";
+import type { Option } from "../filter";
+import { useVisit } from "../schedule-context";
+import { ScreenHeader } from "../screen-header";
+import { VisitFacts } from "../visit-facts";
+
+/** The visit for roles without medical records. The page sends them nothing clinical. */
+export function BookingOnly({
+  visit: saved,
+  vets,
+  services,
+  clinic,
+}: {
+  visit: Visit;
+  vets: Option[];
+  services: Service[];
+  clinic: Pick<Clinic, "timezone" | "locations">;
+}) {
+  const t = useTranslations();
+  const [visit] = useVisit(saved);
+  return (
+    <div className="flex max-w-xl flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <ScreenHeader
+          title={t("visit.title", { pet: visit.pet.name })}
+          back={{ href: "/clinic", label: t("console.screens.today") }}
+        />
+        <StatusBadge tone={VISIT_TONE[visit.status]}>{t(`status.visit.${visit.status}`)}</StatusBadge>
+      </div>
+      <VisitFacts visit={visit} vets={vets} services={services} clinic={clinic} />
+      <p className="text-sm text-muted-foreground">{t("patients.clinical.hidden")}</p>
+    </div>
+  );
+}

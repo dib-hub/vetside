@@ -53,7 +53,7 @@ export function ImageField({ label }: { label: string }) {
       <p id={hintId} className="text-sm text-muted-foreground">
         {t("imageHint")}
       </p>
-      <p role="status" className="text-sm wrap-break-word empty:hidden">
+      <p role="status" className="text-sm wrap-break-word empty:sr-only">
         {picture && t("imageChosen", { name: picture.name })}
       </p>
       {isRefused && <FieldError>{t("errors.image")}</FieldError>}

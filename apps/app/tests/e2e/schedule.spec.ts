@@ -73,8 +73,8 @@ test("a visit moves with the keyboard alone", async ({ page }) => {
   await visit(page, "Willow").focus();
   await page.keyboard.press("Enter");
   // The owner lives in Arizona.
-  await expect(panel(page)).toContainText(/1:30\s–\s1:50\sPM\sPST/);
-  await expect(panel(page)).toContainText(/2:30\s–\s2:50\sPM\sMST/);
+  await expect(panel(page)).toContainText("1:30 PM to 1:50 PM PST");
+  await expect(panel(page)).toContainText("2:30 PM to 2:50 PM MST");
   await panel(page).getByRole("button", { name: "Move visit" }).focus();
   await page.keyboard.press("Enter");
   await expect(panel(page).getByRole("heading", { name: "Move Willow’s visit" })).toBeVisible();

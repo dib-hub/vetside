@@ -49,6 +49,12 @@ export function useVisits(saved: Visit[]) {
   return [visits, saveVisit] as const;
 }
 
+/** One visit with the changes of this tab. */
+export function useVisit(saved: Visit) {
+  const [visits, saveVisit] = useVisits([saved]);
+  return [visits.find(({ id }) => id === saved.id) ?? saved, saveVisit] as const;
+}
+
 export function useAvailability(saved: AvailabilityRule[]) {
   const { availability, setAvailability } = useSchedule();
   return [availability ?? saved, setAvailability] as const;

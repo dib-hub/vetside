@@ -1,9 +1,10 @@
 import { BuildingIcon, VideoIcon } from "lucide-react";
 import Link from "next/link";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { INTAKE_TONE, OWNER_SUMMARY_TONE, StatusBadge, VISIT_TONE } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import type { Visit } from "@/lib/clinic/data";
+import { OwnerTime, useStartTime } from "./visit-time";
 
 export const MODE_ICON = { video: VideoIcon, in_person: BuildingIcon };
 
@@ -23,32 +24,20 @@ export function VisitCard({
   noShowButton?: React.ReactNode;
 }) {
   const t = useTranslations();
-  const format = useFormatter();
-  const isVideo = visit.mode === "video";
+  const startTime = useStartTime();
   const ModeIcon = MODE_ICON[visit.mode];
-  const startTime = (zone: string) =>
-    format.dateTime(new Date(visit.startsAt), {
-      hour: "numeric",
-      minute: "2-digit",
-      timeZone: zone,
-      timeZoneName: isVideo ? "short" : undefined,
-    });
 
   return (
     <article className="flex flex-col gap-2 rounded-md border border-border bg-card p-3 text-sm text-card-foreground">
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <time dateTime={visit.startsAt} className="font-medium tabular-nums">
-          {startTime(timeZone)}
+          {startTime(visit, timeZone)}
         </time>
         <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
           <ModeIcon aria-hidden strokeWidth={1.5} className="size-4" />
           {t(`visitMode.${visit.mode}`)}
         </span>
-        {isVideo && visit.ownerTimezone !== timeZone && (
-          <p className="w-full text-xs text-muted-foreground tabular-nums">
-            {t("today.board.ownerTime", { time: startTime(visit.ownerTimezone) })}
-          </p>
-        )}
+        <OwnerTime visit={visit} timeZone={timeZone} className="w-full text-xs" />
       </div>
 
       <div className="min-w-0">

@@ -6,6 +6,7 @@ import { toCents } from "./money";
 import { toE164 } from "./phone";
 import { COUNTRIES, LICENSE_REGIONS, subdivisionsOf } from "./regions";
 import { hasOnlyKnownFields } from "./template";
+import { DRUG_CLASSES, VISIT_PATHS, planProblems, type PrescribingLimits } from "./visit-path";
 
 // One schema per form, shared by the form and, later, its server action.
 // Every message is a key under "setup.errors"; errorKey() makes a wrong key a type error.
@@ -249,3 +250,61 @@ export const blockTimeSchema = z
     path: ["to"],
     error: errorKey("endTime"),
   });
+
+/** A list that is typed with one item on each line. */
+const lines = z
+  .string()
+  .max(2000, errorKey("tooLong"))
+  .transform((value) => value.split("\n").flatMap((line) => line.trim() || []));
+
+export const intakeSummarySchema = z.object({
+  presentingProblem: text(500, "presentingProblem"),
+  duration: text(100, "howLong"),
+  keyHistory: lines,
+  currentMeds: lines,
+  allergies: lines,
+  relevantItemIds: z.array(z.uuid()),
+  missingInfo: lines,
+  questionsForVet: lines,
+});
+
+export const askOwnerSchema = z.object({ question: text(2000, "question") });
+
+export const stricterPathSchema = z.object({
+  path: z.enum(VISIT_PATHS, errorKey("path")),
+  reason: text(500, "pathReason"),
+});
+
+export const MEDICINE_CLASSES = [...DRUG_CLASSES, "none"] as const;
+
+/** The plan of one visit, held to what the rules allow for it. */
+export const planSchemaFor = (limits: PrescribingLimits, visitDate: string) =>
+  z
+    .object({
+      medicines: z.array(
+        z.object({
+          id: z.uuid(),
+          name: text(100, "medicineName"),
+          dose: text(200, "dose"),
+          frequency: text(100, "frequency"),
+          durationDays: wholeNumber(1, 365, "supplyDays"),
+          refills: wholeNumber(0, 12, "refills"),
+          drugClass: z.string().pipe(z.enum(MEDICINE_CLASSES, errorKey("drugClass"))),
+        }),
+      ),
+      nextCheckOn: z.literal("").or(daySchema.refine((day) => day > visitDate, errorKey("nextCheck"))),
+      watchFor: lines,
+    })
+    .superRefine(({ medicines }, ctx) => {
+      for (const { index, field, error } of planProblems(medicines, limits)) {
+        ctx.addIssue({ code: "custom", path: ["medicines", index, field], message: errorKey(error) });
+      }
+    });
+
+export const ownerSummarySchema = z.object({
+  headline: text(150, "headline"),
+  whatWeFound: text(2000, "whatWeFound"),
+  whatToDo: lines,
+  watchFor: lines,
+  nextSteps: lines,
+});

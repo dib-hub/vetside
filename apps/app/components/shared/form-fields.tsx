@@ -83,14 +83,31 @@ export function SelectField({ label, hint, error, isOptional, ...props }: React.
 }
 
 /** One checkbox or radio button with its label. */
-export function ChoiceField({ label, className, ...props }: React.ComponentProps<"input"> & { label: string }) {
+export function ChoiceField({
+  label,
+  hint,
+  className,
+  ...props
+}: React.ComponentProps<"input"> & { label: string; hint?: string }) {
   return (
-    <label className={cn("flex min-h-11 items-center gap-3 hover:text-primary active:text-primary-hover", className)}>
+    <label
+      className={cn(
+        "flex min-h-11 gap-3 hover:text-primary active:text-primary-hover",
+        hint ? "items-start py-2" : "items-center",
+        className,
+      )}
+    >
       <input
-        className="size-5 shrink-0 accent-primary outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50"
+        className={cn(
+          "size-5 shrink-0 accent-primary outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50",
+          hint && "mt-0.5",
+        )}
         {...props}
       />
-      {label}
+      <span className="min-w-0">
+        {label}
+        {hint && <span className="block text-sm text-muted-foreground">{hint}</span>}
+      </span>
     </label>
   );
 }

@@ -26,6 +26,11 @@
         "region": "US-CA",
         "number": "DEMO-2041",
         "expiresOn": "2028-03-31"
+      },
+      {
+        "region": "US-AZ",
+        "number": "DEMO-7713",
+        "expiresOn": "2027-10-31"
       }
     ],
     "species": [

@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import type { AvailabilityRule, Clinic, Service, TimeOff, Visit } from "@/lib/clinic/data";
 import { dateInZone, timeInZone } from "@/lib/clinic/dates";
 import type { Option } from "../filter";
+import { SidePanel } from "../side-panel";
 import { BlockTimeForm } from "./block-time-form";
-import { SidePanel } from "./side-panel";
 import { VisitDetails } from "./visit-details";
 import { type Place, VisitForm } from "./visit-form";
 

@@ -114,7 +114,7 @@ export function ImportManager({
                 }}
               />
             </div>
-            <p role="status" className="text-sm empty:hidden">
+            <p role="status" className="text-sm empty:sr-only">
               {isReading && t("imports.file.reading")}
             </p>
             {error && <FieldError>{t(`imports.file.errors.${error}`)}</FieldError>}
