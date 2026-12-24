@@ -12,7 +12,7 @@ export const SCREENS = [
   { key: "reminders", href: "/clinic/reminders", capability: "reminders.view", phase: 8 },
   { key: "messages", href: "/clinic/messages", capability: "messages.view", phase: 8 },
   { key: "reports", href: "/clinic/reports", capability: "reports.view", phase: 9 },
-  { key: "settings", href: "/clinic/settings", capability: "settings.view", phase: 2 },
+  { key: "settings", href: "/clinic/settings", capability: "settings.view" },
 ] as const satisfies readonly { key: string; href: string; capability: Capability; phase?: number }[];
 
 export type ScreenKey = (typeof SCREENS)[number]["key"];

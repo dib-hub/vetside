@@ -5,7 +5,9 @@ import { StateMessage } from "@/components/shared/state-message";
 import { Button } from "@/components/ui/button";
 import { can, type Capability } from "@/lib/auth/roles";
 import { getStaff } from "@/lib/auth/session";
-import type { ScreenKey } from "@/lib/clinic/screens";
+import type messages from "@/messages/en-US.json";
+
+export type ScreenName = keyof typeof messages.console.screens;
 
 /** Wrap every console page's content in this. Without the capability the children never render, so their data is never sent. */
 export async function StaffOnly({
@@ -14,13 +16,15 @@ export async function StaffOnly({
   children,
 }: {
   capability: Capability;
-  screen: ScreenKey | "visits";
+  screen: ScreenName;
   children: React.ReactNode;
 }) {
   const staff = await getStaff();
-  if (can(staff.role, capability)) return children;
+  return can(staff.role, capability) ? children : <NoAccess screen={screen} />;
+}
 
-  const t = await getTranslations();
+export async function NoAccess({ screen }: { screen: ScreenName }) {
+  const [staff, t] = await Promise.all([getStaff(), getTranslations()]);
   return (
     <StateMessage
       icon={LockIcon}

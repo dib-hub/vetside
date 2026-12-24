@@ -10,7 +10,7 @@ Source: [build-spec.pdf](build-spec.pdf), mainly pages 1 to 3 and 5. Where this 
 | --- | --- | --- |
 | 0. Foundation | Components, translations, tests | Done |
 | 1. Access | Console layout, role-based screens, sign-in screens | Done, except the clinic switcher |
-| 2. Clinic setup | Onboarding, settings, staff | |
+| 2. Clinic setup | Onboarding, settings, staff | Done; import and rules steps come in phase 3 |
 | 3. Patients | Patient list, patient record, CSV import, rules | |
 | 4. Schedule | Today, calendar, availability | Today done |
 | 5. Intake and visits | Intake queue, visit workspace, owner summary | |
@@ -56,6 +56,7 @@ Limits that hold everywhere:
 
 - Only a vet approves an owner summary or a reminder protocol, or changes a rule decision, and only to a stricter path.
 - Front desk never edits clinical notes or plans.
+- Only a clinic admin changes roles and licenses, and nobody changes their own role.*
 
 `lib/auth/roles.ts` turns this table into named capabilities such as `reports.view`. Screens ask `can(role, "reports.view")` and never compare role names. Every page wraps its content in `<StaffOnly>`, so a forbidden page never renders its data.
 
@@ -75,22 +76,23 @@ apps/app/
         page.tsx                  Today
         [...path]/                "not built yet" page for planned screens
         calendar/  intake/  patients/  patients/[id]/  vcpr/  visits/[id]/
-        follow-ups/  referrals/  reminders/  messages/  reports/  settings/
-      (focus)/                    no sidebar: onboarding, visits/[id]/room
+        follow-ups/  referrals/  reminders/  messages/  reports/
+        settings/                 settings/[section], settings/staff/[id], settings/templates/[id]
+      (focus)/                    no sidebar: onboarding/[step], visits/[id]/room
   components/
     ui/                           shadcn, trimmed to the design system
-    clinic/                       console only
+    clinic/                       console only; setup/ holds the forms that settings and onboarding share
     shared/                       used by console and owner app; auth/ holds the sign-in forms
   data/clinic/                    dummy JSON
   lib/
     auth/                         roles.ts, session.ts, idle.ts, schemas.ts
-    clinic/                       data.ts, screens.ts, board.ts
+    clinic/                       data.ts, screens.ts, board.ts; setup.ts (sections and steps), setup-schemas.ts (one per form)
     actions/                      auth/, clinic/
   messages/                       en-US.json
   tests/e2e/
 ```
 
-To build a planned screen: add its `page.tsx`, which takes over from `[...path]`, and remove its `phase` from `lib/clinic/screens.ts`.
+To build a planned screen: add its `page.tsx`, which takes over from `[...path]`, and remove its `phase` from `lib/clinic/screens.ts`. For a settings section, remove `phase` in `lib/clinic/setup.ts` and add the section to `components/clinic/setup/setup-section.tsx`.
 
 ## Done, for every phase
 
@@ -123,17 +125,17 @@ Data: `invites.json`, `two-step.json`; email and two-step status in `staff.json`
 
 ## Phase 2. Clinic setup
 
-Data: `services.json`, `templates.json`, `audit-log.json`; more fields in `clinic.json` and `staff.json`
+Data: `services.json`, `templates.json`, `audit-log.json`; more fields in `clinic.json` and `staff.json`. Open Settings as Dana Whitfield, or `/clinic/onboarding`. The demo clinic has every required step except the emergency partner, so setup can be finished and published.
 
-- [ ] Onboarding checklist with progress: profile, locations and hours, services, staff, payments, ER partner, import, rules, publish
-- [ ] Settings pages that share the onboarding forms
-- [ ] Staff list and profile: credentials, licence regions and expiry, species, languages, "Show on clinic page"
-- [ ] Templates editor
-- [ ] Audit log with person, item and date filters
+- [x] Onboarding checklist with progress: profile, locations and hours, services, staff, payments, ER partner, import, rules, publish. Import and rules say "Not built yet" until phase 3, so publishing does not wait for them
+- [x] Settings pages that share the onboarding forms
+- [x] Staff list and profile: credentials, licence regions and expiry, species, languages, "Show on clinic page"
+- [x] Templates editor
+- [x] Audit log with person, item and date filters
 
 ## Phase 3. Patients
 
-Data: `patients.json`, `records.json`, `rules.json`
+Data: `patients.json`, `records.json`, `rules.json`. The import and rules pages also complete their onboarding steps; decide then whether publishing requires them.
 
 - [ ] Patient list: search by pet, owner, phone or microchip
 - [ ] Patient record: profile, consents, and a timeline labelled by source; unconfirmed items never look like fact
@@ -212,6 +214,9 @@ Data: `reports.json`, `subscription.json`
 | 2 | Can one person be both clinic admin and vet? | Yes, but the screens show one role at a time | Phase 2 |
 | 3 | Are the cells marked * in the access table right? | Yes, until the pilot clinic says otherwise | Phase 2 |
 | 4 | How does someone sign in after losing the phone with their authenticator app? The spec does not say. | Nothing yet: the code screen offers no help | Before real use |
+| 5 | What are the refund choices after the free cancellation time? The spec asks for a refund rule but lists none. | Keep the deposit, refund nothing or refund everything | Phase 6 |
+| 6 | How does a clinic remove someone who has left? The spec does not say. | Nothing yet: a clinic admin can change a role but not remove a person | Before real use |
+| 7 | Can one person hold licenses in several regions? Page 3 has room for one number and one expiry date. | Yes, each region has its own number and date | Before the tables are built |
 
 ## Left for the backend
 
@@ -227,7 +232,9 @@ Not in this plan. Each screen above needs these before real use.
 The spec describes these but gives them nowhere to be stored:
 
 - Staff invites, and a queue for AI jobs.
-- `clinics`: `plan_status`. Logo, phone, email, ER partner and booking limits can go in `settings`.
+- `clinic_members`: a license number and expiry date for each region (decision 7), and a photo.
+- `clinic_locations` and `templates`: a name.
+- `clinics`: `plan_status`. Logo, phone, email, ER partner, booking limits, currency, refund rule and "page published" can go in `settings`.
 - `visits`: location, which the Today filter uses.
 - `follow_ups`: linked visit, close reason, call log.
 - `threads`: assigned staff member. Saved replies can be a kind of `templates`.

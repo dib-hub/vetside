@@ -1,0 +1,153 @@
+import { z } from "zod";
+import { ROLES } from "@/lib/auth/roles";
+import { emailSchema } from "@/lib/auth/schemas";
+import type messages from "@/messages/en-US.json";
+import { toCents } from "./money";
+import { toE164 } from "./phone";
+import { COUNTRIES, LICENSE_REGIONS, subdivisionsOf } from "./regions";
+import { hasOnlyKnownFields } from "./template";
+
+// One schema per form, shared by the form and, later, its server action.
+// Every message is a key under "setup.errors"; errorKey() makes a wrong key a type error.
+export type SetupError = keyof typeof messages.setup.errors;
+const errorKey = (key: SetupError): string => key;
+
+const text = (max: number, key: SetupError) => z.string().trim().min(1, errorKey(key)).max(max, errorKey("tooLong"));
+const wholeNumber = (min: number, max: number, key: SetupError) =>
+  z
+    .string()
+    .trim()
+    .regex(/^\d+$/, errorKey(key))
+    .transform(Number)
+    .pipe(z.number().min(min, errorKey(key)).max(max, errorKey(key)));
+const phone = z.string().transform((value, ctx) => {
+  const number = toE164(value);
+  if (number) return number;
+  ctx.addIssue({ code: "custom", message: errorKey("phone") });
+  return z.NEVER;
+});
+const cents = z.string().transform((value, ctx) => {
+  const amount = toCents(value);
+  if (amount !== null) return amount;
+  ctx.addIssue({ code: "custom", message: errorKey("amount") });
+  return z.NEVER;
+});
+const email = z.string().transform((value, ctx) => {
+  const address = emailSchema.safeParse(value);
+  if (address.success) return address.data;
+  ctx.addIssue({ code: "custom", message: errorKey("email") });
+  return z.NEVER;
+});
+
+export const clinicProfileSchema = z
+  .object({
+    name: text(100, "clinicName"),
+    slug: z.string().trim().regex(/^(?=.{3,50}$)[a-z0-9]+(-[a-z0-9]+)*$/, errorKey("slug")),
+    country: z.enum(COUNTRIES),
+    subdivision: z.string(),
+    timezone: z.string().min(1, errorKey("timezone")),
+    phone,
+    email,
+  })
+  .refine(({ country, subdivision }) => subdivisionsOf(country).length === 0 || subdivisionsOf(country).some((code) => code === subdivision), {
+    path: ["subdivision"],
+    error: errorKey("subdivision"),
+    // Runs even when another field is wrong, so every problem shows at once.
+    when: () => true,
+  });
+
+export const dayHoursSchema = z
+  .object({ isOpen: z.boolean(), from: z.string(), to: z.string() })
+  .refine(({ isOpen, from, to }) => !isOpen || (from !== "" && to !== "" && from < to), {
+    path: ["to"],
+    error: errorKey("hours"),
+  });
+
+export const locationsSchema = z.object({
+  locations: z
+    .array(
+      z.object({
+        id: z.uuid(),
+        name: text(60, "locationName"),
+        address: text(200, "address"),
+        phone,
+        hours: z.array(dayHoursSchema).length(7),
+      }),
+    )
+    .min(1, errorKey("noLocations")),
+});
+
+export const SERVICE_MODES = ["video", "in_person"] as const;
+
+export const servicesSchema = z.object({
+  services: z
+    .array(
+      z
+        .object({
+          id: z.uuid(),
+          name: text(60, "serviceName"),
+          mode: z.enum(SERVICE_MODES),
+          durationMin: wholeNumber(5, 240, "duration"),
+          priceCents: cents,
+          depositCents: cents,
+          bufferMin: wholeNumber(0, 120, "buffer"),
+        })
+        .refine(({ priceCents, depositCents }) => depositCents <= priceCents, {
+          path: ["depositCents"],
+          error: errorKey("deposit"),
+        }),
+    )
+    .min(1, errorKey("noServices")),
+});
+
+export const COLLECT = ["at_booking", "after_visit"] as const;
+export const LATE_CANCEL_REFUNDS = ["keep_deposit", "none", "full"] as const;
+
+export const paymentsSchema = z.object({
+  collect: z.enum(COLLECT),
+  cancellationCutoffHours: wholeNumber(0, 168, "cutoff"),
+  lateCancelRefund: z.enum(LATE_CANCEL_REFUNDS),
+  paymentPlanLinks: z.array(
+    z.object({ name: text(60, "linkName"), url: z.url({ protocol: /^https$/, error: errorKey("link") }) }),
+  ),
+});
+
+export const erPartnerSchema = z.object({ name: text(100, "erName"), phone, address: text(200, "address") });
+
+const licensesSchema = z
+  .array(
+    z.object({
+      region: z.string().pipe(z.enum(LICENSE_REGIONS, errorKey("region"))),
+      number: text(40, "licenseNumber"),
+      expiresOn: z.iso.date({ error: errorKey("licenseExpiry") }),
+    }),
+  )
+  .superRefine((licenses, ctx) => {
+    licenses.forEach(({ region }, index) => {
+      if (licenses.findIndex((license) => license.region === region) < index) {
+        ctx.addIssue({ code: "custom", path: [index, "region"], message: errorKey("sameRegion") });
+      }
+    });
+  });
+
+export const CREDENTIALS = ["DVM", "RVT", "VN"] as const;
+export const SPECIES = ["dog", "cat", "rabbit", "bird", "reptile", "small_mammal", "other"] as const;
+export const LANGUAGES = ["en", "es", "fr", "de", "nl", "pt", "cs", "da", "zh", "vi", "ko", "tl", "ar", "hi"] as const;
+
+export const staffProfileSchema = z.object({
+  fullName: text(100, "fullName"),
+  role: z.enum(ROLES),
+  credentials: z.enum([...CREDENTIALS, ""]),
+  licenses: licensesSchema,
+  species: z.array(z.enum(SPECIES)),
+  languages: z.array(z.enum(LANGUAGES)),
+  bio: z.string().trim().max(2000, errorKey("tooLong")),
+  showOnPage: z.boolean(),
+});
+
+export const staffInviteSchema = z.object({ email, role: z.enum(ROLES), licenses: licensesSchema });
+
+const templateText = (max: number, key: SetupError) =>
+  text(max, key).refine(hasOnlyKnownFields, errorKey("templateField"));
+
+export const templateSchema = z.object({ subject: templateText(150, "subject"), body: templateText(2000, "body") });

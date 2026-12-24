@@ -1,17 +1,14 @@
 "use client";
 
 import { CalendarOffIcon, SearchXIcon } from "lucide-react";
-import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { StateMessage } from "@/components/shared/state-message";
 import { Button } from "@/components/ui/button";
-import { NativeSelect } from "@/components/ui/native-select";
 import { BOARD_COLUMNS, boardColumn } from "@/lib/clinic/board";
 import type { Visit } from "@/lib/clinic/data";
+import { Filter, type Option, useUrlFilters } from "./filter";
 import { VisitCard, visitLinkId } from "./visit-card";
-
-type Option = { id: string; name: string };
 
 const VET_FILTER_ID = "filter-vet";
 
@@ -29,7 +26,7 @@ export function TodayBoard({
   canCheckIn: boolean;
 }) {
   const t = useTranslations("today");
-  const searchParams = useSearchParams();
+  const [filters, setFilters] = useUrlFilters();
   // shortcut: check-ins live in this tab only, replace with the check-in action when the backend exists.
   const [checkedIn, setCheckedIn] = useState<Visit[]>([]);
   const lastCheckedIn = checkedIn.at(-1);
@@ -39,8 +36,8 @@ export function TodayBoard({
     if (lastCheckedIn) document.getElementById(visitLinkId(lastCheckedIn.id))?.focus();
   }, [lastCheckedIn]);
 
-  const vetId = vets.find((vet) => vet.id === searchParams.get("vet"))?.id ?? "";
-  const locationId = locations.find((location) => location.id === searchParams.get("location"))?.id ?? "";
+  const vetId = vets.find((vet) => vet.id === filters.get("vet"))?.id ?? "";
+  const locationId = locations.find((location) => location.id === filters.get("location"))?.id ?? "";
 
   const isFiltered = Boolean(vetId || locationId);
 
@@ -50,17 +47,6 @@ export function TodayBoard({
   const shown = boardVisits.filter(
     (visit) => (!vetId || visit.vetId === vetId) && (!locationId || visit.locationId === locationId),
   );
-
-  function setFilters(next: Record<string, string>) {
-    // Not `searchParams`: it lags behind, and a second quick change would drop the first.
-    const params = new URLSearchParams(window.location.search);
-    for (const [name, value] of Object.entries(next)) {
-      if (value) params.set(name, value);
-      else params.delete(name);
-    }
-    // Filtering needs nothing from the server, so only the URL changes.
-    window.history.replaceState(null, "", params.size > 0 ? `?${params}` : window.location.pathname);
-  }
 
   function clearFilters() {
     setFilters({ vet: "", location: "" });
@@ -154,37 +140,5 @@ export function TodayBoard({
         </div>
       )}
     </section>
-  );
-}
-
-function Filter({
-  id,
-  label,
-  allLabel,
-  options,
-  value,
-  onChange,
-}: {
-  id: string;
-  label: string;
-  allLabel: string;
-  options: Option[];
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <div className="flex min-w-36 flex-1 flex-col gap-1 sm:w-44 sm:flex-none">
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-      </label>
-      <NativeSelect id={id} value={value} onChange={(event) => onChange(event.target.value)}>
-        <option value="">{allLabel}</option>
-        {options.map((option) => (
-          <option key={option.id} value={option.id}>
-            {option.name}
-          </option>
-        ))}
-      </NativeSelect>
-    </div>
   );
 }

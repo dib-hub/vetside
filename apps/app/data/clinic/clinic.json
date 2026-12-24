@@ -1,9 +1,113 @@
 {
   "name": "Harbor Lane Veterinary",
+  "slug": "harbor-lane",
+  "country": "US",
+  "subdivision": "US-CA",
   "timezone": "America/Los_Angeles",
+  "phone": "+14155550132",
+  "email": "hello@harborlane.example",
   "now": "2027-01-14T18:35:00Z",
   "locations": [
-    { "id": "10000000-0000-4000-8000-000000000001", "name": "Mission" },
-    { "id": "10000000-0000-4000-8000-000000000002", "name": "Oakland" }
-  ]
+    {
+      "id": "10000000-0000-4000-8000-000000000001",
+      "name": "Mission",
+      "address": "100 Example Street, San Francisco, CA 94110",
+      "phone": "+14155550132",
+      "hours": [
+        {
+          "isOpen": true,
+          "from": "08:00",
+          "to": "18:00"
+        },
+        {
+          "isOpen": true,
+          "from": "08:00",
+          "to": "18:00"
+        },
+        {
+          "isOpen": true,
+          "from": "08:00",
+          "to": "18:00"
+        },
+        {
+          "isOpen": true,
+          "from": "08:00",
+          "to": "18:00"
+        },
+        {
+          "isOpen": true,
+          "from": "08:00",
+          "to": "18:00"
+        },
+        {
+          "isOpen": true,
+          "from": "09:00",
+          "to": "14:00"
+        },
+        {
+          "isOpen": false,
+          "from": "09:00",
+          "to": "17:00"
+        }
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000002",
+      "name": "Oakland",
+      "address": "200 Example Avenue, Oakland, CA 94607",
+      "phone": "+15105550147",
+      "hours": [
+        {
+          "isOpen": true,
+          "from": "08:00",
+          "to": "18:00"
+        },
+        {
+          "isOpen": true,
+          "from": "08:00",
+          "to": "18:00"
+        },
+        {
+          "isOpen": true,
+          "from": "08:00",
+          "to": "18:00"
+        },
+        {
+          "isOpen": true,
+          "from": "08:00",
+          "to": "18:00"
+        },
+        {
+          "isOpen": true,
+          "from": "08:00",
+          "to": "16:00"
+        },
+        {
+          "isOpen": false,
+          "from": "09:00",
+          "to": "17:00"
+        },
+        {
+          "isOpen": false,
+          "from": "09:00",
+          "to": "17:00"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "currency": "USD",
+    "stripeStatus": "active",
+    "collect": "at_booking",
+    "cancellationCutoffHours": 24,
+    "lateCancelRefund": "keep_deposit",
+    "paymentPlanLinks": [
+      {
+        "name": "Example Pay Plan",
+        "url": "https://payplan.example/harbor-lane"
+      }
+    ],
+    "erPartner": null,
+    "pagePublished": false
+  }
 }

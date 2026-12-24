@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import type messages from "@/messages/en-US.json";
-import { TextField } from "../text-field";
+import { TextField } from "../form-fields";
 
 type ErrorKey = `auth.errors.${keyof typeof messages.auth.errors}`;
 type State = { value: string; error?: ErrorKey };

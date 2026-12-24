@@ -1,9 +1,7 @@
-import { HammerIcon } from "lucide-react";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { NotBuilt } from "@/components/clinic/not-built";
 import { StaffOnly } from "@/components/clinic/staff-only";
-import { StateMessage } from "@/components/shared/state-message";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SCREENS } from "@/lib/clinic/screens";
 
@@ -24,14 +22,9 @@ async function PlannedScreen({ params }: Pick<PageProps<"/clinic/[...path]">, "p
       : SCREENS.filter((screen) => "phase" in screen).find((screen) => screen.href === `/clinic/${path.join("/")}`);
   if (!planned) notFound();
 
-  const t = await getTranslations("console");
   return (
     <StaffOnly capability={planned.capability} screen={planned.key}>
-      <StateMessage
-        icon={HammerIcon}
-        title={t("notBuilt.title", { screen: t(`screens.${planned.key}`) })}
-        body={t("notBuilt.body", { phase: planned.phase })}
-      />
+      <NotBuilt screen={planned.key} phase={planned.phase} />
     </StaffOnly>
   );
 }

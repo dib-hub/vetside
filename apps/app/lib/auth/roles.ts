@@ -18,6 +18,8 @@ const CAPABILITIES = {
   "messages.view": ROLES,
   "reports.view": ["clinic_admin"],
   "settings.view": ROLES,
+  "settings.manage": ["clinic_admin"],
+  "rules.view": ["clinic_admin", "vet"],
 } satisfies Record<string, readonly Role[]>;
 
 export type Capability = keyof typeof CAPABILITIES;
