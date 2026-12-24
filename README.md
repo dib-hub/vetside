@@ -1,10 +1,10 @@
-# Vetside
+# PetVet
 
 Clinic-connected virtual vet platform. One repo, two front ends. The full spec is [docs/build-spec.pdf](docs/build-spec.pdf).
 
 | Path | What | Dev URL |
 | --- | --- | --- |
-| `apps/marketing` | Static public site (Astro): `/`, `/for-clinics`, `/help`, `/legal/*`. The only place GSAP, Lenis and three.js are allowed. | http://localhost:3000 |
+| `apps/marketing` | Static public site (Astro): `/`, `/for-clinics`, `/help`, `/legal/*`. The only place Lenis and three.js are allowed. | http://localhost:3000 |
 | `apps/app` | The product (Next.js): owner app `/app`, clinic console `/clinic`, admin `/admin`, clinic page `/c/[slug]`, token pages `/share` and `/r`, auth, webhooks and cron under `/api`. | http://localhost:3001 |
 | `packages/ui` | Design tokens shared by both apps (`tokens.css`). Shared components go here. | |
 | `packages/core` | Pure domain code with no I/O: statuses now; Zod schemas and the rules engine next. A future mobile app reuses this. | |
@@ -25,7 +25,7 @@ pnpm build
 
 Run one workspace: `pnpm --filter @repo/app dev`.
 
-Environment variables: copy `apps/app/.env.example` to `apps/app/.env.local`. Marketing needs none.
+Environment variables: copy `apps/app/.env.example` to `apps/app/.env.local`. Marketing reads one optional build variable, `PUBLIC_DEMO_URL`: the scheduling page behind "Book a video demo". Without it the page shows a placeholder.
 
 ## Rules
 

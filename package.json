@@ -1,5 +1,5 @@
 {
-  "name": "vetside",
+  "name": "petvet",
   "private": true,
   "packageManager": "pnpm@10.30.3",
   "scripts": {

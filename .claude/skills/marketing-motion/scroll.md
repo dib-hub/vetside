@@ -65,44 +65,18 @@ Real navigation first, enhancement second.
 
 Mark the current chapter with an `IntersectionObserver` that moves `aria-current`. Style the current link through `[aria-current]`, not a separate class.
 
-## Pinned scroll story (GSAP ScrollTrigger)
+## Pinned scroll story
 
-The three steps are ordinary stacked sections in the HTML. JavaScript upgrades them into a pinned sequence only on wide screens with motion allowed; `gsap.matchMedia` undoes everything when the conditions stop matching.
+Pin with CSS, not a library: a tall section with a `position: sticky` child one screen high. The steps are ordinary stacked sections in the HTML; the sticky layout applies only on wide screens with motion allowed.
 
-```js
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+- Read the scroll position once per frame, for the whole page, and write the result to a custom property the CSS uses. `src/scripts/flight.ts` does this with `--text` and `--card`. Do not add a second listener.
+- Measure positions on resize, not on every frame.
+- Scrubbed values are linear or eased by distance, never by time, so they do not lag the finger.
 
-gsap.registerPlugin(ScrollTrigger);
+## Headline reveal
 
-const mm = gsap.matchMedia();
-mm.add("(prefers-reduced-motion: no-preference) and (min-width: 768px)", () => {
-  const steps = gsap.utils.toArray("#story [data-step]");
-  const timeline = gsap.timeline({
-    defaults: { ease: "none" },
-    scrollTrigger: {
-      trigger: "#story",
-      start: "top top",
-      end: "+=250%",
-      pin: true,
-      scrub: true,
-    },
-  });
-  steps.forEach((step, i) => {
-    if (i > 0) timeline.fromTo(step, { autoAlpha: 0 }, { autoAlpha: 1 }, i);
-    if (i < steps.length - 1) timeline.to(step, { autoAlpha: 0 }, i + 0.8);
-  });
-});
-```
-
-- `ease: "none"` on scrubbed tweens; easing a scrubbed timeline makes it lag the finger.
-- Update the "1 of 3" indicator from the same timeline (`onUpdate` reading `timeline.progress()`), not from a second listener.
-- Load this script only on pages that have a story.
-
-## Headline reveal (GSAP SplitText)
-
-Split into words, rise 12px and fade, 600 ms, staggered 30 to 50 ms, once. Keep the full sentence available to screen readers (SplitText can add an `aria-label`; verify in its docs). Run it after fonts load so words do not re-wrap mid-animation.
+Words are wrapped in spans at build time and staggered with `animation-delay`: rise 12px and fade, 600 ms, 30 to 50 ms apart, once. No script, so nothing flashes.
 
 ## Smooth scrolling (Lenis)
 
-Start Lenis only when `matchMedia("(pointer: fine)")` matches and reduced motion is off, and connect it to ScrollTrigger's update as Lenis's docs describe. Never on touch devices: native scrolling is better there.
+Lenis starts with the flight and nowhere else, and is stepped from the flight's own frame loop (`autoRaf: false`). Never on touch devices: native scrolling is better there.

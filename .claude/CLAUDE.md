@@ -1,4 +1,4 @@
-# Vetside
+# PetVet
 
 Clinic-connected virtual vet platform. The source of truth is `docs/build-spec.pdf` (8 pages). Read the page for the area you are working on before you write code; this folder summarises rules, not features.
 

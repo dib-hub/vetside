@@ -1,0 +1,18 @@
+---
+import { en as t } from "../copy/en";
+
+/** The frame every product screen on this site sits in. It says the data is a sample, so nobody reads it as a real pet. */
+interface Props {
+	title: string;
+	class?: string;
+}
+const { title, class: className } = Astro.props;
+---
+
+<figure class:list={["screen relative rounded-xl border border-border bg-card text-card-foreground", className]}>
+	<figcaption class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-border px-6 py-4">
+		<span class="font-semibold">{title}</span>
+		<span class="flex items-center gap-4 whitespace-nowrap"><slot name="status" /><span class="font-mono text-xs text-muted-foreground">{t.sample}</span></span>
+	</figcaption>
+	<slot />
+</figure>
