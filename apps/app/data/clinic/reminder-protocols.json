@@ -1,0 +1,122 @@
+[
+  {
+    "id": "d1000000-0000-4000-8000-000000000001",
+    "name": "Rabies booster, 1 year",
+    "status": "active",
+    "species": [
+      "dog",
+      "cat"
+    ],
+    "minAgeMonths": null,
+    "maxAgeMonths": null,
+    "trigger": {
+      "kind": "after_vaccine",
+      "vaccine": "Rabies, 1 year",
+      "days": 337
+    },
+    "channels": [
+      "in_app",
+      "email",
+      "push"
+    ],
+    "templateId": "50000000-0000-4000-8000-000000000004",
+    "approvedById": "20000000-0000-4000-8000-000000000002",
+    "approvedAt": "2026-10-20T17:15:00Z",
+    "countsFrom": "2026-10-20T17:15:00Z"
+  },
+  {
+    "id": "d1000000-0000-4000-8000-000000000002",
+    "name": "Recheck after a sick visit",
+    "status": "active",
+    "species": [
+      "dog",
+      "cat",
+      "rabbit",
+      "bird",
+      "reptile",
+      "small_mammal"
+    ],
+    "minAgeMonths": null,
+    "maxAgeMonths": null,
+    "trigger": {
+      "kind": "after_visit",
+      "serviceId": "40000000-0000-4000-8000-000000000004",
+      "days": 14
+    },
+    "channels": [
+      "in_app",
+      "push"
+    ],
+    "templateId": "50000000-0000-4000-8000-0000000000d1",
+    "approvedById": "20000000-0000-4000-8000-000000000003",
+    "approvedAt": "2026-12-28T18:40:00Z",
+    "countsFrom": "2026-12-28T18:40:00Z"
+  },
+  {
+    "id": "d1000000-0000-4000-8000-000000000003",
+    "name": "Senior checkup",
+    "status": "active",
+    "species": [
+      "dog",
+      "cat"
+    ],
+    "minAgeMonths": 84,
+    "maxAgeMonths": null,
+    "trigger": {
+      "kind": "every_days",
+      "days": 180
+    },
+    "channels": [
+      "in_app",
+      "email"
+    ],
+    "templateId": "50000000-0000-4000-8000-0000000000d2",
+    "approvedById": "20000000-0000-4000-8000-000000000002",
+    "approvedAt": "2026-08-03T16:30:00Z",
+    "countsFrom": "2026-08-03T16:30:00Z"
+  },
+  {
+    "id": "d1000000-0000-4000-8000-000000000004",
+    "name": "Half-year checkup for young pets",
+    "status": "draft",
+    "species": [
+      "dog",
+      "cat"
+    ],
+    "minAgeMonths": null,
+    "maxAgeMonths": null,
+    "trigger": {
+      "kind": "at_age",
+      "months": 6
+    },
+    "channels": [
+      "in_app",
+      "email"
+    ],
+    "templateId": "50000000-0000-4000-8000-0000000000d2",
+    "approvedById": null,
+    "approvedAt": null,
+    "countsFrom": null
+  },
+  {
+    "id": "d1000000-0000-4000-8000-000000000005",
+    "name": "Flea and tick refill for cats",
+    "status": "paused",
+    "species": [
+      "cat"
+    ],
+    "minAgeMonths": null,
+    "maxAgeMonths": null,
+    "trigger": {
+      "kind": "every_days",
+      "days": 30
+    },
+    "channels": [
+      "in_app"
+    ],
+    "templateId": "50000000-0000-4000-8000-0000000000d3",
+    "approvedById": "20000000-0000-4000-8000-000000000003",
+    "approvedAt": "2026-12-02T18:05:00Z",
+    "countsFrom": "2026-12-02T18:05:00Z"
+  }
+]

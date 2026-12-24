@@ -1,0 +1,37 @@
+{
+  "growth_trial": {
+    "plan": "growth",
+    "status": "trialing",
+    "trialEndsOn": "2027-02-06",
+    "currentPeriodEnd": "2027-02-06",
+    "pastDueSince": null
+  },
+  "growth_paid": {
+    "plan": "growth",
+    "status": "active",
+    "trialEndsOn": "2026-12-20",
+    "currentPeriodEnd": "2027-01-20",
+    "pastDueSince": null
+  },
+  "starter": {
+    "plan": "starter",
+    "status": "active",
+    "trialEndsOn": "2026-12-20",
+    "currentPeriodEnd": "2027-01-20",
+    "pastDueSince": null
+  },
+  "past_due_5": {
+    "plan": "growth",
+    "status": "past_due",
+    "trialEndsOn": "2026-11-09",
+    "currentPeriodEnd": "2027-02-09",
+    "pastDueSince": "2027-01-09"
+  },
+  "past_due_20": {
+    "plan": "growth",
+    "status": "past_due",
+    "trialEndsOn": "2026-10-25",
+    "currentPeriodEnd": "2027-01-25",
+    "pastDueSince": "2026-12-25"
+  }
+}

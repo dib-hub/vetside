@@ -1,2 +1,9 @@
 @import "tailwindcss";
 @import "@repo/ui/tokens.css";
+
+/* Keeps focused elements clear of the console's sticky bar, which shows below lg. */
+@media (width < 64rem) {
+  html:has([data-sticky-bar]) {
+    scroll-padding-top: 5rem;
+  }
+}

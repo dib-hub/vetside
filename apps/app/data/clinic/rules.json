@@ -1,0 +1,113 @@
+[
+  {
+    "id": "90000000-0000-4000-8000-000000000001",
+    "country": "US",
+    "subdivision": null,
+    "key": "virtual_vcpr_allowed",
+    "value": false,
+    "effectiveFrom": "1996-12-09",
+    "effectiveTo": null,
+    "sourceName": "21 CFR § 530.3(i)",
+    "sourceUrl": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-E/part-530/subpart-A/section-530.3",
+    "checkedOn": "2026-12-22"
+  },
+  {
+    "id": "90000000-0000-4000-8000-000000000002",
+    "country": "US",
+    "subdivision": "US-CA",
+    "key": "virtual_vcpr_allowed",
+    "value": true,
+    "effectiveFrom": "2024-01-01",
+    "effectiveTo": null,
+    "sourceName": "California Business and Professions Code § 4826.6 (AB 1399)",
+    "sourceUrl": "https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202320240AB1399",
+    "checkedOn": "2026-12-22"
+  },
+  {
+    "id": "90000000-0000-4000-8000-000000000003",
+    "country": "US",
+    "subdivision": "US-CA",
+    "key": "vcpr_validity",
+    "value": {
+      "inPersonMonths": 12,
+      "videoMonths": 6
+    },
+    "effectiveFrom": "2027-01-01",
+    "effectiveTo": null,
+    "sourceName": "California AB 1999 (Chapter 205, Statutes of 2026)",
+    "sourceUrl": "https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202520260AB1999",
+    "checkedOn": "2026-12-22"
+  },
+  {
+    "id": "90000000-0000-4000-8000-000000000004",
+    "country": "US",
+    "subdivision": "US-AZ",
+    "key": "virtual_vcpr_allowed",
+    "value": true,
+    "effectiveFrom": "2023-10-30",
+    "effectiveTo": null,
+    "sourceName": "Arizona Revised Statutes § 32-2240.03",
+    "sourceUrl": "https://www.azleg.gov/ars/32/02240-03.htm",
+    "checkedOn": "2026-12-22"
+  },
+  {
+    "id": "90000000-0000-4000-8000-000000000005",
+    "country": "US",
+    "subdivision": "US-AZ",
+    "key": "rx_max_supply_days",
+    "value": 14,
+    "effectiveFrom": "2023-10-30",
+    "effectiveTo": null,
+    "sourceName": "Arizona Revised Statutes § 32-2240.03",
+    "sourceUrl": "https://www.azleg.gov/ars/32/02240-03.htm",
+    "checkedOn": "2026-12-22"
+  },
+  {
+    "id": "90000000-0000-4000-8000-000000000006",
+    "country": "US",
+    "subdivision": "US-AZ",
+    "key": "rx_max_refills",
+    "value": 1,
+    "effectiveFrom": "2023-10-30",
+    "effectiveTo": null,
+    "sourceName": "Arizona Revised Statutes § 32-2240.03",
+    "sourceUrl": "https://www.azleg.gov/ars/32/02240-03.htm",
+    "checkedOn": "2026-12-22"
+  },
+  {
+    "id": "90000000-0000-4000-8000-000000000007",
+    "country": "US",
+    "subdivision": "US-AZ",
+    "key": "new_patient_video_allowed",
+    "value": true,
+    "effectiveFrom": "2023-10-30",
+    "effectiveTo": null,
+    "sourceName": "Arizona Revised Statutes § 32-2240.03",
+    "sourceUrl": "https://www.azleg.gov/ars/32/02240-03.htm",
+    "checkedOn": "2026-12-24"
+  },
+  {
+    "id": "90000000-0000-4000-8000-000000000008",
+    "country": "US",
+    "subdivision": "US-AZ",
+    "key": "exam_before_telemedicine",
+    "value": false,
+    "effectiveFrom": "2023-10-30",
+    "effectiveTo": null,
+    "sourceName": "Arizona Revised Statutes § 32-2240.03",
+    "sourceUrl": "https://www.azleg.gov/ars/32/02240-03.htm",
+    "checkedOn": "2026-12-24"
+  },
+  {
+    "id": "90000000-0000-4000-8000-000000000009",
+    "country": "US",
+    "subdivision": "US-AZ",
+    "key": "remote_rx_allowed",
+    "value": true,
+    "effectiveFrom": "2023-10-30",
+    "effectiveTo": null,
+    "sourceName": "Arizona Revised Statutes § 32-2240.03",
+    "sourceUrl": "https://www.azleg.gov/ars/32/02240-03.htm",
+    "checkedOn": "2026-12-24"
+  }
+]

@@ -1,0 +1,98 @@
+[
+  {
+    "id": "50000000-0000-4000-8000-000000000001",
+    "kind": "email",
+    "locale": "en-US",
+    "name": "Booking confirmed",
+    "subject": "{{pet_name}} is booked at {{clinic_name}}",
+    "body": "Hi {{owner_name}},\n\n{{pet_name}} is booked for {{visit_time}}.\n\nIf you need to change the time, open your visit: {{link}}\n\n{{clinic_name}}"
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000002",
+    "kind": "email",
+    "locale": "en-US",
+    "name": "Visit tomorrow",
+    "subject": "{{pet_name}}’s visit is tomorrow",
+    "body": "Hi {{owner_name}},\n\nThis is a reminder that {{pet_name}} has a visit at {{visit_time}}.\n\nPlease fill in the short intake form before the visit: {{link}}\n\n{{clinic_name}}"
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000003",
+    "kind": "follow_up",
+    "locale": "en-US",
+    "name": "Estimate follow-up",
+    "subject": "Questions about {{pet_name}}’s estimate?",
+    "body": "Hi {{owner_name}},\n\nWe sent you an estimate for {{pet_name}}. If you have questions about the care or the cost, reply here and our team will help.\n\nYou can see the estimate again here: {{link}}\n\n{{clinic_name}}"
+  },
+  {
+    "id": "50000000-0000-4000-8000-0000000000c1",
+    "kind": "follow_up",
+    "locale": "en-US",
+    "name": "Other ways to pay",
+    "subject": "Paying for {{pet_name}}’s care",
+    "body": "Hi {{owner_name}},\n\nIf the cost of {{pet_name}}’s care is the problem, we can look at it with you. Reply here or call us, and we will tell you which part matters most and what can wait.\n\nHere is the estimate again: {{link}}\n\n{{clinic_name}}"
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000004",
+    "kind": "reminder",
+    "locale": "en-US",
+    "name": "Vaccine due",
+    "subject": "{{pet_name}} is due for a vaccine",
+    "body": "Hi {{owner_name}},\n\n{{pet_name}} is due for a vaccine. Book a time that suits you: {{link}}\n\n{{clinic_name}}"
+  },
+  {
+    "id": "50000000-0000-4000-8000-0000000000d1",
+    "kind": "reminder",
+    "locale": "en-US",
+    "name": "Time for a recheck",
+    "subject": "How is {{pet_name}} doing?",
+    "body": "Hi {{owner_name}},\n\nIt has been two weeks since we saw {{pet_name}}. If something is not back to normal, book a recheck: {{link}}\n\n{{clinic_name}}"
+  },
+  {
+    "id": "50000000-0000-4000-8000-0000000000d2",
+    "kind": "reminder",
+    "locale": "en-US",
+    "name": "Checkup due",
+    "subject": "{{pet_name}} is due for a checkup",
+    "body": "Hi {{owner_name}},\n\nIt is a good time for a checkup for {{pet_name}}. Book a time that suits you: {{link}}\n\n{{clinic_name}}"
+  },
+  {
+    "id": "50000000-0000-4000-8000-0000000000d3",
+    "kind": "reminder",
+    "locale": "en-US",
+    "name": "Flea and tick refill",
+    "subject": "Time for {{pet_name}}’s flea and tick treatment",
+    "body": "Hi {{owner_name}},\n\n{{pet_name}} is due for the next flea and tick treatment. You can order it here: {{link}}\n\n{{clinic_name}}"
+  },
+  {
+    "id": "50000000-0000-4000-8000-0000000000d4",
+    "kind": "saved_reply",
+    "locale": "en-US",
+    "name": "What to bring",
+    "subject": "",
+    "body": "Hi {{owner_name}}, please bring any papers you have for {{pet_name}}, a list of medicines, and a leash or a carrier. Please come 10 minutes early."
+  },
+  {
+    "id": "50000000-0000-4000-8000-0000000000d5",
+    "kind": "saved_reply",
+    "locale": "en-US",
+    "name": "Book a new time",
+    "subject": "",
+    "body": "Hi {{owner_name}}, you can choose a new time for {{pet_name}} here: {{link}}"
+  },
+  {
+    "id": "50000000-0000-4000-8000-0000000000d6",
+    "kind": "saved_reply",
+    "locale": "en-US",
+    "name": "We need a photo",
+    "subject": "",
+    "body": "Hi {{owner_name}}, could you send us a photo of the area, taken in daylight and from close by? It helps the vet decide what {{pet_name}} needs."
+  },
+  {
+    "id": "50000000-0000-4000-8000-0000000000d7",
+    "kind": "auto_reply",
+    "locale": "en-US",
+    "name": "When the clinic is closed",
+    "subject": "",
+    "body": "Thanks for your message. {{clinic_name}} is closed right now, and we will answer when we open. If your pet needs help before then, go to the nearest emergency vet."
+  }
+]

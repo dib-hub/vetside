@@ -1,0 +1,31 @@
+[
+  {
+    "id": "95000000-0000-4000-8000-000000000001",
+    "fileName": "clients-november.csv",
+    "importedAt": "2026-11-09T19:20:00Z",
+    "importedById": "20000000-0000-4000-8000-000000000001",
+    "added": 14,
+    "skipped": 0,
+    "problems": []
+  },
+  {
+    "id": "95000000-0000-4000-8000-000000000002",
+    "fileName": "oakland-clients.csv",
+    "importedAt": "2026-12-03T22:05:00Z",
+    "importedById": "20000000-0000-4000-8000-000000000001",
+    "added": 5,
+    "skipped": 2,
+    "problems": [
+      {
+        "row": 4,
+        "field": "phone",
+        "value": "555-0148"
+      },
+      {
+        "row": 9,
+        "field": "bornOn",
+        "value": "31/02/2024"
+      }
+    ]
+  }
+]

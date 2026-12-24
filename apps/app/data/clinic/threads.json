@@ -1,0 +1,295 @@
+[
+  {
+    "id": "d0000000-0000-4000-8000-000000000001",
+    "patientId": "70000000-0000-4000-8000-000000000009",
+    "petName": "Moose",
+    "ownerName": "Luis Ortega",
+    "visitId": "30000000-0000-4000-8000-000000000009",
+    "followUpId": null,
+    "assigneeId": "20000000-0000-4000-8000-000000000004",
+    "readAt": "2027-01-14T01:38:00Z",
+    "messages": [
+      {
+        "id": "d0000000-0000-4000-8000-000000001001",
+        "from": "owner",
+        "staffId": null,
+        "sentAt": "2027-01-14T01:20:00Z",
+        "body": "Moose is stiffer than last week. Should I still bring him in tomorrow?",
+        "photos": []
+      },
+      {
+        "id": "d0000000-0000-4000-8000-000000001002",
+        "from": "staff",
+        "staffId": "20000000-0000-4000-8000-000000000004",
+        "sentAt": "2027-01-14T01:38:00Z",
+        "body": "Yes, please come at 11:00. Keep his walk short in the morning, and let him take his time on the stairs.",
+        "photos": []
+      },
+      {
+        "id": "d0000000-0000-4000-8000-000000001003",
+        "from": "owner",
+        "staffId": null,
+        "sentAt": "2027-01-14T17:52:00Z",
+        "body": "We will be there at 11. He did not want to go down the stairs at all this morning.",
+        "photos": []
+      }
+    ]
+  },
+  {
+    "id": "d0000000-0000-4000-8000-000000000002",
+    "patientId": "70000000-0000-4000-8000-000000000015",
+    "petName": "Saffron",
+    "ownerName": "Ivy Thompson",
+    "visitId": "30000000-0000-4000-8000-000000000015",
+    "followUpId": null,
+    "assigneeId": null,
+    "readAt": null,
+    "messages": [
+      {
+        "id": "d0000000-0000-4000-8000-000000002001",
+        "from": "owner",
+        "staffId": null,
+        "sentAt": "2027-01-14T05:40:00Z",
+        "body": "Is there anything I should bring to Saffron’s first visit? She came with papers from the shelter.",
+        "photos": []
+      },
+      {
+        "id": "d0000000-0000-4000-8000-000000002002",
+        "from": "auto_reply",
+        "staffId": null,
+        "sentAt": "2027-01-14T05:40:05Z",
+        "body": "Thanks for your message. Harbor Lane Veterinary is closed right now, and we will answer when we open. If your pet needs help before then, go to the nearest emergency vet.",
+        "photos": []
+      },
+      {
+        "id": "d0000000-0000-4000-8000-000000002003",
+        "from": "owner",
+        "staffId": null,
+        "sentAt": "2027-01-14T05:43:00Z",
+        "body": "Here are the papers, in case that helps.",
+        "photos": [
+          {
+            "name": "shelter-papers-1.jpg",
+            "url": null
+          },
+          {
+            "name": "shelter-papers-2.jpg",
+            "url": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d0000000-0000-4000-8000-000000000003",
+    "patientId": "70000000-0000-4000-8000-000000000004",
+    "petName": "Hazel",
+    "ownerName": "Chris Nakamura",
+    "visitId": "30000000-0000-4000-8000-000000000115",
+    "followUpId": null,
+    "assigneeId": "20000000-0000-4000-8000-000000000005",
+    "readAt": null,
+    "messages": [
+      {
+        "id": "d0000000-0000-4000-8000-000000003001",
+        "from": "owner",
+        "staffId": null,
+        "sentAt": "2027-01-14T18:12:00Z",
+        "body": "Can we move Hazel’s exam tomorrow to the afternoon? I have to work in the morning.",
+        "photos": []
+      }
+    ]
+  },
+  {
+    "id": "d0000000-0000-4000-8000-000000000004",
+    "patientId": "70000000-0000-4000-8000-000000000005",
+    "petName": "Ziggy",
+    "ownerName": "Hannah Cole",
+    "visitId": null,
+    "followUpId": "c1000000-0000-4000-8000-000000000011",
+    "assigneeId": "20000000-0000-4000-8000-000000000004",
+    "readAt": "2027-01-11T18:30:00Z",
+    "messages": [
+      {
+        "id": "d0000000-0000-4000-8000-000000004001",
+        "from": "staff",
+        "staffId": "20000000-0000-4000-8000-000000000004",
+        "sentAt": "2027-01-11T18:30:00Z",
+        "body": "Hi Hannah Cole, we sent you an estimate for Ziggy. If you have questions about the care or the cost, reply here and our team will help.",
+        "photos": []
+      },
+      {
+        "id": "d0000000-0000-4000-8000-000000004002",
+        "from": "owner",
+        "staffId": null,
+        "sentAt": "2027-01-14T04:05:00Z",
+        "body": "Thank you. Could we do one part now and the rest next month?",
+        "photos": []
+      },
+      {
+        "id": "d0000000-0000-4000-8000-000000004003",
+        "from": "auto_reply",
+        "staffId": null,
+        "sentAt": "2027-01-14T04:05:05Z",
+        "body": "Thanks for your message. Harbor Lane Veterinary is closed right now, and we will answer when we open. If your pet needs help before then, go to the nearest emergency vet.",
+        "photos": []
+      }
+    ]
+  },
+  {
+    "id": "d0000000-0000-4000-8000-000000000005",
+    "patientId": "70000000-0000-4000-8000-000000000014",
+    "petName": "Gus",
+    "ownerName": "Kim Doyle",
+    "visitId": "30000000-0000-4000-8000-000000000014",
+    "followUpId": null,
+    "assigneeId": "20000000-0000-4000-8000-000000000005",
+    "readAt": "2027-01-14T16:31:00Z",
+    "messages": [
+      {
+        "id": "d0000000-0000-4000-8000-000000005001",
+        "from": "owner",
+        "staffId": null,
+        "sentAt": "2027-01-14T16:20:00Z",
+        "body": "Something came up at work, so I have to cancel the nail trim today. Sorry about that.",
+        "photos": []
+      },
+      {
+        "id": "d0000000-0000-4000-8000-000000005002",
+        "from": "staff",
+        "staffId": "20000000-0000-4000-8000-000000000005",
+        "sentAt": "2027-01-14T16:31:00Z",
+        "body": "No problem, it is canceled. We can trim his nails at the exam on Saturday.",
+        "photos": []
+      }
+    ]
+  },
+  {
+    "id": "d0000000-0000-4000-8000-000000000006",
+    "patientId": "70000000-0000-4000-8000-000000000001",
+    "petName": "Biscuit",
+    "ownerName": "Maria Santos",
+    "visitId": "30000000-0000-4000-8000-000000000119",
+    "followUpId": null,
+    "assigneeId": "20000000-0000-4000-8000-000000000002",
+    "readAt": "2027-01-14T01:55:00Z",
+    "messages": [
+      {
+        "id": "d0000000-0000-4000-8000-000000006001",
+        "from": "owner",
+        "staffId": null,
+        "sentAt": "2027-01-14T01:50:00Z",
+        "body": "I am sorry, I missed the video visit. Can you look at Biscuit’s paw at the exam tomorrow?",
+        "photos": []
+      },
+      {
+        "id": "d0000000-0000-4000-8000-000000006002",
+        "from": "staff",
+        "staffId": "20000000-0000-4000-8000-000000000002",
+        "sentAt": "2027-01-14T01:55:00Z",
+        "body": "Of course. We will look at it at 8:30, and then see whether he still needs another visit.",
+        "photos": []
+      }
+    ]
+  },
+  {
+    "id": "d0000000-0000-4000-8000-000000000007",
+    "patientId": "70000000-0000-4000-8000-000000000006",
+    "petName": "Juniper",
+    "ownerName": "Elena Petrova",
+    "visitId": "30000000-0000-4000-8000-000000000113",
+    "followUpId": null,
+    "assigneeId": "20000000-0000-4000-8000-000000000002",
+    "readAt": "2027-01-13T22:25:00Z",
+    "messages": [
+      {
+        "id": "d0000000-0000-4000-8000-000000007001",
+        "from": "owner",
+        "staffId": null,
+        "sentAt": "2027-01-13T22:00:00Z",
+        "body": "When will Juniper’s blood results be back?",
+        "photos": []
+      },
+      {
+        "id": "d0000000-0000-4000-8000-000000007002",
+        "from": "staff",
+        "staffId": "20000000-0000-4000-8000-000000000004",
+        "sentAt": "2027-01-13T22:25:00Z",
+        "body": "Dr. Patel goes through them with you on Friday at 9:30 AM. If anything cannot wait, we call you before then.",
+        "photos": []
+      }
+    ]
+  },
+  {
+    "id": "d0000000-0000-4000-8000-000000000008",
+    "patientId": "70000000-0000-4000-8000-000000000008",
+    "petName": "Pearl",
+    "ownerName": "Amy Fontaine",
+    "visitId": "30000000-0000-4000-8000-000000000105",
+    "followUpId": null,
+    "assigneeId": "20000000-0000-4000-8000-000000000003",
+    "readAt": "2027-01-12T20:10:00Z",
+    "messages": [
+      {
+        "id": "d0000000-0000-4000-8000-000000008001",
+        "from": "owner",
+        "staffId": null,
+        "sentAt": "2027-01-12T19:05:00Z",
+        "body": "Pearl hides when she sees the medicine. Can I mix it into her food?",
+        "photos": []
+      },
+      {
+        "id": "d0000000-0000-4000-8000-000000008002",
+        "from": "staff",
+        "staffId": "20000000-0000-4000-8000-000000000003",
+        "sentAt": "2027-01-12T19:40:00Z",
+        "body": "Yes. Mix it into one spoon of wet food first, so you can see that she eats all of it.",
+        "photos": []
+      },
+      {
+        "id": "d0000000-0000-4000-8000-000000008003",
+        "from": "owner",
+        "staffId": null,
+        "sentAt": "2027-01-12T19:52:00Z",
+        "body": "That worked. Thank you.",
+        "photos": []
+      }
+    ]
+  },
+  {
+    "id": "d0000000-0000-4000-8000-000000000009",
+    "patientId": "70000000-0000-4000-8000-000000000019",
+    "petName": "Pascal",
+    "ownerName": "José Álvarez",
+    "visitId": null,
+    "followUpId": null,
+    "assigneeId": null,
+    "readAt": "2027-01-11T16:40:00Z",
+    "messages": [
+      {
+        "id": "d0000000-0000-4000-8000-000000009001",
+        "from": "owner",
+        "staffId": null,
+        "sentAt": "2027-01-10T19:30:00Z",
+        "body": "Are you open on Saturdays? I can only bring Pascal in on the weekend.",
+        "photos": []
+      },
+      {
+        "id": "d0000000-0000-4000-8000-000000009002",
+        "from": "auto_reply",
+        "staffId": null,
+        "sentAt": "2027-01-10T19:30:05Z",
+        "body": "Thanks for your message. Harbor Lane Veterinary is closed right now, and we will answer when we open. If your pet needs help before then, go to the nearest emergency vet.",
+        "photos": []
+      },
+      {
+        "id": "d0000000-0000-4000-8000-000000009003",
+        "from": "staff",
+        "staffId": "20000000-0000-4000-8000-000000000006",
+        "sentAt": "2027-01-11T16:40:00Z",
+        "body": "Yes, our Mission location is open on Saturdays from 9 AM to 2 PM. You can book online or call us.",
+        "photos": []
+      }
+    ]
+  }
+]

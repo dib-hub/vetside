@@ -1,0 +1,784 @@
+[
+  {
+    "id": "70000000-0000-4000-8000-000000000001",
+    "name": "Biscuit",
+    "species": "dog",
+    "breed": "Beagle",
+    "sex": "male",
+    "neutered": true,
+    "bornOn": "2020-05-02",
+    "weightKg": 12.4,
+    "microchip": "999000000100021",
+    "deceasedOn": null,
+    "region": "US-CA",
+    "owner": {
+      "fullName": "Maria Santos",
+      "phone": "+14155550101",
+      "email": "maria.santos@example.com",
+      "timezone": "America/Los_Angeles"
+    },
+    "consents": [
+      {
+        "kind": "records_share",
+        "grantedOn": "2026-01-01",
+        "revokedOn": null
+      },
+      {
+        "kind": "telemedicine_terms",
+        "grantedOn": "2026-01-01",
+        "revokedOn": null
+      },
+      {
+        "kind": "ai_processing",
+        "grantedOn": "2026-01-01",
+        "revokedOn": null
+      }
+    ]
+  },
+  {
+    "id": "70000000-0000-4000-8000-000000000002",
+    "name": "Clover",
+    "species": "rabbit",
+    "breed": "Holland Lop",
+    "sex": "female",
+    "neutered": true,
+    "bornOn": "2023-03-18",
+    "weightKg": 1.6,
+    "microchip": null,
+    "deceasedOn": null,
+    "region": "US-CA",
+    "owner": {
+      "fullName": "Priya Raman",
+      "phone": "+14155550102",
+      "email": "priya.raman@example.com",
+      "timezone": "America/Los_Angeles"
+    },
+    "consents": [
+      {
+        "kind": "records_share",
+        "grantedOn": "2026-02-02",
+        "revokedOn": null
+      },
+      {
+        "kind": "telemedicine_terms",
+        "grantedOn": "2026-02-02",
+        "revokedOn": null
+      },
+      {
+        "kind": "ai_processing",
+        "grantedOn": "2026-02-02",
+        "revokedOn": null
+      }
+    ]
+  },
+  {
+    "id": "70000000-0000-4000-8000-000000000003",
+    "name": "Olive",
+    "species": "cat",
+    "breed": "Domestic Shorthair",
+    "sex": "female",
+    "neutered": true,
+    "bornOn": "2018-09-09",
+    "weightKg": 4.3,
+    "microchip": "999000000100038",
+    "deceasedOn": null,
+    "region": "US-CA",
+    "owner": {
+      "fullName": "Tom Becker",
+      "phone": "+14155550103",
+      "email": "tom.becker@example.com",
+      "timezone": "America/Los_Angeles"
+    },
+    "consents": [
+      {
+        "kind": "records_share",
+        "grantedOn": "2026-03-03",
+        "revokedOn": null
+      },
+      {
+        "kind": "telemedicine_terms",
+        "grantedOn": "2026-03-03",
+        "revokedOn": null
+      },
+      {
+        "kind": "ai_processing",
+        "grantedOn": "2026-03-03",
+        "revokedOn": null
+      }
+    ]
+  },
+  {
+    "id": "70000000-0000-4000-8000-000000000004",
+    "name": "Hazel",
+    "species": "dog",
+    "breed": "Labrador Retriever",
+    "sex": "female",
+    "neutered": true,
+    "bornOn": "2017-11-24",
+    "weightKg": 29.8,
+    "microchip": "999000000100045",
+    "deceasedOn": null,
+    "region": "US-CA",
+    "owner": {
+      "fullName": "Chris Nakamura",
+      "phone": "+15105550104",
+      "email": "chris.nakamura@example.com",
+      "timezone": "America/Los_Angeles"
+    },
+    "consents": [
+      {
+        "kind": "records_share",
+        "grantedOn": "2026-04-04",
+        "revokedOn": null
+      },
+      {
+        "kind": "telemedicine_terms",
+        "grantedOn": "2026-04-04",
+        "revokedOn": null
+      },
+      {
+        "kind": "ai_processing",
+        "grantedOn": "2026-04-04",
+        "revokedOn": "2026-12-02"
+      }
+    ]
+  },
+  {
+    "id": "70000000-0000-4000-8000-000000000005",
+    "name": "Ziggy",
+    "species": "dog",
+    "breed": "Whippet",
+    "sex": "male",
+    "neutered": false,
+    "bornOn": "2024-02-10",
+    "weightKg": 14.1,
+    "microchip": "999000000100052",
+    "deceasedOn": null,
+    "region": "US-CA",
+    "owner": {
+      "fullName": "Hannah Cole",
+      "phone": "+15105550105",
+      "email": "hannah.cole@example.com",
+      "timezone": "America/Los_Angeles"
+    },
+    "consents": [
+      {
+        "kind": "records_share",
+        "grantedOn": "2026-05-05",
+        "revokedOn": null
+      },
+      {
+        "kind": "telemedicine_terms",
+        "grantedOn": "2026-05-05",
+        "revokedOn": null
+      },
+      {
+        "kind": "ai_processing",
+        "grantedOn": "2026-05-05",
+        "revokedOn": null
+      }
+    ]
+  },
+  {
+    "id": "70000000-0000-4000-8000-000000000006",
+    "name": "Juniper",
+    "species": "cat",
+    "breed": "Maine Coon",
+    "sex": "female",
+    "neutered": true,
+    "bornOn": "2015-06-30",
+    "weightKg": 6.2,
+    "microchip": "999000000100069",
+    "deceasedOn": null,
+    "region": "US-CA",
+    "owner": {
+      "fullName": "Elena Petrova",
+      "phone": "+14155550106",
+      "email": "elena.petrova@example.com",
+      "timezone": "America/Los_Angeles"
+    },
+    "consents": [
+      {
+        "kind": "records_share",
+        "grantedOn": "2026-06-06",
+        "revokedOn": null
+      },
+      {
+        "kind": "telemedicine_terms",
+        "grantedOn": "2026-06-06",
+        "revokedOn": null
+      }
+    ]
+  },
+  {
+    "id": "70000000-0000-4000-8000-000000000007",
+    "name": "Rocket",
+    "species": "dog",
+    "breed": "Border Collie",
+    "sex": "male",
+    "neutered": true,
+    "bornOn": "2021-08-14",
+    "weightKg": 19.5,
+    "microchip": "999000000100076",
+    "deceasedOn": null,
+    "region": "US-CA",
+    "owner": {
+      "fullName": "Dev Kapoor",
+      "phone": "+14155550107",
+      "email": "dev.kapoor@example.com",
+      "timezone": "America/Los_Angeles"
+    },
+    "consents": [
+      {
+        "kind": "records_share",
+        "grantedOn": "2026-07-07",
+        "revokedOn": null
+      },
+      {
+        "kind": "telemedicine_terms",
+        "grantedOn": "2026-07-07",
+        "revokedOn": null
+      },
+      {
+        "kind": "ai_processing",
+        "grantedOn": "2026-07-07",
+        "revokedOn": null
+      }
+    ]
+  },
+  {
+    "id": "70000000-0000-4000-8000-000000000008",
+    "name": "Pearl",
+    "species": "cat",
+    "breed": "Ragdoll",
+    "sex": "female",
+    "neutered": true,
+    "bornOn": "2016-01-20",
+    "weightKg": 5.1,
+    "microchip": "999000000100083",
+    "deceasedOn": null,
+    "region": "US-CA",
+    "owner": {
+      "fullName": "Amy Fontaine",
+      "phone": "+14155550108",
+      "email": "amy.fontaine@example.com",
+      "timezone": "America/Los_Angeles"
+    },
+    "consents": [
+      {
+        "kind": "records_share",
+        "grantedOn": "2026-08-08",
+        "revokedOn": null
+      },
+      {
+        "kind": "telemedicine_terms",
+        "grantedOn": "2026-08-08",
+        "revokedOn": null
+      },
+      {
+        "kind": "ai_processing",
+        "grantedOn": "2026-08-08",
+        "revokedOn": null
+      }
+    ]
+  },
+  {
+    "id": "70000000-0000-4000-8000-000000000009",
+    "name": "Moose",
+    "species": "dog",
+    "breed": "Bernese Mountain Dog",
+    "sex": "male",
+    "neutered": true,
+    "bornOn": "2019-04-04",
+    "weightKg": 47.2,
+    "microchip": "999000000100090",
+    "deceasedOn": null,
+    "region": "US-CA",
+    "owner": {
+      "fullName": "Luis Ortega",
+      "phone": "+15105550109",
+      "email": "luis.ortega@example.com",
+      "timezone": "America/Los_Angeles"
+    },
+    "consents": [
+      {
+        "kind": "records_share",
+        "grantedOn": "2026-09-09",
+        "revokedOn": null
+      },
+      {
+        "kind": "telemedicine_terms",
+        "grantedOn": "2026-09-09",
+        "revokedOn": null
+      },
+      {
+        "kind": "ai_processing",
+        "grantedOn": "2026-09-09",
+        "revokedOn": null
+      }
+    ]
+  },
+  {
+    "id": "70000000-0000-4000-8000-000000000010",
+    "name": "Pepper",
+    "species": "dog",
+    "breed": "Miniature Schnauzer",
+    "sex": "female",
+    "neutered": true,
+    "bornOn": "2018-10-11",
+    "weightKg": 7.4,
+    "microchip": "999000000100106",
+    "deceasedOn": null,
+    "region": "US-CA",
+    "owner": {
+      "fullName": "Grace Liu",
+      "phone": "+14155550110",
+      "email": "grace.liu@example.com",
+      "timezone": "America/Los_Angeles"
+    },
+    "consents": [
+      {
+        "kind": "records_share",
+        "grantedOn": "2026-01-10",
+        "revokedOn": null
+      },
+      {
+        "kind": "telemedicine_terms",
+        "grantedOn": "2026-01-10",
+        "revokedOn": null
+      },
+      {
+        "kind": "ai_processing",
+        "grantedOn": "2026-01-10",
+        "revokedOn": null
+      }
+    ]
+  },
+  {
+    "id": "70000000-0000-4000-8000-000000000011",
+    "name": "Mochi",
+    "species": "cat",
+    "breed": "Siamese",
+    "sex": "male",
+    "neutered": true,
+    "bornOn": "2022-07-07",
+    "weightKg": 4.6,
+    "microchip": "999000000100113",
+    "deceasedOn": null,
+    "region": "US-CA",
+    "owner": {
+      "fullName": "Ben Adeyemi",
+      "phone": "+14155550111",
+      "email": "ben.adeyemi@example.com",
+      "timezone": "America/Los_Angeles"
+    },
+    "consents": [
+      {
+        "kind": "records_share",
+        "grantedOn": "2026-02-11",
+        "revokedOn": null
+      },
+      {
+        "kind": "telemedicine_terms",
+        "grantedOn": "2026-02-11",
+        "revokedOn": null
+      },
+      {
+        "kind": "ai_processing",
+        "grantedOn": "2026-02-11",
+        "revokedOn": null
+      }
+    ]
+  },
+  {
+    "id": "70000000-0000-4000-8000-000000000012",
+    "name": "Tank",
+    "species": "dog",
+    "breed": "English Bulldog",
+    "sex": "male",
+    "neutered": false,
+    "bornOn": "2020-12-01",
+    "weightKg": 24.3,
+    "microchip": "999000000100120",
+    "deceasedOn": null,
+    "region": "US-CA",
+    "owner": {
+      "fullName": "Rosa Delgado",
+      "phone": "+15105550112",
+      "email": "rosa.delgado@example.com",
+      "timezone": "America/Los_Angeles"
+    },
+    "consents": [
+      {
+        "kind": "records_share",
+        "grantedOn": "2026-03-12",
+        "revokedOn": null
+      },
+      {
+        "kind": "telemedicine_terms",
+        "grantedOn": "2026-03-12",
+        "revokedOn": null
+      }
+    ]
+  },
+  {
+    "id": "70000000-0000-4000-8000-000000000013",
+    "name": "Willow",
+    "species": "dog",
+    "breed": "Greyhound",
+    "sex": "female",
+    "neutered": true,
+    "bornOn": "2019-09-15",
+    "weightKg": 27,
+    "microchip": "999000000100137",
+    "deceasedOn": null,
+    "region": "US-AZ",
+    "owner": {
+      "fullName": "Noah Fischer",
+      "phone": "+16025550113",
+      "email": "noah.fischer@example.com",
+      "timezone": "America/Phoenix"
+    },
+    "consents": [
+      {
+        "kind": "records_share",
+        "grantedOn": "2026-04-13",
+        "revokedOn": null
+      },
+      {
+        "kind": "telemedicine_terms",
+        "grantedOn": "2026-04-13",
+        "revokedOn": null
+      },
+      {
+        "kind": "ai_processing",
+        "grantedOn": "2026-04-13",
+        "revokedOn": null
+      }
+    ]
+  },
+  {
+    "id": "70000000-0000-4000-8000-000000000014",
+    "name": "Gus",
+    "species": "dog",
+    "breed": "Pug",
+    "sex": "male",
+    "neutered": true,
+    "bornOn": "2016-03-27",
+    "weightKg": 8.9,
+    "microchip": "999000000100144",
+    "deceasedOn": null,
+    "region": "US-CA",
+    "owner": {
+      "fullName": "Kim Doyle",
+      "phone": "+14155550114",
+      "email": "kim.doyle@example.com",
+      "timezone": "America/Los_Angeles"
+    },
+    "consents": [
+      {
+        "kind": "records_share",
+        "grantedOn": "2026-05-14",
+        "revokedOn": null
+      },
+      {
+        "kind": "telemedicine_terms",
+        "grantedOn": "2026-05-14",
+        "revokedOn": null
+      },
+      {
+        "kind": "ai_processing",
+        "grantedOn": "2026-05-14",
+        "revokedOn": null
+      }
+    ]
+  },
+  {
+    "id": "70000000-0000-4000-8000-000000000015",
+    "name": "Saffron",
+    "species": "cat",
+    "breed": "Bengal",
+    "sex": "female",
+    "neutered": false,
+    "bornOn": "2026-07-22",
+    "weightKg": 2.1,
+    "microchip": null,
+    "deceasedOn": null,
+    "region": "US-CA",
+    "owner": {
+      "fullName": "Ivy Thompson",
+      "phone": "+14155550115",
+      "email": "ivy.thompson@example.com",
+      "timezone": "America/Los_Angeles"
+    },
+    "consents": [
+      {
+        "kind": "records_share",
+        "grantedOn": "2026-06-15",
+        "revokedOn": null
+      },
+      {
+        "kind": "telemedicine_terms",
+        "grantedOn": "2026-06-15",
+        "revokedOn": null
+      },
+      {
+        "kind": "ai_processing",
+        "grantedOn": "2026-06-15",
+        "revokedOn": null
+      }
+    ]
+  },
+  {
+    "id": "70000000-0000-4000-8000-000000000016",
+    "name": "Nala",
+    "species": "cat",
+    "breed": "Domestic Longhair",
+    "sex": "female",
+    "neutered": true,
+    "bornOn": "2021-02-03",
+    "weightKg": 4,
+    "microchip": "999000000100151",
+    "deceasedOn": null,
+    "region": "US-CA",
+    "owner": {
+      "fullName": "Grace Liu",
+      "phone": "+14155550110",
+      "email": "grace.liu@example.com",
+      "timezone": "America/Los_Angeles"
+    },
+    "consents": [
+      {
+        "kind": "records_share",
+        "grantedOn": "2026-07-16",
+        "revokedOn": null
+      },
+      {
+        "kind": "telemedicine_terms",
+        "grantedOn": "2026-07-16",
+        "revokedOn": null
+      },
+      {
+        "kind": "ai_processing",
+        "grantedOn": "2026-07-16",
+        "revokedOn": null
+      }
+    ]
+  },
+  {
+    "id": "70000000-0000-4000-8000-000000000017",
+    "name": "Bruno",
+    "species": "dog",
+    "breed": "Boxer",
+    "sex": "male",
+    "neutered": true,
+    "bornOn": "2013-05-19",
+    "weightKg": 30.6,
+    "microchip": "999000000100168",
+    "deceasedOn": "2026-11-03",
+    "region": "US-CA",
+    "owner": {
+      "fullName": "Maria Santos",
+      "phone": "+14155550101",
+      "email": "maria.santos@example.com",
+      "timezone": "America/Los_Angeles"
+    },
+    "consents": [
+      {
+        "kind": "records_share",
+        "grantedOn": "2026-08-17",
+        "revokedOn": null
+      },
+      {
+        "kind": "telemedicine_terms",
+        "grantedOn": "2026-08-17",
+        "revokedOn": null
+      },
+      {
+        "kind": "ai_processing",
+        "grantedOn": "2026-08-17",
+        "revokedOn": null
+      }
+    ]
+  },
+  {
+    "id": "70000000-0000-4000-8000-000000000018",
+    "name": "Kiwi",
+    "species": "bird",
+    "breed": "Cockatiel",
+    "sex": "unknown",
+    "neutered": null,
+    "bornOn": "2022-01-01",
+    "weightKg": 0.09,
+    "microchip": null,
+    "deceasedOn": null,
+    "region": "US-CA",
+    "owner": {
+      "fullName": "Owen Bright",
+      "phone": "+14155550116",
+      "email": "owen.bright@example.com",
+      "timezone": "America/Los_Angeles"
+    },
+    "consents": [
+      {
+        "kind": "records_share",
+        "grantedOn": "2026-09-18",
+        "revokedOn": null
+      },
+      {
+        "kind": "telemedicine_terms",
+        "grantedOn": "2026-09-18",
+        "revokedOn": null
+      },
+      {
+        "kind": "ai_processing",
+        "grantedOn": "2026-09-18",
+        "revokedOn": null
+      }
+    ]
+  },
+  {
+    "id": "70000000-0000-4000-8000-000000000019",
+    "name": "Pascal",
+    "species": "reptile",
+    "breed": "Bearded Dragon",
+    "sex": "male",
+    "neutered": false,
+    "bornOn": "2023-08-08",
+    "weightKg": 0.42,
+    "microchip": null,
+    "deceasedOn": null,
+    "region": "US-CA",
+    "owner": {
+      "fullName": "José Álvarez",
+      "phone": "+15105550117",
+      "email": "jose.alvarez@example.com",
+      "timezone": "America/Los_Angeles"
+    },
+    "consents": [
+      {
+        "kind": "records_share",
+        "grantedOn": "2026-01-19",
+        "revokedOn": null
+      },
+      {
+        "kind": "telemedicine_terms",
+        "grantedOn": "2026-01-19",
+        "revokedOn": null
+      },
+      {
+        "kind": "ai_processing",
+        "grantedOn": "2026-01-19",
+        "revokedOn": null
+      }
+    ]
+  },
+  {
+    "id": "70000000-0000-4000-8000-000000000020",
+    "name": "Peanut",
+    "species": "small_mammal",
+    "breed": "Guinea Pig",
+    "sex": "female",
+    "neutered": false,
+    "bornOn": "2025-10-05",
+    "weightKg": 0.95,
+    "microchip": null,
+    "deceasedOn": null,
+    "region": "US-CA",
+    "owner": {
+      "fullName": "Hana Suzuki",
+      "phone": "+14155550118",
+      "email": "hana.suzuki@example.com",
+      "timezone": "America/Los_Angeles"
+    },
+    "consents": [
+      {
+        "kind": "records_share",
+        "grantedOn": "2026-02-20",
+        "revokedOn": null
+      },
+      {
+        "kind": "telemedicine_terms",
+        "grantedOn": "2026-02-20",
+        "revokedOn": null
+      },
+      {
+        "kind": "ai_processing",
+        "grantedOn": "2026-02-20",
+        "revokedOn": null
+      }
+    ]
+  },
+  {
+    "id": "70000000-0000-4000-8000-000000000021",
+    "name": "Shadow",
+    "species": "dog",
+    "breed": "Mixed breed",
+    "sex": "male",
+    "neutered": true,
+    "bornOn": null,
+    "weightKg": 18.7,
+    "microchip": "999000000100175",
+    "deceasedOn": null,
+    "region": "US-NV",
+    "owner": {
+      "fullName": "Lena Hoffmann",
+      "phone": "+17755550119",
+      "email": "lena.hoffmann@example.com",
+      "timezone": "America/Los_Angeles"
+    },
+    "consents": [
+      {
+        "kind": "records_share",
+        "grantedOn": "2026-03-21",
+        "revokedOn": null
+      },
+      {
+        "kind": "telemedicine_terms",
+        "grantedOn": "2026-03-21",
+        "revokedOn": null
+      },
+      {
+        "kind": "ai_processing",
+        "grantedOn": "2026-03-21",
+        "revokedOn": null
+      }
+    ]
+  },
+  {
+    "id": "70000000-0000-4000-8000-000000000022",
+    "name": "Whiskers",
+    "species": "cat",
+    "breed": "Persian",
+    "sex": "male",
+    "neutered": true,
+    "bornOn": "2017-12-12",
+    "weightKg": 5.5,
+    "microchip": "999000000100182",
+    "deceasedOn": null,
+    "region": "US-CA",
+    "owner": {
+      "fullName": "Pat Morgan",
+      "phone": "+14155550120",
+      "email": "pat.morgan@example.com",
+      "timezone": "America/Los_Angeles"
+    },
+    "consents": [
+      {
+        "kind": "records_share",
+        "grantedOn": "2026-04-22",
+        "revokedOn": "2026-12-20"
+      },
+      {
+        "kind": "telemedicine_terms",
+        "grantedOn": "2026-04-22",
+        "revokedOn": null
+      },
+      {
+        "kind": "ai_processing",
+        "grantedOn": "2026-04-22",
+        "revokedOn": null
+      }
+    ]
+  }
+]
