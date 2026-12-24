@@ -1,2 +1,24 @@
 @import "tailwindcss";
 @import "@repo/ui/tokens.css";
+
+/* Borders are hairlines unless a component asks for something else. */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    @apply border-border;
+  }
+
+  /* Names have no length we control, so a long one breaks and never widens the page. */
+  h1,
+  h2,
+  h3,
+  p {
+    overflow-wrap: break-word;
+  }
+}
+
+/* Keeps a focused field clear of the sticky header and the phone menu bar. */
+html {
+  scroll-padding-block: 5rem;
+}
