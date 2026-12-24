@@ -48,9 +48,12 @@ export function weekOf<V extends Pick<Visit, "starts_at">>(visits: V[], now: num
   };
 }
 
-/** The visit to show first today: one that can be joined, else the next one that has not ended. */
+/** The visit to show first today. One that has ended only leads when nothing else is left, even while its room is still open. */
 export const leadVisit = <V extends Visit>(visits: V[], now: number): V | undefined =>
-  visits.find((v) => canJoin(v, now)) ?? visits.find((v) => Date.parse(v.ends_at) > now) ?? visits[0];
+{
+  const left = visits.filter((v) => Date.parse(v.ends_at) > now);
+  return left.find((v) => canJoin(v, now)) ?? left[0] ?? visits.find((v) => canJoin(v, now)) ?? visits[0];
+};
 
 /** Owners can cancel or move a visit until the clinic's cut-off. */
 export function canChange(v: Pick<Visit, "status" | "starts_at">, cutoffHours: number, now: number) {

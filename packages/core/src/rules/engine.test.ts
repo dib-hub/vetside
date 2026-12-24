@@ -115,10 +115,11 @@ describe("the six steps", () => {
     const rules = open();
     expect(decide(ask("US-CA", { requestedMode: "in_person" }), rules)).toEqual(decide(ask("US-CA"), rules));
   });
-  test("asking for a blocked medicine takes prescribing away", () => {
+  test("prescribing goes only when every medicine asked for is blocked", () => {
     const actions = (drugClasses: string[]) => decide(ask("US-CA", { drugClasses }), open());
     expect(actions(["antimicrobial"]).allowedActions).toContain("prescribe");
-    expect(actions(["antimicrobial", "controlled"])).toMatchObject({ mode: "PRESCRIBE_LIMITED", allowedActions: ["advice", "triage", "clinic_exam", "treat"], reasons: expect.arrayContaining(["drug_class_blocked"]) });
+    expect(actions(["antimicrobial", "controlled"])).toMatchObject({ allowedActions: expect.arrayContaining(["prescribe"]), blockedDrugClasses: ["controlled"], reasons: expect.arrayContaining(["drug_class_blocked"]) });
+    expect(actions(["controlled"])).toMatchObject({ mode: "PRESCRIBE_LIMITED", allowedActions: ["advice", "triage", "clinic_exam", "treat"], reasons: expect.arrayContaining(["drug_class_blocked"]) });
   });
   test.each<[string, Partial<Input>, Partial<Record<RuleKey, RuleValue>>, string[]]>([
     ["an unlicensed vet", { licenseRegions: [] }, {}, ["advice"]],

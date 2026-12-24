@@ -33,7 +33,8 @@ export function RedFlagEditor({ list, name }: { list: RedFlagList; name: string 
   const { run, pending, error } = useRun();
   const items = cleanItems(rows.map((r) => r.text));
   const unsaved = !same(items, base.items);
-  const differs = !same(items, live);
+  const { added, removed } = changes(live, items);
+  const differs = added.length + removed.length > 0;
   useUnsavedWarning(unsaved, t("leave_unsaved"));
 
   return (

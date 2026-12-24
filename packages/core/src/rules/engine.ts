@@ -106,7 +106,7 @@ export function decide(input: Input, rules: Rule[]): Decision {
   };
   const result = (mode: Mode, rx?: { days: number; refills: number; blocked: string[] }): Decision => ({
     mode,
-    allowedActions: ACTIONS[mode].filter((a) => a !== "prescribe" || !drugClasses.some((c) => rx?.blocked.includes(c))),
+    allowedActions: ACTIONS[mode].filter((a) => a !== "prescribe" || !drugClasses.length || drugClasses.some((c) => !rx?.blocked.includes(c))),
     limits: { maxSupplyDays: rx?.days ?? 0, maxRefills: rx?.refills ?? 0 },
     blockedDrugClasses: rx?.blocked ?? [],
     reasons,

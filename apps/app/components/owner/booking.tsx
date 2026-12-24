@@ -145,12 +145,12 @@ export function Booking({ pets, clinics, tz, serverNow, initial }: { pets: Pet[]
               <Textarea {...aria("reason", tried && !reason.trim())} rows={4} maxLength={2000} value={reason} onChange={(e) => setReason(e.target.value)} />
             </Field>
             <CheckRow checked={agreed} onChange={(e) => setAgreed(e.target.checked)} aria-describedby="agree-note">
-              <span className="max-w-lg">{t(service.mode === "video" ? "consent_video" : "consent_clinic", { clinic: clinic.name, hours: clinic.cancel_cutoff_hours })}</span>
+              <span className="max-w-lg">{t(service.mode === "video" ? "consent_video" : "consent_clinic", { clinic: clinic.name, hours: clinic.cancel_cutoff_hours, percent: clinic.collect_at === "booking" ? clinic.refund_percent : 100 })}</span>
             </CheckRow>
             <div id="agree-note" role="alert">{tried && !agreed && <Problem>{t("consent_needed")}</Problem>}</div>
             <ActionError error={error} />
             <div className="grid gap-4 sm:flex sm:gap-2">
-              <Button type="submit" disabled={pending}>{pending ? t("holding") : t(clinic.collect_at === "after_visit" ? "to_card" : "to_payment")}</Button>
+              <Button type="submit" disabled={pending || videoBlocked}>{pending ? t("holding") : t(clinic.collect_at === "after_visit" ? "to_card" : "to_payment")}</Button>
               {(error === "slot_taken" || error === "needs_exam") && <Button variant="outline" onClick={() => { setSlot(null); go("time"); }}>{t("other_time")}</Button>}
               <Button variant="ghost" onClick={() => go("time")}>{t("back")}</Button>
             </div>

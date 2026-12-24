@@ -20,13 +20,15 @@ export default async function Messages({ searchParams }: PageProps<"/app/message
   const [q, t, threads] = await Promise.all([searchParams, getTranslations("owner.messages"), getThreads()]);
   const tz = profile.timezone;
   const thread = threads.find((x) => x.id === q.thread);
+  // The visit's date tells two conversations about the same service apart.
+  const about = (x: (typeof threads)[number]) => <>{t("about", { pet: x.pet_name, clinic: x.clinic.name })}{x.visit_at && <>, <When at={x.visit_at} tz={tz} /></>}</>;
   const list = (
     <List>
       {threads.map((x) => (
         <li key={x.id}>
           <LinkRow href={`/app/messages?thread=${x.id}`} current={x === thread}>
             <span className="font-medium">{x.topic}</span>
-            <span className="block text-sm text-muted-foreground">{t("about", { pet: x.pet_name, clinic: x.clinic.name })}</span>
+            <span className="block text-sm text-muted-foreground">{about(x)}</span>
             <span className="block truncate text-sm">{x.messages.at(-1)?.body}</span>
           </LinkRow>
         </li>
@@ -36,7 +38,7 @@ export default async function Messages({ searchParams }: PageProps<"/app/message
 
   if (thread)
     return (
-      <Page title={thread.topic} intro={t("about", { pet: thread.pet_name, clinic: thread.clinic.name })} back={{ href: "/app/messages", label: t("title") }} action={thread.visit_id && <LinkButton variant="outline" href={`/app/visits/${thread.visit_id}`}>{t("see_visit")}</LinkButton>}>
+      <Page title={thread.topic} intro={about(thread)} back={{ href: "/app/messages", label: t("title") }} action={thread.visit_id && <LinkButton variant="outline" href={`/app/visits/${thread.visit_id}`}>{t("see_visit")}</LinkButton>}>
         <Columns className="lg:grid-flow-row lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
           <div className="max-lg:hidden">{list}</div>
           <Column>

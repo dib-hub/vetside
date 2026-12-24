@@ -53,7 +53,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
       {text("full_name", { autoComplete: "name" })}
       {text("email", { type: "email", autoComplete: "email" }, t("email_hint"))}
       {text("phone", { type: "tel", autoComplete: "tel" })}
-      {text("address", { autoComplete: "street-address" }, t("address_hint"))}
+      {text("address", { autoComplete: "street-address" })}
       <RegionFields country={country} countryProps={register("country")} regionProps={register("subdivision")} error={errors.subdivision} />
       {text("emergency_contact", { autoComplete: "off" })}
       <div className="grid gap-4 sm:grid-cols-2">

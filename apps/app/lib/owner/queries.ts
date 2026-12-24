@@ -58,8 +58,8 @@ export async function getPet(id: string): Promise<PetDetail | null> {
       const kg = weightInKg(i.data);
       return kg === null ? [] : [{ date: i.date, kg }];
     }).sort((a, b) => a.date.localeCompare(b.date)),
-    // Active: something on it is still to do.
-    plans: visits.filter((v) => v.summary && v.plan.some((i) => !i.done)).map((v) => ({ visit_id: v.id, starts_at: v.starts_at, items: v.plan })),
+    // Active: something is still to do, or the next check is still ahead.
+    plans: visits.filter((v) => v.summary && v.plan.length && (v.plan.some((i) => !i.done) || (v.summary.next_check ?? "") >= dayKey(new Date().toISOString(), s.viewer.profile.timezone))).map((v) => ({ visit_id: v.id, starts_at: v.starts_at, items: v.plan })),
   };
 }
 
@@ -140,13 +140,13 @@ export async function getEstimate(id: string) {
   return estimate && clinic ? { estimate, clinic, pet_name: petName(s, estimate.pet_id) } : null;
 }
 
-export async function getThreads(): Promise<(T.Thread & { pet_name: string; clinic: T.Clinic })[]> {
+export async function getThreads(): Promise<(T.Thread & { pet_name: string; clinic: T.Clinic; visit_at: string | null })[]> {
   const s = await openOwnerStore();
   const last = (t: T.Thread) => t.messages.at(-1)?.created_at ?? "";
   return s.threads
     .flatMap((t) => {
       const clinic = byId(s.clinics, t.clinic_id);
-      return clinic ? [{ ...t, clinic, pet_name: petName(s, t.pet_id) }] : [];
+      return clinic ? [{ ...t, clinic, pet_name: petName(s, t.pet_id), visit_at: byId(s.visits, t.visit_id)?.starts_at ?? null }] : [];
     })
     .sort((a, b) => last(b).localeCompare(last(a)));
 }

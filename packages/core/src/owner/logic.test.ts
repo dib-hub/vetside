@@ -38,6 +38,10 @@ describe("the week on Home", () => {
     const video = { mode: "video", status: "booked", starts_at: at(5 * l.MINUTE), ends_at: at(25 * l.MINUTE) } as const;
     expect(l.leadVisit([exam, video], now)).toBe(video);
     expect(l.leadVisit([exam], now)).toBe(exam);
+    const ended = { ...video, starts_at: at(-30 * l.MINUTE), ends_at: at(-10 * l.MINUTE) };
+    const starting = { ...exam, starts_at: at(0), ends_at: at(30 * l.MINUTE) };
+    expect(l.leadVisit([ended, starting], now)).toBe(starting);
+    expect(l.leadVisit([exam, ended], now)).toBe(ended);
   });
 });
 
