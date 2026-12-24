@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { MobileBar, Sidebar } from "@/components/clinic/console-shell";
+import { IdleLock } from "@/components/clinic/idle-lock";
 
 export default async function ConsoleLayout({ children }: { children: React.ReactNode }) {
   const t = await getTranslations();
@@ -29,6 +30,7 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
           {children}
         </main>
       </div>
+      <IdleLock />
     </div>
   );
 }

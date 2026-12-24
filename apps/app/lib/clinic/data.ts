@@ -1,8 +1,10 @@
 import { STATUS } from "@repo/core";
 import { z } from "zod";
 import clinicJson from "@/data/clinic/clinic.json";
+import invitesJson from "@/data/clinic/invites.json";
 import metricsJson from "@/data/clinic/metrics.json";
 import staffJson from "@/data/clinic/staff.json";
+import twoStepJson from "@/data/clinic/two-step.json";
 import visitsJson from "@/data/clinic/visits.json";
 import { ROLES } from "@/lib/auth/roles";
 
@@ -19,8 +21,22 @@ const staffMemberSchema = z.object({
   id: z.uuid(),
   fullName: z.string(),
   role: z.enum(ROLES),
+  email: z.email(),
+  twoStepSetUp: z.boolean(),
 });
-export type StaffMember = z.infer<typeof staffMemberSchema>;
+
+const inviteSchema = z.object({
+  token: z.string(),
+  status: z.enum(["open", "expired", "accepted"]),
+  staffId: z.uuid(),
+  invitedById: z.uuid(),
+});
+
+const twoStepSchema = z.object({
+  secret: z.string(),
+  qrCode: z.string().startsWith("data:image/svg+xml"),
+  demoCode: z.string(),
+});
 
 const visitSchema = z.object({
   id: z.uuid(),
@@ -60,6 +76,20 @@ export async function getClinic() {
 
 export async function getStaffMembers() {
   return z.array(staffMemberSchema).parse(staffJson);
+}
+
+export async function getInvite(token: string) {
+  const invite = z.array(inviteSchema).parse(invitesJson).find((item) => item.token === token);
+  if (!invite) return null;
+  const members = await getStaffMembers();
+  const staff = members.find(({ id }) => id === invite.staffId);
+  const invitedBy = members.find(({ id }) => id === invite.invitedById);
+  if (!staff || !invitedBy) throw new Error("A demo invite names a staff member who does not exist");
+  return { status: invite.status, staff, invitedBy };
+}
+
+export async function getTwoStepSetup() {
+  return twoStepSchema.parse(twoStepJson);
 }
 
 export async function getTodayVisits() {

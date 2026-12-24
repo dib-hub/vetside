@@ -1,7 +1,44 @@
 [
-  { "id": "20000000-0000-4000-8000-000000000001", "fullName": "Dana Whitfield", "role": "clinic_admin" },
-  { "id": "20000000-0000-4000-8000-000000000002", "fullName": "Dr. Anika Patel", "role": "vet" },
-  { "id": "20000000-0000-4000-8000-000000000003", "fullName": "Dr. Marcus Reyes", "role": "vet" },
-  { "id": "20000000-0000-4000-8000-000000000004", "fullName": "Jo Lindqvist", "role": "nurse" },
-  { "id": "20000000-0000-4000-8000-000000000005", "fullName": "Sam Okafor", "role": "front_desk" }
+  {
+    "id": "20000000-0000-4000-8000-000000000001",
+    "fullName": "Dana Whitfield",
+    "role": "clinic_admin",
+    "email": "dana.whitfield@harborlane.example",
+    "twoStepSetUp": true
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000002",
+    "fullName": "Dr. Anika Patel",
+    "role": "vet",
+    "email": "anika.patel@harborlane.example",
+    "twoStepSetUp": true
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000003",
+    "fullName": "Dr. Marcus Reyes",
+    "role": "vet",
+    "email": "marcus.reyes@harborlane.example",
+    "twoStepSetUp": true
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000004",
+    "fullName": "Jo Lindqvist",
+    "role": "nurse",
+    "email": "jo.lindqvist@harborlane.example",
+    "twoStepSetUp": true
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000005",
+    "fullName": "Sam Okafor",
+    "role": "front_desk",
+    "email": "sam.okafor@harborlane.example",
+    "twoStepSetUp": true
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000006",
+    "fullName": "Riley Chen",
+    "role": "nurse",
+    "email": "riley.chen@harborlane.example",
+    "twoStepSetUp": false
+  }
 ]

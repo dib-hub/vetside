@@ -9,7 +9,7 @@ Source: [build-spec.pdf](build-spec.pdf), mainly pages 1 to 3 and 5. Where this 
 | Phase | Screens | Status |
 | --- | --- | --- |
 | 0. Foundation | Components, translations, tests | Done |
-| 1. Access | Console layout, role-based screens, sign-in screens | Layout and roles done |
+| 1. Access | Console layout, role-based screens, sign-in screens | Done, except the clinic switcher |
 | 2. Clinic setup | Onboarding, settings, staff | |
 | 3. Patients | Patient list, patient record, CSV import, rules | |
 | 4. Schedule | Today, calendar, availability | Today done |
@@ -31,7 +31,7 @@ Source: [build-spec.pdf](build-spec.pdf), mainly pages 1 to 3 and 5. Where this 
 
 ## Roles and access
 
-Four staff roles: `clinic_admin`, `vet`, `nurse`, `front_desk`. Until sign-in exists, "Preview as" in the account menu switches between them.
+Four staff roles: `clinic_admin`, `vet`, `nurse`, `front_desk`. "Preview as" in the account menu switches between them without signing in again.
 
 **Act** = can change things. **View** = read only. **–** = not in the sidebar, and the URL shows "Your role can't open this". Cells marked * are our reading where spec page 1 is silent.
 
@@ -59,7 +59,7 @@ Limits that hold everywhere:
 
 `lib/auth/roles.ts` turns this table into named capabilities such as `reports.view`. Screens ask `can(role, "reports.view")` and never compare role names. Every page wraps its content in `<StaffOnly>`, so a forbidden page never renders its data.
 
-**This is not security yet.** The role is a cookie that anyone can change. Real protection needs the backend, so no real data may be shown before then.
+**This is not security yet.** The sign-in is a cookie that anyone can change, and the code is always 123456. Real protection needs the backend, so no real data may be shown before then.
 
 ## Folder structure
 
@@ -68,7 +68,7 @@ Follows `.claude/rules/repo.md`. Folders are created when a phase needs them.
 ```
 apps/app/
   app/
-    (auth)/                       sign-in, invite/[token]
+    (auth)/                       sign-in, sign-in/code, sign-in/two-step, invite/[token], expired
     clinic/
       (console)/                  sidebar layout; the group adds nothing to the URL
         layout.tsx  error.tsx
@@ -80,12 +80,12 @@ apps/app/
   components/
     ui/                           shadcn, trimmed to the design system
     clinic/                       console only
-    shared/                       used by console and owner app
+    shared/                       used by console and owner app; auth/ holds the sign-in forms
   data/clinic/                    dummy JSON
   lib/
-    auth/                         roles.ts, session.ts
+    auth/                         roles.ts, session.ts, idle.ts, schemas.ts
     clinic/                       data.ts, screens.ts, board.ts
-    actions/clinic/
+    actions/                      auth/, clinic/
   messages/                       en-US.json
   tests/e2e/
 ```
@@ -111,12 +111,14 @@ To build a planned screen: add its `page.tsx`, which takes over from `[...path]`
 
 ## Phase 1. Access
 
+Data: `invites.json`, `two-step.json`; email and two-step status in `staff.json`. To see each state, open `/invite/demo-open`, `/invite/demo-expired`, `/invite/demo-accepted` and `/expired`. "Lock the console" in the account menu shows the lock screen.
+
 - [x] Console layout: sidebar per role, menu on small screens, account menu
 - [x] Access table in code, "no access" page, demo role switch
-- [ ] Sign-in screens: email link, "check your email", expired link
-- [ ] Two-step sign-in screens: set up and enter code
-- [ ] Accept a staff invite
-- [ ] Idle lock screen
+- [x] Sign-in screens: email link, "check your email", expired link
+- [x] Two-step sign-in screens: set up and enter code
+- [x] Accept a staff invite
+- [x] Idle lock: a warning after 28 minutes without use, locked at 30, in every open tab
 - [ ] Clinic switcher, once the dummy data has a second clinic
 
 ## Phase 2. Clinic setup
@@ -207,14 +209,15 @@ Data: `reports.json`, `subscription.json`
 | # | Question | We assume | Needed by |
 | --- | --- | --- | --- |
 | 1 | Can a nurse approve an intake? Page 1 says nurses prepare it; pages 6 and 7 say a vet or nurse approves. | Yes for intake, never for owner summaries | Phase 5 |
-| 2 | Can one person be both clinic admin and vet? | Yes, but the screens show one role at a time until sign-in exists | Phase 2 |
+| 2 | Can one person be both clinic admin and vet? | Yes, but the screens show one role at a time | Phase 2 |
 | 3 | Are the cells marked * in the access table right? | Yes, until the pilot clinic says otherwise | Phase 2 |
+| 4 | How does someone sign in after losing the phone with their authenticator app? The spec does not say. | Nothing yet: the code screen offers no help | Before real use |
 
 ## Left for the backend
 
 Not in this plan. Each screen above needs these before real use.
 
-- **Data and access:** Supabase tables, row-level security per role, sign-in with 2FA, staff invites, audit log rows for every important write.
+- **Data and access:** Supabase tables, row-level security per role, sign-in with 2FA (including the `/auth/callback` page the email link opens), an idle lock the server enforces too, staff invites, audit log rows for every important write.
 - **Rules engine:** `decide(input, rules)` in `packages/core`, seeded with the verified rows on spec page 7, one test per row.
 - **Schedule:** slot calculation, double-booking protection, live updates on Today.
 - **Integrations:** Stripe Connect, charges and webhooks; Daily rooms and webhooks; Gemini tasks with personal details removed; Resend emails.

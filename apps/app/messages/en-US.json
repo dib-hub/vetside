@@ -63,6 +63,86 @@
       "sent": "Summary sent"
     }
   },
+  "auth": {
+    "statement": "AI prepares.\nA person approves.",
+    "statementDetail": "Nothing AI writes reaches a pet owner until someone on your team has approved it.",
+    "loading": "Loading…",
+    "switchAccount": "Sign in as someone else",
+    "signIn": {
+      "title": "Sign in",
+      "body": "We email you a link that signs you in, so there is no password to remember.",
+      "email": "Email",
+      "submit": "Email me a link"
+    },
+    "sent": {
+      "title": "Check your email",
+      "body": "If {email} belongs to an account, a sign-in link is on its way. If it does not arrive, look in your spam folder.",
+      "again": "Send it again",
+      "sentAgain": "If that address has an account, another link is on its way.",
+      "change": "Use a different email"
+    },
+    "expired": {
+      "title": "This link has expired",
+      "body": "Sign-in links work once and only for a short time. Ask for a new one to carry on.",
+      "action": "Get a new link"
+    },
+    "code": {
+      "title": "Enter your code",
+      "body": "Open your authenticator app and type the code it shows for {app}. You are signing in as {email}.",
+      "label": "6-digit code",
+      "submit": "Sign in"
+    },
+    "locked": {
+      "title": "The console is locked",
+      "body": "It locks after 30 minutes without use to keep records private on shared desks. You are signed in as {name}. Type the code from your authenticator app to carry on.",
+      "submit": "Unlock"
+    },
+    "twoStep": {
+      "title": "Set up your sign-in code",
+      "body": "Staff accounts open health records, so each sign-in also needs a code from your phone. You set this up once.",
+      "openApp": "Open an authenticator app on your phone. If you do not have one, install one from your app store.",
+      "scan": "Add an account in the app and scan this QR code.",
+      "qrAlt": "QR code that adds this account to an authenticator app. The setup key below does the same.",
+      "key": "Cannot scan it? Type this setup key instead:",
+      "confirm": "Type the code the app shows.",
+      "submit": "Confirm code"
+    },
+    "invite": {
+      "pageTitle": "Staff invite",
+      "title": "Join {clinic}",
+      "body": "{name} invited you as: {role}. You will sign in with {email}.",
+      "fullName": "Full name",
+      "submit": "Accept invite",
+      "closed": {
+        "title": "This invite no longer works",
+        "body": "It may have expired or been replaced. Ask your clinic admin to send a new one."
+      },
+      "accepted": {
+        "title": "This invite was already accepted",
+        "body": "Sign in with the email address the invite was sent to."
+      },
+      "signIn": "Go to sign in"
+    },
+    "errors": {
+      "email": "Enter an email address like name@clinic.com.",
+      "codeFormat": "Type all 6 digits of the code.",
+      "codeWrong": "That code did not work. Codes change every 30 seconds, so type the newest one.",
+      "fullName": "Enter your name.",
+      "notSent": "That did not go through. Check your connection and try again.",
+      "inviteClosed": "This invite no longer works. Ask your clinic admin to send a new one.",
+      "noDemoAccount": "No link to open: this address has no demo account. Go back and pick one from the list."
+    },
+    "demo": {
+      "title": "Demo",
+      "accounts": "Everyone here is made up. Pick a person to fill in their email.",
+      "openInvite": "Open a staff invite",
+      "noEmail": "No email is sent. Open the link from here instead.",
+      "openLink": "Open the sign-in link",
+      "openExpired": "Open an expired link",
+      "code": "The code is always {code}.",
+      "invite": "Nothing is saved, so the console keeps the name in the demo data."
+    }
+  },
   "console": {
     "navigation": "Clinic console",
     "openMenu": "Open menu",
@@ -70,7 +150,9 @@
     "demoNotice": "Demo with made-up data. Changes are not saved.",
     "account": {
       "label": "Account:",
-      "previewAs": "Preview as"
+      "previewAs": "Preview as",
+      "lock": "Lock the console",
+      "signOut": "Sign out"
     },
     "screens": {
       "today": "Today",
@@ -93,7 +175,8 @@
     "notBuilt": {
       "title": "{screen} is not built yet",
       "body": "It comes in phase {phase} of the clinic plan."
-    }
+    },
+    "idleWarning": "Nobody has used the console for a while, so it is about to lock. Tap, move the pointer or press a key to keep it open."
   },
   "today": {
     "loading": "Loading today’s visits…",

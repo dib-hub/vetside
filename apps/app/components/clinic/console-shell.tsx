@@ -1,5 +1,4 @@
-import mark from "@repo/ui/brand/mark.svg";
-import { getTranslations } from "next-intl/server";
+import { Brand } from "@/components/shared/brand";
 import { can } from "@/lib/auth/roles";
 import { getStaff } from "@/lib/auth/session";
 import { getClinic } from "@/lib/clinic/data";
@@ -12,21 +11,6 @@ async function getShellData() {
   const [staff, clinic] = await Promise.all([getStaff(), getClinic()]);
   const screens = SCREENS.filter((screen) => can(staff.role, screen.capability)).map(({ key, href }) => ({ key, href }));
   return { staff, clinic, screens };
-}
-
-async function Brand() {
-  const t = await getTranslations("app");
-  return (
-    <p className="flex items-center gap-3.5 font-display text-xl font-medium tracking-[-0.01em]">
-      {/* A mask lets the mark take the text colour, which an <img> cannot. */}
-      <span
-        aria-hidden
-        className="size-7 bg-highlight"
-        style={{ mask: `url("${mark.src}") center / contain no-repeat` }}
-      />
-      {t("name")}
-    </p>
-  );
 }
 
 export async function Sidebar() {

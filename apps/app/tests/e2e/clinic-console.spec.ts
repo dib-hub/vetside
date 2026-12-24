@@ -1,5 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { DEMO_ROLES, type DemoRole, expectFitsAndIsAccessible, signInAs } from "./helpers";
 
 const SCREENS = {
   Today: "/clinic",
@@ -16,18 +16,15 @@ const SCREENS = {
 };
 
 // Written out from the access table in docs/clinic-plan.md, not read from the code under test.
-const CLOSED_TO: Record<string, string[]> = {
+const CLOSED_TO: Record<DemoRole, string[]> = {
   clinic_admin: [],
   vet: ["Reports"],
   nurse: ["Reports"],
   front_desk: ["Intake", "VCPR tracker", "Referrals", "Reminders", "Reports"],
 };
 
-async function signInAs(page: Page, role: string) {
-  await page.context().addCookies([{ name: "demo_role", value: role, url: "http://localhost:3001" }]);
-}
-
-for (const [role, closed] of Object.entries(CLOSED_TO)) {
+for (const role of DEMO_ROLES) {
+  const closed = CLOSED_TO[role];
   test(`${role} sees and opens only permitted screens`, async ({ page }) => {
     await signInAs(page, role);
     await page.goto("/clinic");
@@ -47,6 +44,7 @@ for (const [role, closed] of Object.entries(CLOSED_TO)) {
 }
 
 test("switching role from the account menu changes the sidebar", async ({ page }) => {
+  await signInAs(page, "clinic_admin");
   await page.goto("/clinic/reports");
   await page.getByRole("button", { name: /^Account: Dana Whitfield/ }).click();
   await page.getByRole("menuitemradio", { name: "Front desk" }).click();
@@ -78,6 +76,7 @@ test("a clinic admin cannot check patients in", async ({ page }) => {
 });
 
 test("filters with no visits offer a way back", async ({ page }) => {
+  await signInAs(page, "clinic_admin");
   await page.goto("/clinic");
   await page.getByLabel("Vet", { exact: true }).selectOption("Dr. Anika Patel");
   await page.getByLabel("Location").selectOption("Oakland");
@@ -96,6 +95,7 @@ test("only a vet is told about summaries to approve", async ({ page }) => {
 });
 
 test("a video visit shows the owner's time when their zone differs", async ({ page }) => {
+  await signInAs(page, "clinic_admin");
   await page.goto("/clinic");
   const willow = page.getByRole("article").filter({ hasText: "Willow" });
   await expect(willow).toContainText("1:30 PM PST");
@@ -103,6 +103,7 @@ test("a video visit shows the owner's time when their zone differs", async ({ pa
 });
 
 test("an unknown console address keeps the console around the not-found page", async ({ page }) => {
+  await signInAs(page, "clinic_admin");
   await page.goto("/clinic/nothing-here");
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Clinic console" })).toBeVisible();
@@ -114,8 +115,7 @@ for (const width of [1280, 768, 375]) {
     await signInAs(page, "vet");
     await page.goto("/clinic");
     await expect(page.getByRole("link", { name: "Pepper" })).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await expectFitsAndIsAccessible(page, width);
 
     if (width < 1024) {
       await page.getByRole("button", { name: "Open menu" }).click();

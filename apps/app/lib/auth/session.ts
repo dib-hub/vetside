@@ -1,17 +1,38 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { cache } from "react";
 import { z } from "zod";
-import { getStaffMembers, type StaffMember } from "@/lib/clinic/data";
-import { ROLES } from "./roles";
+import { getStaffMembers } from "@/lib/clinic/data";
 
-export const DEMO_ROLE_COOKIE = "demo_role";
+// shortcut: these cookies can be edited by anyone, replace with the real session before any real data is shown.
+export const DEMO_STAFF_COOKIE = "demo_staff";
+export const DEMO_STEP_COOKIE = "demo_step";
 
-// shortcut: the role is a cookie anyone can change, replace with the real session before any real data is shown.
-export const getStaff = cache(async (): Promise<StaffMember> => {
-  const cookie = (await cookies()).get(DEMO_ROLE_COOKIE)?.value;
-  const role = z.enum(ROLES).catch("clinic_admin").parse(cookie);
-  const member = (await getStaffMembers()).find((staff) => staff.role === role);
-  if (!member) throw new Error(`No demo staff member has the role ${role}`);
-  return member;
+/** Where a person is in signing in, and the screen each step belongs to. */
+export const STEP_PATH = {
+  set_up: "/sign-in/two-step",
+  code: "/sign-in/code",
+  locked: "/sign-in/code",
+  signed_in: "/clinic",
+} as const;
+export type SignInStep = keyof typeof STEP_PATH;
+
+const getSession = cache(async () => {
+  const store = await cookies();
+  const staff = (await getStaffMembers()).find(({ id }) => id === store.get(DEMO_STAFF_COOKIE)?.value);
+  const step = z.enum(["set_up", "code", "locked", "signed_in"]).safeParse(store.get(DEMO_STEP_COOKIE)?.value);
+  return staff && step.success ? { staff, step: step.data } : null;
 });
+
+/** Returns the session when it is at one of these steps. Anyone else is sent to the screen for their own step. */
+export async function requireStep(...steps: SignInStep[]) {
+  const session = await getSession();
+  if (!session) redirect("/sign-in");
+  if (!steps.includes(session.step)) redirect(STEP_PATH[session.step]);
+  return session;
+}
+
+export async function getStaff() {
+  return (await requireStep("signed_in")).staff;
+}
