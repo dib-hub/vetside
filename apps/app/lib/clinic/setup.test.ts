@@ -7,7 +7,7 @@ import { licenseStatus } from "./license";
 import { fromCents, toCents } from "./money";
 import { formatPhone, toE164 } from "./phone";
 import { LICENSE_REGIONS, subdivisionsOf } from "./regions";
-import { completedSteps, doneSteps, missingRequiredSteps } from "./setup";
+import { completedSteps, doneSteps, missingRequiredSteps, nextStep } from "./setup";
 import {
   clinicProfileSchema,
   dayHoursSchema,
@@ -164,4 +164,12 @@ test("saving the payment settings does not finish payments before Stripe is conn
 test("publishing waits for the required steps only", () => {
   expect(missingRequiredSteps(["clinic-profile", "locations", "services", "payments"])).toEqual(["er-partner", "rules"]);
   expect(missingRequiredSteps(["clinic-profile", "locations", "services", "payments", "er-partner", "rules"])).toEqual([]);
+});
+
+test("the setup ends with publishing the page, which Starter does not have", () => {
+  const required = ["clinic-profile", "locations", "services", "payments", "er-partner", "rules"] as const;
+  expect(nextStep(required.slice(0, 4), "starter")).toBe("er-partner");
+  expect(nextStep(required, "starter")).toBeUndefined();
+  expect(nextStep(required, "growth")).toBe("publish");
+  expect(nextStep([...required, "publish"], "growth")).toBeUndefined();
 });

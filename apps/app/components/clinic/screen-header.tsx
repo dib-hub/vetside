@@ -22,7 +22,7 @@ export function ScreenHeader({
           {back.label}
         </Link>
       )}
-      <h1 className="font-display text-[1.75rem] leading-9 text-balance">{title}</h1>
+      <h1 className="font-display text-[1.75rem] leading-9 text-balance wrap-anywhere">{title}</h1>
       {about && <p className="max-w-prose text-muted-foreground">{about}</p>}
     </header>
   );

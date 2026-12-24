@@ -3,7 +3,10 @@ import { ROLES } from "@/lib/auth/roles";
 import { emailSchema } from "@/lib/auth/schemas";
 import type messages from "@/messages/en-US.json";
 import { toCents } from "./money";
+import { MAX_MESSAGE } from "./messages";
+import { CHANNELS, NOTIFICATION_KINDS } from "./notifications";
 import { toE164 } from "./phone";
+import { REFERRAL_URGENCIES } from "./referrals";
 import { COUNTRIES, LICENSE_REGIONS, subdivisionsOf } from "./regions";
 import { hasOnlyKnownFields } from "./template";
 import { DRUG_CLASSES, VISIT_PATHS, planProblems, type PrescribingLimits } from "./visit-path";
@@ -187,6 +190,54 @@ const templateText = (max: number, key: SetupError) =>
 
 export const templateSchema = z.object({ subject: templateText(150, "subject"), body: templateText(2000, "body") });
 
+/** A message in the console has no subject. */
+export const messageTemplateSchema = templateSchema.extend({ subject: z.string() });
+
+const ageMonths = z
+  .string()
+  .trim()
+  .regex(/^\d{0,3}$/, errorKey("ageMonths"))
+  .transform((value) => (value ? Number(value) : null));
+const days = wholeNumber(1, 1825, "protocolDays");
+const audience = {
+  species: z.array(z.enum(SPECIES)).min(1, errorKey("protocolSpecies")),
+  minAgeMonths: ageMonths,
+  maxAgeMonths: ageMonths,
+  trigger: z.discriminatedUnion("kind", [
+    z.object({ kind: z.literal("after_vaccine"), vaccine: z.string().min(1, errorKey("vaccine")), days }),
+    z.object({ kind: z.literal("after_visit"), serviceId: z.uuid(errorKey("service")), days }),
+    z.object({ kind: z.literal("every_days"), days }),
+    z.object({ kind: z.literal("at_age"), months: wholeNumber(1, 999, "ageMonths") }),
+  ]),
+};
+
+/** The part of a protocol that decides who gets it, which the preview needs. */
+export const protocolAudienceSchema = z.object(audience);
+
+export const protocolFormSchema = z
+  .object({
+    name: text(100, "protocolName"),
+    ...audience,
+    channels: z.array(z.enum(CHANNELS)).min(1, errorKey("channel")),
+    templateId: z.uuid(errorKey("reminderTemplate")),
+  })
+  .refine(
+    ({ minAgeMonths, maxAgeMonths }) => minAgeMonths === null || maxAgeMonths === null || minAgeMonths <= maxAgeMonths,
+    { path: ["maxAgeMonths"], error: errorKey("ageRange") },
+  );
+
+export const notificationChannelsSchema = z.object({
+  channels: z.partialRecord(z.enum(NOTIFICATION_KINDS), z.array(z.enum(CHANNELS))),
+});
+
+export const messageBodySchema = z.string().trim().max(MAX_MESSAGE, errorKey("tooLong"));
+
+export const clinicPageSchema = z.object({
+  intro: text(1000, "intro"),
+  photos: z.array(z.object({ url: z.string().min(1, errorKey("photo")), alt: text(150, "photoAbout") })),
+  questions: z.array(z.object({ question: text(200, "faqQuestion"), answer: text(1000, "faqAnswer") })),
+});
+
 /** A day the clinic can plan for. A year that is half typed, such as 0202, is not one. */
 export const daySchema = z.iso.date(errorKey("date")).startsWith("20", errorKey("date"));
 
@@ -225,6 +276,35 @@ export const bookingLimitsSchema = z.object({
   minNoticeHours: wholeNumber(0, 168, "cutoff"),
   maxDaysAhead: wholeNumber(1, 365, "daysAhead"),
 });
+
+export const referralOverdueSchema = z.object({ referralOverdueDays: wholeNumber(1, 90, "overdueDays") });
+
+/** Chosen instead of a clinic from the list. */
+export const OTHER_CLINIC = "other";
+
+export const referralFormSchema = z
+  .object({
+    clinicId: z.string(errorKey("referralClinic")).min(1, errorKey("referralClinic")),
+    clinicName: z.string().trim().max(100, errorKey("tooLong")),
+    email: z.string().trim().toLowerCase(),
+    reason: text(2000, "referralReason"),
+    urgency: z.enum(REFERRAL_URGENCIES, errorKey("urgency")),
+    recordIds: z.array(z.uuid()),
+  })
+  // Both run even when something else is missing, so every problem shows at once.
+  .refine(({ clinicId, clinicName }) => clinicId !== OTHER_CLINIC || clinicName !== "", {
+    path: ["clinicName"],
+    error: errorKey("clinicName"),
+    when: () => true,
+  })
+  .refine(({ clinicId, email: address }) => clinicId !== OTHER_CLINIC || emailSchema.safeParse(address).success, {
+    path: ["email"],
+    error: errorKey("email"),
+    when: () => true,
+  });
+
+export const stageNoteSchema = (isRequired: boolean) =>
+  z.object({ note: isRequired ? text(2000, "stageNote") : z.string().trim().max(2000, errorKey("tooLong")) });
 
 export const bookingSchema = z.object({
   patientId: z.uuid(errorKey("patient")),
@@ -275,6 +355,23 @@ export const stricterPathSchema = z.object({
   reason: text(500, "pathReason"),
 });
 
+/** A refund of everything that is left or a part of it, in cents. */
+export const refundSchemaFor = (leftCents: number) =>
+  z
+    .object({ size: z.enum(["full", "part"]), amount: z.string(), reason: text(300, "refundReason") })
+    .refine(
+      ({ size, amount }) => {
+        const amountCents = size === "full" ? leftCents : (toCents(amount) ?? 0);
+        return amountCents > 0 && amountCents <= leftCents;
+      },
+      // Runs even when the reason is missing, so every problem shows at once.
+      { path: ["amount"], error: errorKey("refundAmount"), when: () => true },
+    )
+    .transform(({ size, amount, reason }) => ({
+      amountCents: size === "full" ? leftCents : (toCents(amount) ?? 0),
+      reason,
+    }));
+
 export const MEDICINE_CLASSES = [...DRUG_CLASSES, "none"] as const;
 
 /** The plan of one visit, held to what the rules allow for it. */
@@ -308,3 +405,55 @@ export const ownerSummarySchema = z.object({
   watchFor: lines,
   nextSteps: lines,
 });
+
+export const estimateSchema = z
+  .object({
+    lines: z
+      .array(
+        z.object({
+          id: z.uuid(),
+          description: text(150, "lineDescription"),
+          quantity: wholeNumber(1, 99, "quantity"),
+          price: z
+            .string()
+            .transform((value) => toCents(value) ?? 0)
+            .pipe(z.number().min(1, errorKey("linePrice")).max(10_000_000, errorKey("linePrice"))),
+        }),
+      )
+      .min(1, errorKey("noLines")),
+    deposit: z
+      .string()
+      .transform((value) => value.trim() || "0")
+      .pipe(cents),
+  })
+  .refine(({ lines, deposit }) => deposit <= lines.reduce((total, { quantity, price }) => total + quantity * price, 0), {
+    path: ["deposit"],
+    error: errorKey("depositOverTotal"),
+  });
+
+/** The day of the next step. With a booked visit there is none, because the visit is the next step. */
+const nextStep = (today: string, hasVisit: boolean, current: string | null = null) =>
+  hasVisit
+    ? z.string().transform(() => null)
+    : daySchema.refine((day) => day >= today || day === current, errorKey("nextAction"));
+
+export const followUpCallSchema = (today: string, hasVisit: boolean) =>
+  z.object({ note: text(500, "callNote"), nextActionOn: nextStep(today, hasVisit) });
+
+export const followUpMessageSchema = (today: string, hasVisit: boolean) =>
+  z.object({
+    templateId: z.string().min(1, errorKey("followUpTemplate")),
+    hasPlanLinks: z.boolean(),
+    nextActionOn: nextStep(today, hasVisit),
+  });
+
+/** A late follow-up may keep its day, so someone else can take it over. */
+export const followUpChangeSchema = (today: string, hasVisit: boolean, current: string | null) =>
+  z.object({
+    assigneeId: z.string().transform((id) => id || null),
+    nextActionOn: nextStep(today, hasVisit, current),
+  });
+
+export const followUpLinkSchema = z.object({ visitId: z.string().min(1, errorKey("followUpVisit")) });
+
+export const followUpCloseSchema = z.object({ closeReason: text(500, "closeReason") });

@@ -111,6 +111,7 @@
     "pagePublished": false,
     "rulesReviewedOn": null,
     "minNoticeHours": 2,
-    "maxDaysAhead": 60
+    "maxDaysAhead": 60,
+    "referralOverdueDays": 7
   }
 }

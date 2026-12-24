@@ -14,11 +14,14 @@ export function BookingOnly({
   vets,
   services,
   clinic,
+  payment,
 }: {
   visit: Visit;
   vets: Option[];
   services: Service[];
   clinic: Pick<Clinic, "timezone" | "locations">;
+  /** Only for roles that manage payments. */
+  payment?: React.ReactNode;
 }) {
   const t = useTranslations();
   const [visit] = useVisit(saved);
@@ -32,6 +35,7 @@ export function BookingOnly({
         <StatusBadge tone={VISIT_TONE[visit.status]}>{t(`status.visit.${visit.status}`)}</StatusBadge>
       </div>
       <VisitFacts visit={visit} vets={vets} services={services} clinic={clinic} />
+      {payment}
       <p className="text-sm text-muted-foreground">{t("patients.clinical.hidden")}</p>
     </div>
   );

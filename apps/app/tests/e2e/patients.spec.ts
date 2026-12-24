@@ -275,3 +275,27 @@ for (const width of [1280, 768, 375]) {
     await expectFitsAndIsAccessible(page, width);
   });
 }
+
+test("the record gathers everything the team did for a patient, by role", async ({ page }) => {
+  await signInAs(page, "vet");
+  await page.goto(PEPPER);
+  await expect(page.getByRole("region", { name: "Relationship (VCPR)" })).toContainText("Valid until");
+  await expect(page.getByRole("region", { name: "Visits" }).getByRole("listitem")).toHaveCount(3);
+  await expect(page.getByRole("region", { name: "Reminders in the next 30 days" })).toContainText("Recheck after a sick visit");
+  await expect(page.getByRole("region", { name: "Follow-ups" })).toContainText("Won");
+  await expectFitsAndIsAccessible(page, 1280);
+  await page.getByRole("region", { name: "Referrals" }).getByRole("link", { name: /Golden Gate Veterinary Imaging/ }).click();
+  await expect(page).toHaveURL(/\/clinic\/referrals\/.+/);
+  await page.goto(PEPPER);
+  await page.getByRole("link", { name: "Create estimate" }).click();
+  await expect(page.getByRole("heading", { name: "New estimate for Pepper" })).toBeVisible();
+
+  await signInAs(page, "front_desk");
+  const response = await page.goto(PEPPER);
+  await expect(page.getByRole("region", { name: "Estimates for Pepper" })).toContainText("$1,385.00");
+  for (const name of ["Relationship (VCPR)", "Referrals", "Reminders in the next 30 days"]) {
+    await expect(page.getByRole("region", { name })).toHaveCount(0);
+  }
+  await expect(page.getByRole("link", { name: "Create estimate" })).toHaveCount(0);
+  expect(await response?.text()).not.toContain("Golden Gate Veterinary Imaging");
+});

@@ -127,7 +127,7 @@ test("cancelling says what the owner gets back and frees the time", async ({ pag
   await expect(question).toContainText("If Noah Fischer has paid, your cancellation rule gives back $45.00 of $65.00.");
   await expect(question.getByRole("button", { name: "Keep the visit" })).toBeFocused();
   await question.getByRole("button", { name: "Cancel visit" }).click();
-  await expect(page.getByText("Willow’s visit is cancelled, and the time is free again.")).toBeVisible();
+  await expect(page.getByText("Willow’s visit is canceled, and the time is free again.")).toBeVisible();
   await expect(visit(page, "Willow")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Thursday, January 14, 2027" })).toBeFocused();
 
@@ -155,7 +155,7 @@ test("a vet blocks and opens only their own time", async ({ page }) => {
   await panel(page).getByRole("button", { name: "Block time" }).click();
   await expect(panel(page).getByLabel("Until")).toHaveAccessibleDescription("Enter a start time and a later end time.");
   await panel(page).getByLabel("Until").fill("14:00");
-  await expect(panel(page).getByText("1 visit is already booked in this time. It stays booked until it is moved or cancelled.")).toBeVisible();
+  await expect(panel(page).getByText("1 visit is already booked in this time. It stays booked until it is moved or canceled.")).toBeVisible();
   await panel(page).getByLabel("Reason").fill("Dentist");
   await panel(page).getByRole("button", { name: "Block time" }).click();
 

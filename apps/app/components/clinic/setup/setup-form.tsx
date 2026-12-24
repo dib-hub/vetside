@@ -7,7 +7,8 @@ import { FieldError } from "@/components/shared/form-fields";
 import { Button } from "@/components/ui/button";
 import type { SetupStepKey } from "@/lib/clinic/setup";
 import type { SetupError } from "@/lib/clinic/setup-schemas";
-import { useOnboarding } from "./onboarding-context";
+import { ReadOnlyNote, useReadOnly } from "../read-only";
+import { useOnboarding, useSetupSteps } from "./onboarding-context";
 
 export type Form<Input extends FieldValues, Output> = UseFormReturn<Input, unknown, Output>;
 
@@ -55,6 +56,8 @@ export function SetupForm<Input extends FieldValues, Output>({
 }) {
   const t = useTranslations("setup");
   const onboarding = useOnboarding();
+  const [, setStep] = useSetupSteps([]);
+  const isReadOnly = useReadOnly();
   const [wasSaved, setWasSaved] = useState(false);
   const { isDirty, errors } = form.formState;
 
@@ -64,7 +67,23 @@ export function SetupForm<Input extends FieldValues, Output>({
     // Without keepValues the form reads ticks and choices back from the page one by one, and loses new ones.
     form.reset(form.getValues(), { keepValues: true });
     setWasSaved(true);
-    if (step) onboarding?.finish(step);
+    if (step && onboarding) onboarding.finish(step);
+    else if (step) setStep(step, true);
+  }
+
+  if (isReadOnly) {
+    return (
+      <div className="flex flex-col gap-8">
+        <ReadOnlyNote />
+        {/* Turns off every field and button inside, but keeps the text as easy to read as before. */}
+        <fieldset
+          disabled
+          className="flex min-w-0 flex-col gap-8 **:disabled:opacity-100 [&_:is(input,select,textarea)]:bg-muted"
+        >
+          {children}
+        </fieldset>
+      </div>
+    );
   }
 
   return (

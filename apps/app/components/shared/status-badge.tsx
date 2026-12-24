@@ -45,6 +45,55 @@ export const VCPR_TONE: Record<Status<"vcpr">, Tone> = {
   expired: "danger",
 };
 
+export const PAYMENT_TONE: Record<Status<"payment">, Tone> = {
+  pending: "attention",
+  paid: "good",
+  failed: "danger",
+};
+
+export const SUBSCRIPTION_TONE: Record<Status<"subscription">, Tone> = {
+  trialing: "neutral",
+  active: "good",
+  past_due: "danger",
+  canceled: "danger",
+};
+
+export const REFERRAL_TONE: Record<Status<"referral">, Tone> = {
+  sent: "neutral",
+  received: "neutral",
+  appointment_set: "neutral",
+  report_back: "attention",
+  closed: "good",
+};
+
+export const ESTIMATE_TONE: Record<Status<"estimate">, Tone> = {
+  draft: "neutral",
+  sent: "neutral",
+  accepted: "good",
+  declined: "attention",
+  expired: "neutral",
+};
+
+export const FOLLOW_UP_TONE: Record<Status<"followUp">, Tone> = {
+  new: "attention",
+  contacted: "neutral",
+  booked: "neutral",
+  closed_won: "good",
+  closed_lost: "neutral",
+};
+
+export const PROTOCOL_TONE: Record<Status<"protocol">, Tone> = {
+  draft: "attention",
+  active: "good",
+  paused: "neutral",
+};
+
+export const REMINDER_TONE: Record<Status<"reminder">, Tone> = {
+  queued: "neutral",
+  sent: "good",
+  skipped: "neutral",
+};
+
 export const LICENSE_TONE = { valid: "good", expiring: "attention", expired: "danger" } as const satisfies Record<string, Tone>;
 
 export const STRIPE_TONE = { not_connected: "attention", pending: "attention", active: "good" } as const satisfies Record<

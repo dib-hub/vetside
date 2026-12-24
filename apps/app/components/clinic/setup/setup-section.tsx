@@ -1,9 +1,13 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { AuditLog } from "@/components/clinic/audit-log";
+import { BillingSection } from "@/components/clinic/billing/billing-section";
+import { GrowthOnly } from "@/components/clinic/growth-only";
+import { can } from "@/lib/auth/roles";
 import { getStaff } from "@/lib/auth/session";
 import {
   getAuditLog,
   getClinic,
+  getClinicPage,
   getImports,
   getPatients,
   getServices,
@@ -11,10 +15,13 @@ import {
   getTemplates,
 } from "@/lib/clinic/data";
 import { dateInZone } from "@/lib/clinic/dates";
+import { NOTIFICATION_KINDS, NOTIFICATION_RULES } from "@/lib/clinic/notifications";
 import { COUNTRIES, type Country } from "@/lib/clinic/regions";
-import type { SettingsKey } from "@/lib/clinic/setup";
+import { completedSteps, type SettingsKey } from "@/lib/clinic/setup";
 import type { Option } from "../filter";
+import { NotificationSettings } from "../notifications/notification-settings";
 import { RowLink } from "../row-link";
+import { ClinicPageForm } from "./clinic-page-form";
 import { ErPartnerForm } from "./er-partner-form";
 import { ImportManager } from "./import-manager";
 import { LocationsForm } from "./locations-form";
@@ -66,16 +73,60 @@ export async function SetupSection({ section }: { section: SettingsKey }) {
       );
     case "rules":
       return <RulesList />;
+    case "clinic-page":
+      return (
+        <GrowthOnly screen="clinic-page" heading="h2">
+          <ClinicPageSection />
+        </GrowthOnly>
+      );
+    case "billing":
+      return <BillingSection />;
+    case "notifications": {
+      const viewer = await getStaff();
+      return (
+        <NotificationSettings
+          kinds={NOTIFICATION_KINDS.filter((kind) => can({ ...viewer, isReadOnly: false }, NOTIFICATION_RULES[kind].capability))}
+        />
+      );
+    }
     default:
       throw new Error(`The section ${section} is not built yet`);
   }
+}
+
+async function ClinicPageSection() {
+  const [clinic, page, services, staff, imports] = await Promise.all([
+    getClinic(),
+    getClinicPage(),
+    getServices(),
+    getStaffMembers(),
+    getImports(),
+  ]);
+  return (
+    <ClinicPageForm
+      page={page}
+      clinic={{ name: clinic.name, slug: clinic.slug, locations: clinic.locations }}
+      team={staff
+        .filter(({ showOnPage }) => showOnPage)
+        .map(({ id, fullName, role, credentials, species, languages, bio }) => ({
+          id,
+          fullName,
+          role,
+          credentials,
+          species,
+          languages,
+          bio,
+        }))}
+      savedSteps={completedSteps(clinic, services, staff, imports)}
+    />
+  );
 }
 
 async function getPeople(): Promise<Option[]> {
   return (await getStaffMembers()).map(({ id, fullName }) => ({ id, name: fullName }));
 }
 
-const TEMPLATE_KINDS = ["email", "follow_up", "reminder"] as const;
+const TEMPLATE_KINDS = ["email", "follow_up", "reminder", "saved_reply", "auto_reply"] as const;
 
 async function TemplateList() {
   const [templates, t] = await Promise.all([getTemplates(), getTranslations("setup.templates")]);
@@ -89,9 +140,9 @@ async function TemplateList() {
           <ul className="divide-y divide-border border-y border-border">
             {templates
               .filter((template) => template.kind === kind)
-              .map(({ id, name, subject }) => (
+              .map(({ id, name, subject, body }) => (
                 <li key={id}>
-                  <RowLink href={`/clinic/settings/templates/${id}`} title={name} about={subject} />
+                  <RowLink href={`/clinic/settings/templates/${id}`} title={name} about={subject || body} />
                 </li>
               ))}
           </ul>

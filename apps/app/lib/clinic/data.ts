@@ -3,18 +3,29 @@ import { z } from "zod";
 import auditLogJson from "@/data/clinic/audit-log.json";
 import availabilityJson from "@/data/clinic/availability.json";
 import clinicJson from "@/data/clinic/clinic.json";
+import clinicPageJson from "@/data/clinic/clinic-page.json";
+import estimatesJson from "@/data/clinic/estimates.json";
+import followUpsJson from "@/data/clinic/follow-ups.json";
 import importsJson from "@/data/clinic/imports.json";
 import intakesJson from "@/data/clinic/intakes.json";
 import invitesJson from "@/data/clinic/invites.json";
-import metricsJson from "@/data/clinic/metrics.json";
+import notificationsJson from "@/data/clinic/notifications.json";
 import patientsJson from "@/data/clinic/patients.json";
+import paymentsJson from "@/data/clinic/payments.json";
 import plansJson from "@/data/clinic/plans.json";
 import recordsJson from "@/data/clinic/records.json";
+import reminderProtocolsJson from "@/data/clinic/reminder-protocols.json";
+import remindersJson from "@/data/clinic/reminders.json";
+import referralClinicsJson from "@/data/clinic/referral-clinics.json";
+import referralsJson from "@/data/clinic/referrals.json";
+import reportsJson from "@/data/clinic/reports.json";
 import ruleDecisionsJson from "@/data/clinic/rule-decisions.json";
 import rulesJson from "@/data/clinic/rules.json";
 import servicesJson from "@/data/clinic/services.json";
 import staffJson from "@/data/clinic/staff.json";
+import subscriptionJson from "@/data/clinic/subscription.json";
 import templatesJson from "@/data/clinic/templates.json";
+import threadsJson from "@/data/clinic/threads.json";
 import timeOffJson from "@/data/clinic/time-off.json";
 import twoStepJson from "@/data/clinic/two-step.json";
 import vcprEventsJson from "@/data/clinic/vcpr-events.json";
@@ -22,9 +33,13 @@ import visitNotesJson from "@/data/clinic/visit-notes.json";
 import visitsJson from "@/data/clinic/visits.json";
 import { ROLES } from "@/lib/auth/roles";
 import { dateInZone } from "./dates";
+import { DECLINE_REASONS } from "./estimates";
 import { IMPORT_FIELDS } from "./import";
+import { CHANNELS, NOTIFICATION_KINDS } from "./notifications";
+import { REFERRAL_DIRECTIONS, REFERRAL_URGENCIES } from "./referrals";
 import { COUNTRIES, LICENSE_REGIONS } from "./regions";
 import { AVAILABILITY_MODES, COLLECT, CREDENTIALS, LANGUAGES, LATE_CANCEL_REFUNDS, SERVICE_MODES, SPECIES } from "./setup-schemas";
+import { DEMO_PLANS, PLANS } from "./subscription";
 import { DRUG_CLASSES, VISIT_PATHS } from "./visit-path";
 
 // The only file that reads the dummy JSON. The backend replaces these function bodies; screens stay as they are.
@@ -63,6 +78,8 @@ const clinicSchema = z.object({
     /** How soon and how far ahead owners can book online. */
     minNoticeHours: z.int(),
     maxDaysAhead: z.int(),
+    /** Days without news before an open referral is highlighted. */
+    referralOverdueDays: z.int(),
   }),
 });
 export type Clinic = z.infer<typeof clinicSchema>;
@@ -152,26 +169,59 @@ const timeOffSchema = z.object({
 });
 export type TimeOff = z.infer<typeof timeOffSchema>;
 
-const metricsSchema = z.object({
-  careWonBack: z.object({ amountCents: z.int(), currency: z.string().length(3) }),
-  noShowRate: z.number(),
-  videoCompletion: z.number(),
-  intakeApprovedAsDrafted: z.number(),
-  reminderConversion: z.number(),
-  followUpsDueToday: z.int(),
-  unreadMessages: z.int(),
-});
-export type TodayMetrics = z.infer<typeof metricsSchema>;
-
 const templateSchema = z.object({
   id: z.uuid(),
-  kind: z.enum(["email", "follow_up", "reminder"]),
+  kind: z.enum(["email", "follow_up", "reminder", "saved_reply", "auto_reply"]),
   locale: z.string(),
   name: z.string(),
+  /** Empty for a message in the console, which has none. */
   subject: z.string(),
   body: z.string(),
 });
 export type Template = z.infer<typeof templateSchema>;
+
+const estimateSchema = z.object({
+  id: z.uuid(),
+  patientId: z.uuid(),
+  petName: z.string(),
+  ownerName: z.string(),
+  visitId: z.uuid().nullable(),
+  createdById: z.uuid(),
+  status: z.enum(STATUS.estimate),
+  lines: z.array(
+    z.object({ id: z.uuid(), description: z.string(), quantity: z.int().positive(), priceCents: z.int().positive() }),
+  ),
+  /** Paid when the owner accepts. 0 when none is asked. */
+  depositCents: z.int(),
+  currency: z.string().length(3),
+  sentAt: z.iso.datetime().nullable(),
+  answeredAt: z.iso.datetime().nullable(),
+  declinedReason: z.enum(DECLINE_REASONS).nullable(),
+});
+export type Estimate = z.infer<typeof estimateSchema>;
+export type EstimateLine = Estimate["lines"][number];
+
+/** The work to win back one declined estimate. */
+const followUpSchema = z.object({
+  id: z.uuid(),
+  estimateId: z.uuid(),
+  patientId: z.uuid(),
+  stage: z.enum(STATUS.followUp),
+  /** Null when a visit is booked or the follow-up is closed. */
+  nextActionOn: z.iso.date().nullable(),
+  assigneeId: z.uuid().nullable(),
+  /** The booked visit that closes it as won once it is paid. */
+  visitId: z.uuid().nullable(),
+  recoveredCents: z.int().nullable(),
+  closedOn: z.iso.date().nullable(),
+  /** Required when it is lost. */
+  closeReason: z.string().nullable(),
+  /** Oldest first. The note of a message is the name of its template. */
+  log: z.array(
+    z.object({ id: z.uuid(), at: z.iso.datetime(), byId: z.uuid(), kind: z.enum(["call", "message"]), note: z.string() }),
+  ),
+});
+export type FollowUp = z.infer<typeof followUpSchema>;
 
 const auditValuesSchema = z.object({
   status: z.enum(["booked", "checked_in", "summary_ready", "draft", "approved", "sent"]).optional(),
@@ -365,6 +415,23 @@ const ruleDecisionSchema = z.object({
 });
 export type RuleDecision = z.infer<typeof ruleDecisionSchema>;
 
+const paymentSchema = z.object({
+  id: z.uuid(),
+  visitId: z.uuid(),
+  kind: z.enum(["charge", "refund"]),
+  amountCents: z.int().positive(),
+  currency: z.string().length(3),
+  status: z.enum(STATUS.payment),
+  at: z.iso.datetime(),
+  /** Empty for a pay link the owner has not used yet. */
+  card: z.object({ brand: z.enum(["visa", "mastercard", "amex", "discover"]), last4: z.string().regex(/^\d{4}$/) }).nullable(),
+  /** Why staff refunded. Empty for a payment, and for a refund by the cancellation rule. */
+  reason: z.string().nullable(),
+  /** Who sent the link or gave the refund. Empty when no person did. */
+  byId: z.uuid().nullable(),
+});
+export type Payment = z.infer<typeof paymentSchema>;
+
 const vcprEventSchema = z.object({
   id: z.uuid(),
   patientId: z.uuid(),
@@ -376,6 +443,112 @@ const vcprEventSchema = z.object({
 });
 export type VcprEvent = z.infer<typeof vcprEventSchema>;
 
+const referralClinicSchema = z.object({ id: z.uuid(), name: z.string(), specialty: z.string(), email: z.email() });
+export type ReferralClinic = z.infer<typeof referralClinicSchema>;
+
+const referralSchema = z.object({
+  id: z.uuid(),
+  direction: z.enum(REFERRAL_DIRECTIONS),
+  /** The other clinic: who gets our referral, or who sent us theirs. */
+  clinic: z.object({ name: z.string(), email: z.email() }),
+  /** Empty for a pet that is not our patient yet. */
+  patientId: z.uuid().nullable(),
+  visitId: z.uuid().nullable(),
+  pet: z.object({ name: z.string(), species: z.enum(SPECIES), breed: z.string() }),
+  ownerName: z.string(),
+  reason: z.string(),
+  urgency: z.enum(REFERRAL_URGENCIES),
+  /** What went along, as it was on that day. */
+  records: z.array(recordItemSchema.pick({ kind: true, name: true, date: true })),
+  /** Every stage it reached, the oldest first. */
+  history: z
+    .array(
+      z.object({
+        status: z.enum(STATUS.referral),
+        at: z.iso.datetime(),
+        /** Empty when the other clinic did it through its link. */
+        byId: z.uuid().nullable(),
+        note: z.string(),
+      }),
+    )
+    .min(1),
+});
+export type Referral = z.infer<typeof referralSchema>;
+
+const messageSchema = z.object({
+  id: z.uuid(),
+  from: z.enum(["owner", "staff", "auto_reply"]),
+  /** Who on the team wrote it. */
+  staffId: z.uuid().nullable(),
+  sentAt: z.iso.datetime(),
+  body: z.string(),
+  /** The address is empty for a photo that is only in storage. */
+  photos: z.array(z.object({ name: z.string(), url: z.string().nullable() })),
+});
+export type Message = z.infer<typeof messageSchema>;
+
+const threadSchema = z.object({
+  id: z.uuid(),
+  patientId: z.uuid(),
+  petName: z.string(),
+  ownerName: z.string(),
+  visitId: z.uuid().nullable(),
+  followUpId: z.uuid().nullable(),
+  assigneeId: z.uuid().nullable(),
+  /** When someone on the team last opened it. The team shares one inbox. */
+  readAt: z.iso.datetime().nullable(),
+  /** Oldest first. */
+  messages: z.array(messageSchema).min(1),
+});
+export type Thread = z.infer<typeof threadSchema>;
+
+const protocolSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  status: z.enum(STATUS.protocol),
+  species: z.array(z.enum(SPECIES)).min(1),
+  minAgeMonths: z.int().nullable(),
+  maxAgeMonths: z.int().nullable(),
+  trigger: z.discriminatedUnion("kind", [
+    z.object({ kind: z.literal("after_vaccine"), vaccine: z.string(), days: z.int().positive() }),
+    z.object({ kind: z.literal("after_visit"), serviceId: z.uuid(), days: z.int().positive() }),
+    z.object({ kind: z.literal("every_days"), days: z.int().positive() }),
+    z.object({ kind: z.literal("at_age"), months: z.int().positive() }),
+  ]),
+  channels: z.array(z.enum(CHANNELS)).min(1),
+  templateId: z.uuid(),
+  /** Empty until a vet approves it, and again after every change. */
+  approvedById: z.uuid().nullable(),
+  approvedAt: z.iso.datetime().nullable(),
+  /** When "every N days" began to count. A change to something else, such as the name, keeps it. */
+  countsFrom: z.iso.datetime().nullable(),
+});
+export type Protocol = z.infer<typeof protocolSchema>;
+
+/** A reminder that was sent or skipped. Those to come follow from the active protocols. */
+const reminderSchema = z.object({
+  id: z.uuid(),
+  protocolId: z.uuid(),
+  patientId: z.uuid(),
+  dueAt: z.iso.datetime(),
+  status: z.enum(STATUS.reminder),
+  skippedById: z.uuid().nullable(),
+});
+export type Reminder = z.infer<typeof reminderSchema>;
+
+const notificationSchema = z.object({
+  id: z.uuid(),
+  staffId: z.uuid(),
+  kind: z.enum(NOTIFICATION_KINDS),
+  at: z.iso.datetime(),
+  readAt: z.iso.datetime().nullable(),
+  /** The thread, visit, patient or protocol it is about, depending on its kind. */
+  itemId: z.uuid().nullable(),
+  /** The pet or protocol it names. */
+  subject: z.string(),
+});
+export type Notification = z.infer<typeof notificationSchema>;
+
 const importRunSchema = z.object({
   id: z.uuid(),
   fileName: z.string(),
@@ -386,6 +559,55 @@ const importRunSchema = z.object({
   problems: z.array(z.object({ row: z.int(), field: z.enum([...IMPORT_FIELDS, "contact"]), value: z.string() })),
 });
 export type ImportRun = z.infer<typeof importRunSchema>;
+
+const clinicPageSchema = z.object({
+  intro: z.string(),
+  photos: z.array(z.object({ url: z.string(), alt: z.string() })),
+  questions: z.array(z.object({ question: z.string(), answer: z.string() })),
+});
+export type ClinicPage = z.infer<typeof clinicPageSchema>;
+
+const subscriptionSchema = z.object({
+  plan: z.enum(PLANS),
+  status: z.enum(STATUS.subscription),
+  trialEndsOn: z.iso.date(),
+  currentPeriodEnd: z.iso.date(),
+  /** The day the oldest open payment failed. Empty when everything is paid. */
+  pastDueSince: z.iso.date().nullable(),
+});
+export type Subscription = z.infer<typeof subscriptionSchema>;
+
+const reportDataSchema = z.object({
+  firstDay: z.iso.date(),
+  /** One row for each day, vet and kind of visit. Only visits whose time has passed. */
+  visits: z.array(
+    z.object({
+      date: z.iso.date(),
+      vetId: z.uuid(),
+      mode: z.enum(SERVICE_MODES),
+      completed: z.int(),
+      noShow: z.int(),
+      cancelled: z.int(),
+      intakesApproved: z.int(),
+      /** Approved without a change to the draft. */
+      intakesAsDrafted: z.int(),
+      /** Days from booking to visit, one number for each completed visit. */
+      leadDays: z.array(z.int()),
+    }),
+  ),
+  /** One row for each day that has any. */
+  outreach: z.array(
+    z.object({
+      date: z.iso.date(),
+      remindersSent: z.int(),
+      /** Of those, how many led to a booking for that pet within 14 days. */
+      remindersBooked: z.int(),
+      careWonBackCount: z.int(),
+      careWonBackCents: z.int(),
+    }),
+  ),
+});
+export type ReportData = z.infer<typeof reportDataSchema>;
 
 export async function getClinic() {
   return clinicSchema.parse(clinicJson);
@@ -484,10 +706,71 @@ export async function getRuleDecisions() {
   return z.array(ruleDecisionSchema).parse(ruleDecisionsJson);
 }
 
+/** Oldest first. */
+export async function getPayments(visitId: string) {
+  return z
+    .array(paymentSchema)
+    .parse(paymentsJson)
+    .filter((payment) => payment.visitId === visitId)
+    .sort((a, b) => a.at.localeCompare(b.at));
+}
+
 export async function getVcprEvents() {
   return z.array(vcprEventSchema).parse(vcprEventsJson);
 }
 
-export async function getTodayMetrics() {
-  return metricsSchema.parse(metricsJson);
+export async function getReferrals() {
+  return z.array(referralSchema).parse(referralsJson);
+}
+
+/** Clinics this one refers pets to. */
+export async function getReferralClinics() {
+  return z.array(referralClinicSchema).parse(referralClinicsJson);
+}
+
+export async function getEstimates() {
+  return z.array(estimateSchema).parse(estimatesJson);
+}
+
+export async function getFollowUps() {
+  return z.array(followUpSchema).parse(followUpsJson);
+}
+
+/** Only for pets whose owner shares their records with this clinic. */
+export async function getThreads() {
+  const patients = await getPatients();
+  return z
+    .array(threadSchema)
+    .parse(threadsJson)
+    .filter(({ patientId }) => patients.some(({ id }) => id === patientId));
+}
+
+export async function getProtocols() {
+  return z.array(protocolSchema).parse(reminderProtocolsJson);
+}
+
+export async function getReminders() {
+  return z.array(reminderSchema).parse(remindersJson);
+}
+
+/** Newest first. */
+export async function getNotifications(staffId: string) {
+  return z
+    .array(notificationSchema)
+    .parse(notificationsJson)
+    .filter((notification) => notification.staffId === staffId)
+    .sort((a, b) => b.at.localeCompare(a.at));
+}
+
+export async function getClinicPage() {
+  return clinicPageSchema.parse(clinicPageJson);
+}
+
+/** Every state the demo can show. Only getSubscription() in lib/auth/session.ts should call this. */
+export async function getDemoSubscriptions() {
+  return z.record(z.enum(DEMO_PLANS), subscriptionSchema).parse(subscriptionJson);
+}
+
+export async function getReportData() {
+  return reportDataSchema.parse(reportsJson);
 }

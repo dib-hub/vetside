@@ -3,9 +3,10 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { StateMessage } from "@/components/shared/state-message";
 import { Button } from "@/components/ui/button";
-import { can, type Capability } from "@/lib/auth/roles";
+import { type Capability, mayOpen } from "@/lib/auth/roles";
 import { getStaff } from "@/lib/auth/session";
 import type messages from "@/messages/en-US.json";
+import { ReadOnlyProvider } from "./read-only";
 
 export type ScreenName = keyof typeof messages.console.screens;
 
@@ -20,7 +21,8 @@ export async function StaffOnly({
   children: React.ReactNode;
 }) {
   const staff = await getStaff();
-  return can(staff.role, capability) ? children : <NoAccess screen={screen} />;
+  if (!mayOpen(staff.role, capability)) return <NoAccess screen={screen} />;
+  return <ReadOnlyProvider isReadOnly={staff.isReadOnly}>{children}</ReadOnlyProvider>;
 }
 
 export async function NoAccess({ screen }: { screen: ScreenName }) {

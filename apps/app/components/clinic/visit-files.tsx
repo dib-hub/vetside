@@ -51,6 +51,9 @@ export function useVisitFile<Parts extends Partial<VisitFile>>(visitId: string, 
   return [{ ...saved, ...changes[visitId] }, (parts: Partial<VisitFile>) => change(visitId, parts)] as const;
 }
 
+/** The exams of every patient, with those recorded in this tab. */
+export const useAllExams = (saved: VcprEvent[]): VcprEvent[] => [...saved, ...useVisitFiles().exams];
+
 /** Every exam of one patient that counts for the vet-client-patient relationship. */
 export function useExams(patientId: string, saved: VcprEvent[]) {
   const { exams, addExam } = useVisitFiles();

@@ -41,7 +41,7 @@ async function Availability() {
         back={{ href: "/clinic/calendar", label: t("console.screens.calendar") }}
       />
       <WeeklyHours availability={availability} vets={vets} locations={locations.map(({ id, name }) => ({ id, name }))} />
-      {can(viewer.role, "settings.manage") && <BookingLimitsForm settings={settings} />}
+      {can(viewer, "settings.manage") && <BookingLimitsForm settings={settings} />}
     </div>
   );
 }

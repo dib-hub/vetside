@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
-import { missingRequiredSteps, SETUP_STEPS } from "@/lib/clinic/setup";
+import { nextStep, setupSteps } from "@/lib/clinic/setup";
 import { RowLink } from "../row-link";
 import { useOnboarding } from "./onboarding-context";
 import { SetupProgress } from "./setup-progress";
@@ -14,13 +14,15 @@ const STEP_TONE = { done: "good", todo: "attention", optional: "neutral" } as co
 
 export function SetupChecklist() {
   const t = useTranslations();
-  const done = useOnboarding()?.done ?? [];
-  const next = done.includes("publish") ? undefined : (missingRequiredSteps(done)[0] ?? "publish");
+  const onboarding = useOnboarding();
+  if (!onboarding) return null;
+  const { done, plan } = onboarding;
+  const next = nextStep(done, plan);
 
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-center justify-between gap-6">
-        <SetupProgress done={done.length} />
+        <SetupProgress done={done} plan={plan} />
         {next && (
           <Button asChild>
             <Link href={`/clinic/onboarding/${next}`}>
@@ -30,7 +32,7 @@ export function SetupChecklist() {
         )}
       </div>
       <ol className="divide-y divide-border border-y border-border">
-        {SETUP_STEPS.map((step) => {
+        {setupSteps(plan).map((step) => {
           const isDone = done.includes(step.key);
           const status = isDone ? "done" : step.isRequired || step.key === "publish" ? "todo" : "optional";
           const Icon = isDone ? CircleCheckIcon : CircleIcon;

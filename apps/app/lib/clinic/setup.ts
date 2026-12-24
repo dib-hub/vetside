@@ -1,8 +1,9 @@
 import type { Capability } from "@/lib/auth/roles";
 import type { Clinic, ImportRun, Service, StaffMember } from "./data";
 import { clinicProfileSchema } from "./setup-schemas";
+import type { PlanName } from "./subscription";
 
-// The settings list, in order. `phase` is where docs/clinic-plan.md builds the screen; remove it when the screen exists.
+// The settings list, in order.
 export const SETTINGS_SECTIONS = [
   { key: "clinic-profile", capability: "settings.manage" },
   { key: "locations", capability: "settings.manage" },
@@ -14,10 +15,10 @@ export const SETTINGS_SECTIONS = [
   { key: "audit-log", capability: "settings.manage" },
   { key: "imports", capability: "settings.manage" },
   { key: "rules", capability: "rules.view" },
-  { key: "notifications", capability: "settings.view", phase: 8 },
-  { key: "clinic-page", capability: "settings.manage", phase: 9 },
-  { key: "billing", capability: "settings.manage", phase: 9 },
-] as const satisfies readonly { key: string; capability: Capability; phase?: number }[];
+  { key: "notifications", capability: "settings.view" },
+  { key: "clinic-page", capability: "settings.manage" },
+  { key: "billing", capability: "settings.manage" },
+] as const satisfies readonly { key: string; capability: Capability }[];
 
 export type SettingsKey = (typeof SETTINGS_SECTIONS)[number]["key"];
 
@@ -35,6 +36,9 @@ export const SETUP_STEPS = [
 ] as const satisfies readonly { key: string; isRequired: boolean }[];
 
 export type SetupStepKey = (typeof SETUP_STEPS)[number]["key"];
+
+/** The steps of a plan. Starter has no clinic page to publish. */
+export const setupSteps = (plan: PlanName) => SETUP_STEPS.filter(({ key }) => key !== "publish" || plan === "growth");
 
 /** The steps the saved data already covers. */
 export function completedSteps(
@@ -67,4 +71,9 @@ export function doneSteps(saved: readonly SetupStepKey[], finished: readonly Set
 
 export function missingRequiredSteps(done: readonly SetupStepKey[]): SetupStepKey[] {
   return SETUP_STEPS.filter(({ key, isRequired }) => isRequired && !done.includes(key)).map(({ key }) => key);
+}
+
+/** The step to do next, or undefined when the setup is finished. */
+export function nextStep(done: readonly SetupStepKey[], plan: PlanName): SetupStepKey | undefined {
+  return missingRequiredSteps(done)[0] ?? setupSteps(plan).find(({ key }) => key === "publish" && !done.includes(key))?.key;
 }

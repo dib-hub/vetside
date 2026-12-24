@@ -2,26 +2,38 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import type { Visit } from "@/lib/clinic/data";
+import type { FollowUp, Thread, Visit } from "@/lib/clinic/data";
+import { dueFollowUps } from "@/lib/clinic/follow-ups";
+import { unreadCount } from "@/lib/clinic/messages";
 import { useVisits } from "./schedule-context";
+import { useTabList } from "./tab-data";
 
 /** What waits for this person today. Counts that are zero are left out. */
 export function TodayCounters({
   visits: saved,
-  followUps,
-  messages,
+  followUps: savedFollowUps,
+  followUpVisits,
+  threads: savedThreads,
+  today,
   canApproveIntake,
   canApproveSummaries,
 }: {
   visits: Visit[];
-  followUps: number;
-  messages: number;
+  /** Left out for people who may not see them. */
+  followUps?: FollowUp[];
+  /** The visits the follow-ups are linked to. */
+  followUpVisits: Visit[];
+  threads: Thread[];
+  today: string;
   canApproveIntake: boolean;
   canApproveSummaries: boolean;
 }) {
   const t = useTranslations("today.counters");
   const [all] = useVisits(saved);
   const visits = all.filter(({ id }) => saved.some((visit) => visit.id === id));
+  const [followUps] = useTabList("follow-ups", savedFollowUps ?? []);
+  const [linkedVisits] = useVisits(followUpVisits);
+  const [threads] = useTabList("threads", savedThreads);
 
   const counters = [
     {
@@ -36,8 +48,12 @@ export function TodayCounters({
       count: canApproveSummaries ? visits.filter((v) => v.status === "completed" && v.ownerSummaryStatus === "draft").length : 0,
       href: "#needs_approval",
     },
-    { key: "followUps", count: followUps, href: "/clinic/follow-ups" },
-    { key: "messages", count: messages, href: "/clinic/messages" },
+    {
+      key: "followUps",
+      count: savedFollowUps ? dueFollowUps(followUps, linkedVisits, today).length : 0,
+      href: "/clinic/follow-ups?due=now",
+    },
+    { key: "messages", count: unreadCount(threads), href: "/clinic/messages?show=unread" },
   ] as const;
   const open = counters.filter(({ count }) => count > 0);
   if (open.length === 0) return null;

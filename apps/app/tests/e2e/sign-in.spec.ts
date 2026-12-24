@@ -48,7 +48,8 @@ test("an email typed before the page's script loads is not lost", async ({ page 
     await new Promise((resolve) => setTimeout(resolve, 1000));
     await route.continue();
   });
-  await page.goto("/sign-in", { waitUntil: "commit" });
+  // The small inline script that keeps an early submit is at the end of the HTML; the delayed scripts are not waited for.
+  await page.goto("/sign-in", { waitUntil: "domcontentloaded" });
   await page.getByLabel("Email", { exact: true }).fill("dana.whitfield@harborlane.example");
   await page.keyboard.press("Enter");
   await expect(heading(page, "Check your email")).toBeVisible();

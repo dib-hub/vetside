@@ -1,0 +1,329 @@
+[
+  {
+    "id": "c1000000-0000-4000-8000-000000000001",
+    "estimateId": "c0000000-0000-4000-8000-000000000005",
+    "patientId": "70000000-0000-4000-8000-000000000014",
+    "stage": "closed_won",
+    "nextActionOn": null,
+    "assigneeId": "20000000-0000-4000-8000-000000000004",
+    "visitId": "30000000-0000-4000-8000-000000000109",
+    "recoveredCents": 124000,
+    "closedOn": "2027-01-12",
+    "closeReason": null,
+    "log": [
+      {
+        "id": "c1000000-0000-4000-8000-000000100001",
+        "at": "2026-12-18T18:00:00Z",
+        "byId": "20000000-0000-4000-8000-000000000004",
+        "kind": "message",
+        "note": "Estimate follow-up"
+      },
+      {
+        "id": "c1000000-0000-4000-8000-000000100002",
+        "at": "2027-01-05T21:30:00Z",
+        "byId": "20000000-0000-4000-8000-000000000004",
+        "kind": "call",
+        "note": "Kim wants the X-rays done now. Booked for January 12."
+      }
+    ]
+  },
+  {
+    "id": "c1000000-0000-4000-8000-000000000002",
+    "estimateId": "c0000000-0000-4000-8000-000000000006",
+    "patientId": "70000000-0000-4000-8000-000000000003",
+    "stage": "closed_won",
+    "nextActionOn": null,
+    "assigneeId": "20000000-0000-4000-8000-000000000006",
+    "visitId": "30000000-0000-4000-8000-000000000103",
+    "recoveredCents": 68500,
+    "closedOn": "2027-01-11",
+    "closeReason": null,
+    "log": [
+      {
+        "id": "c1000000-0000-4000-8000-000000100003",
+        "at": "2026-12-29T18:20:00Z",
+        "byId": "20000000-0000-4000-8000-000000000006",
+        "kind": "call",
+        "note": "Tom was away over the holidays. Booked for January 11."
+      }
+    ]
+  },
+  {
+    "id": "c1000000-0000-4000-8000-000000000003",
+    "estimateId": "c0000000-0000-4000-8000-000000000007",
+    "patientId": "70000000-0000-4000-8000-000000000010",
+    "stage": "closed_won",
+    "nextActionOn": null,
+    "assigneeId": "20000000-0000-4000-8000-000000000005",
+    "visitId": "30000000-0000-4000-8000-000000000112",
+    "recoveredCents": 138500,
+    "closedOn": "2027-01-13",
+    "closeReason": null,
+    "log": [
+      {
+        "id": "c1000000-0000-4000-8000-000000100004",
+        "at": "2027-01-07T17:45:00Z",
+        "byId": "20000000-0000-4000-8000-000000000005",
+        "kind": "message",
+        "note": "Estimate follow-up"
+      },
+      {
+        "id": "c1000000-0000-4000-8000-000000100005",
+        "at": "2027-01-08T22:05:00Z",
+        "byId": "20000000-0000-4000-8000-000000000005",
+        "kind": "call",
+        "note": "Grace will use the payment plan. Booked for January 13."
+      }
+    ]
+  },
+  {
+    "id": "c1000000-0000-4000-8000-000000000004",
+    "estimateId": "c0000000-0000-4000-8000-000000000008",
+    "patientId": "70000000-0000-4000-8000-000000000006",
+    "stage": "closed_won",
+    "nextActionOn": null,
+    "assigneeId": "20000000-0000-4000-8000-000000000004",
+    "visitId": "30000000-0000-4000-8000-000000000102",
+    "recoveredCents": 59000,
+    "closedOn": "2027-01-11",
+    "closeReason": null,
+    "log": [
+      {
+        "id": "c1000000-0000-4000-8000-000000100006",
+        "at": "2027-01-02T18:15:00Z",
+        "byId": "20000000-0000-4000-8000-000000000004",
+        "kind": "call",
+        "note": "Elena wants it done at the yearly exam."
+      }
+    ]
+  },
+  {
+    "id": "c1000000-0000-4000-8000-000000000005",
+    "estimateId": "c0000000-0000-4000-8000-000000000009",
+    "patientId": "70000000-0000-4000-8000-000000000011",
+    "stage": "closed_won",
+    "nextActionOn": null,
+    "assigneeId": "20000000-0000-4000-8000-000000000005",
+    "visitId": "30000000-0000-4000-8000-000000000107",
+    "recoveredCents": 96000,
+    "closedOn": "2027-01-12",
+    "closeReason": null,
+    "log": [
+      {
+        "id": "c1000000-0000-4000-8000-000000100007",
+        "at": "2027-01-10T18:00:00Z",
+        "byId": "20000000-0000-4000-8000-000000000005",
+        "kind": "call",
+        "note": "Ben asked what the swab shows. Booked for January 12."
+      }
+    ]
+  },
+  {
+    "id": "c1000000-0000-4000-8000-000000000006",
+    "estimateId": "c0000000-0000-4000-8000-000000000010",
+    "patientId": "70000000-0000-4000-8000-000000000018",
+    "stage": "closed_won",
+    "nextActionOn": null,
+    "assigneeId": "20000000-0000-4000-8000-000000000006",
+    "visitId": null,
+    "recoveredCents": 38500,
+    "closedOn": "2026-12-18",
+    "closeReason": null,
+    "log": [
+      {
+        "id": "c1000000-0000-4000-8000-000000100008",
+        "at": "2026-12-07T18:00:00Z",
+        "byId": "20000000-0000-4000-8000-000000000006",
+        "kind": "message",
+        "note": "Estimate follow-up"
+      }
+    ]
+  },
+  {
+    "id": "c1000000-0000-4000-8000-000000000007",
+    "estimateId": "c0000000-0000-4000-8000-000000000011",
+    "patientId": "70000000-0000-4000-8000-000000000012",
+    "stage": "closed_lost",
+    "nextActionOn": null,
+    "assigneeId": "20000000-0000-4000-8000-000000000004",
+    "visitId": null,
+    "recoveredCents": null,
+    "closedOn": "2027-01-13",
+    "closeReason": "Rosa wants to clean the folds every day first and look again in March.",
+    "log": [
+      {
+        "id": "c1000000-0000-4000-8000-000000100009",
+        "at": "2027-01-13T18:40:00Z",
+        "byId": "20000000-0000-4000-8000-000000000004",
+        "kind": "call",
+        "note": "Talked about daily cleaning."
+      }
+    ]
+  },
+  {
+    "id": "c1000000-0000-4000-8000-000000000008",
+    "estimateId": "c0000000-0000-4000-8000-000000000012",
+    "patientId": "70000000-0000-4000-8000-000000000016",
+    "stage": "closed_lost",
+    "nextActionOn": null,
+    "assigneeId": "20000000-0000-4000-8000-000000000005",
+    "visitId": null,
+    "recoveredCents": null,
+    "closedOn": "2027-01-08",
+    "closeReason": "Grace had the test done at another clinic.",
+    "log": [
+      {
+        "id": "c1000000-0000-4000-8000-000000100010",
+        "at": "2027-01-06T19:10:00Z",
+        "byId": "20000000-0000-4000-8000-000000000005",
+        "kind": "message",
+        "note": "Estimate follow-up"
+      },
+      {
+        "id": "c1000000-0000-4000-8000-000000100011",
+        "at": "2027-01-08T17:20:00Z",
+        "byId": "20000000-0000-4000-8000-000000000005",
+        "kind": "call",
+        "note": "Tested elsewhere, results will be sent to us."
+      }
+    ]
+  },
+  {
+    "id": "c1000000-0000-4000-8000-000000000009",
+    "estimateId": "c0000000-0000-4000-8000-000000000013",
+    "patientId": "70000000-0000-4000-8000-000000000019",
+    "stage": "new",
+    "nextActionOn": "2027-01-14",
+    "assigneeId": null,
+    "visitId": null,
+    "recoveredCents": null,
+    "closedOn": null,
+    "closeReason": null,
+    "log": []
+  },
+  {
+    "id": "c1000000-0000-4000-8000-000000000010",
+    "estimateId": "c0000000-0000-4000-8000-000000000014",
+    "patientId": "70000000-0000-4000-8000-000000000002",
+    "stage": "new",
+    "nextActionOn": "2027-01-16",
+    "assigneeId": null,
+    "visitId": null,
+    "recoveredCents": null,
+    "closedOn": null,
+    "closeReason": null,
+    "log": []
+  },
+  {
+    "id": "c1000000-0000-4000-8000-000000000011",
+    "estimateId": "c0000000-0000-4000-8000-000000000015",
+    "patientId": "70000000-0000-4000-8000-000000000005",
+    "stage": "contacted",
+    "nextActionOn": "2027-01-14",
+    "assigneeId": "20000000-0000-4000-8000-000000000004",
+    "visitId": null,
+    "recoveredCents": null,
+    "closedOn": null,
+    "closeReason": null,
+    "log": [
+      {
+        "id": "c1000000-0000-4000-8000-000000100012",
+        "at": "2027-01-11T18:30:00Z",
+        "byId": "20000000-0000-4000-8000-000000000004",
+        "kind": "message",
+        "note": "Estimate follow-up"
+      }
+    ]
+  },
+  {
+    "id": "c1000000-0000-4000-8000-000000000012",
+    "estimateId": "c0000000-0000-4000-8000-000000000016",
+    "patientId": "70000000-0000-4000-8000-000000000021",
+    "stage": "contacted",
+    "nextActionOn": "2027-01-12",
+    "assigneeId": "20000000-0000-4000-8000-000000000005",
+    "visitId": null,
+    "recoveredCents": null,
+    "closedOn": null,
+    "closeReason": null,
+    "log": [
+      {
+        "id": "c1000000-0000-4000-8000-000000100013",
+        "at": "2027-01-08T19:00:00Z",
+        "byId": "20000000-0000-4000-8000-000000000005",
+        "kind": "call",
+        "note": "Lena sees another vet on Monday and will tell us what they say."
+      }
+    ]
+  },
+  {
+    "id": "c1000000-0000-4000-8000-000000000013",
+    "estimateId": "c0000000-0000-4000-8000-000000000017",
+    "patientId": "70000000-0000-4000-8000-000000000020",
+    "stage": "contacted",
+    "nextActionOn": "2027-01-19",
+    "assigneeId": "20000000-0000-4000-8000-000000000006",
+    "visitId": null,
+    "recoveredCents": null,
+    "closedOn": null,
+    "closeReason": null,
+    "log": [
+      {
+        "id": "c1000000-0000-4000-8000-000000100014",
+        "at": "2027-01-11T21:15:00Z",
+        "byId": "20000000-0000-4000-8000-000000000006",
+        "kind": "call",
+        "note": "Hana is traveling until January 18."
+      }
+    ]
+  },
+  {
+    "id": "c1000000-0000-4000-8000-000000000014",
+    "estimateId": "c0000000-0000-4000-8000-000000000018",
+    "patientId": "70000000-0000-4000-8000-000000000004",
+    "stage": "booked",
+    "nextActionOn": null,
+    "assigneeId": "20000000-0000-4000-8000-000000000004",
+    "visitId": "30000000-0000-4000-8000-000000000115",
+    "recoveredCents": null,
+    "closedOn": null,
+    "closeReason": null,
+    "log": [
+      {
+        "id": "c1000000-0000-4000-8000-000000100015",
+        "at": "2027-01-04T18:00:00Z",
+        "byId": "20000000-0000-4000-8000-000000000004",
+        "kind": "message",
+        "note": "Estimate follow-up"
+      },
+      {
+        "id": "c1000000-0000-4000-8000-000000100016",
+        "at": "2027-01-06T17:30:00Z",
+        "byId": "20000000-0000-4000-8000-000000000004",
+        "kind": "call",
+        "note": "Chris wants it done at the yearly exam."
+      }
+    ]
+  },
+  {
+    "id": "c1000000-0000-4000-8000-000000000015",
+    "estimateId": "c0000000-0000-4000-8000-000000000019",
+    "patientId": "70000000-0000-4000-8000-000000000007",
+    "stage": "booked",
+    "nextActionOn": null,
+    "assigneeId": "20000000-0000-4000-8000-000000000006",
+    "visitId": "30000000-0000-4000-8000-000000000128",
+    "recoveredCents": null,
+    "closedOn": null,
+    "closeReason": null,
+    "log": [
+      {
+        "id": "c1000000-0000-4000-8000-000000100017",
+        "at": "2027-01-13T18:10:00Z",
+        "byId": "20000000-0000-4000-8000-000000000006",
+        "kind": "call",
+        "note": "Dev has time next week. Booked for January 19."
+      }
+    ]
+  }
+]

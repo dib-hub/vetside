@@ -104,7 +104,7 @@ export function ChoiceField({
         )}
         {...props}
       />
-      <span className="min-w-0">
+      <span className="min-w-0 wrap-anywhere">
         {label}
         {hint && <span className="block text-sm text-muted-foreground">{hint}</span>}
       </span>

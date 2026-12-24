@@ -3,11 +3,14 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { z } from "zod";
-import { getStaffMembers } from "@/lib/clinic/data";
+import { getClinic, getDemoSubscriptions, getStaffMembers } from "@/lib/clinic/data";
+import { dateInZone } from "@/lib/clinic/dates";
+import { DEMO_PLANS, isReadOnlyOn } from "@/lib/clinic/subscription";
 
 // shortcut: these cookies can be edited by anyone, replace with the real session before any real data is shown.
 export const DEMO_STAFF_COOKIE = "demo_staff";
 export const DEMO_STEP_COOKIE = "demo_step";
+export const DEMO_PLAN_COOKIE = "demo_plan";
 
 /** Where a person is in signing in, and the screen each step belongs to. */
 export const STEP_PATH = {
@@ -33,6 +36,19 @@ export async function requireStep(...steps: SignInStep[]) {
   return session;
 }
 
+export async function getDemoPlan() {
+  const chosen = z.enum(DEMO_PLANS).safeParse((await cookies()).get(DEMO_PLAN_COOKIE)?.value);
+  return chosen.success ? chosen.data : DEMO_PLANS[0];
+}
+
+/** The plan of the clinic of the signed-in person. */
+export const getSubscription = cache(async () => (await getDemoSubscriptions())[await getDemoPlan()]);
+
 export async function getStaff() {
-  return (await requireStep("signed_in")).staff;
+  const [{ staff }, subscription, clinic] = await Promise.all([requireStep("signed_in"), getSubscription(), getClinic()]);
+  return {
+    ...staff,
+    isReadOnly: isReadOnlyOn(subscription, dateInZone(clinic.now, clinic.timezone)),
+    plan: subscription.plan,
+  };
 }

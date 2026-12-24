@@ -135,12 +135,12 @@ test("ticks and choices are still there after saving twice", async ({ page }) =>
 
   await page.goto(OTHER_VET);
   await page.getByLabel("Bird").check();
-  await page.getByLabel("Cat").uncheck();
+  await page.getByLabel("Cat", { exact: true }).uncheck();
   await page.getByLabel("French").check();
   await page.getByLabel("Show on the clinic page").uncheck();
   await saveTwice();
   await expect(page.getByLabel("Bird")).toBeChecked();
-  await expect(page.getByLabel("Cat")).not.toBeChecked();
+  await expect(page.getByLabel("Cat", { exact: true })).not.toBeChecked();
   await expect(page.getByLabel("French")).toBeChecked();
   await expect(page.getByLabel("Show on the clinic page")).not.toBeChecked();
 

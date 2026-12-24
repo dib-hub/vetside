@@ -1,13 +1,12 @@
 "use client";
 
-import { TriangleAlertIcon } from "lucide-react";
 import Link from "next/link";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Tabs } from "radix-ui";
 import { useState } from "react";
-import { TextareaField } from "@/components/shared/form-fields";
 import { INTAKE_TONE, StatusBadge, VISIT_TONE } from "@/components/shared/status-badge";
-import type { Clinic, Patient, Rule, VcprEvent, Visit, VisitNote } from "@/lib/clinic/data";
+import { Button } from "@/components/ui/button";
+import type { Clinic, Patient, Rule, VcprEvent, Visit } from "@/lib/clinic/data";
 import { dateInZone } from "@/lib/clinic/dates";
 import type { VcprValidity } from "@/lib/clinic/vcpr";
 import { currentPath, decisionInForce, planProblems, prescribingLimits } from "@/lib/clinic/visit-path";
@@ -21,8 +20,10 @@ import { OwnerSummary } from "./owner-summary";
 import { PlanForm } from "./plan-form";
 import { PlanView } from "./plan-view";
 import { RulesCard } from "./rules-card";
+import { type Safety, SafetyFacts } from "./safety-facts";
 import { VcprCard } from "./vcpr-card";
 import { VisitActions } from "./visit-actions";
+import { useVisitNote, VisitNotes } from "./visit-notes";
 
 const TABS = ["visit", "patient", "rules"] as const;
 const PANEL = "min-w-0 flex-col gap-8 outline-none data-[state=active]:flex data-[state=inactive]:hidden xl:data-[state=inactive]:flex";
@@ -43,11 +44,12 @@ export function VisitWorkspace({
   canWrite: mayWrite,
   canRun,
   canApprove,
-  allergies,
-  unconfirmedAllergies,
-  weightKg,
+  canEstimate,
+  canRefer,
+  safety,
   patient,
   records,
+  payment,
 }: {
   visit: Visit;
   file: VisitFile;
@@ -64,17 +66,19 @@ export function VisitWorkspace({
   canWrite: boolean;
   canRun: boolean;
   canApprove: boolean;
-  allergies: string[];
-  unconfirmedAllergies: string[];
-  weightKg: number;
+  canEstimate: boolean;
+  canRefer: boolean;
+  safety: Safety;
   patient: React.ReactNode;
   records: React.ReactNode;
+  /** Only for roles that manage payments. */
+  payment?: React.ReactNode;
 }) {
   const t = useTranslations();
-  const format = useFormatter();
   const startTime = useStartTime();
   const [visit, saveVisit] = useVisit(savedVisit);
-  const [{ intake, note, plan, decision: savedDecision }, changeFile] = useVisitFile(visit.id, savedFile);
+  const [{ intake, plan, decision: savedDecision }, changeFile] = useVisitFile(visit.id, savedFile);
+  const [note, saveNote] = useVisitNote(visit.id, savedFile.note, viewerId);
   const decision = decisionInForce(visit, savedVisit, savedDecision, timezone);
   const [exams, addExam] = useExams(visit.patientId, savedExams);
   const [hasUnsavedPlan, setHasUnsavedPlan] = useState(false);
@@ -94,11 +98,6 @@ export function VisitWorkspace({
     return planProblems(plan?.medicines ?? [], limits).length > 0 ? t("visit.plan.pastLimits") : null;
   }
 
-  function saveNote(changes: Partial<VisitNote>) {
-    const empty = { visitId: visit.id, authorId: viewerId, body: "", ownerSummary: null, approvedById: null, sentAt: null };
-    changeFile({ note: { ...(note ?? empty), ...changes } });
-  }
-
   function addExamNow(kind: VcprEvent["kind"]) {
     addExam({ id: crypto.randomUUID(), patientId: visit.patientId, vetId: viewerId, kind, occurredOn: today, visitId: visit.id });
   }
@@ -111,12 +110,7 @@ export function VisitWorkspace({
     if (isVideoExam) addExamNow("video_exam");
   }
 
-  const approvedIntake = visit.intakeStatus === "approved" ? intake?.summary : null;
-  // The owner may have named an allergy in the intake that the record does not have.
-  const newAllergies = (approvedIntake?.allergies ?? []).filter(
-    (allergy) => !allergies.some((known) => allergy.toLowerCase().includes(known.toLowerCase())),
-  );
-  const knownAllergies = [...allergies, ...newAllergies];
+  const approvedIntake = visit.intakeStatus === "approved" ? (intake?.summary ?? null) : null;
 
   return (
     <div className="flex flex-col gap-8">
@@ -149,7 +143,7 @@ export function VisitWorkspace({
 
       <Tabs.Root defaultValue="visit" className="flex flex-col gap-6">
         <Tabs.List aria-label={t("visit.tabs.label")} className="flex border-b border-input xl:hidden">
-          {TABS.map((tab) => (
+          {[...TABS, ...(payment ? (["payment"] as const) : [])].map((tab) => (
             <Tabs.Trigger
               key={tab}
               value={tab}
@@ -160,7 +154,7 @@ export function VisitWorkspace({
           ))}
         </Tabs.List>
 
-        {/* All three stay mounted, so nothing that is typed is lost, and wide screens show them side by side. */}
+        {/* All stay mounted, so nothing that is typed is lost, and wide screens show them side by side. */}
         <div className="grid items-start gap-x-6 xl:grid-cols-[16rem_minmax(0,1fr)_17rem] 2xl:grid-cols-[19rem_minmax(0,1fr)_20rem] 2xl:gap-x-10">
           <Tabs.Content forceMount value="patient" tabIndex={-1} className={PANEL}>
             {patient}
@@ -185,51 +179,17 @@ export function VisitWorkspace({
           </Tabs.Content>
 
           <Tabs.Content forceMount value="visit" tabIndex={-1} className={PANEL}>
-            <section aria-labelledby="notes-title" className="flex flex-col gap-3">
-              <h2 id="notes-title" className="font-display text-xl">
-                {t("visit.notes.title")}
-              </h2>
-              {canWrite ? (
-                <TextareaField
-                  label={t("visit.notes.label")}
-                  hint={t("visit.notes.hint")}
-                  rows={7}
-                  maxLength={10_000}
-                  value={note?.body ?? ""}
-                  // shortcut: keeps every letter in this tab, save a moment after the last one when the backend exists.
-                  onChange={(event) => saveNote({ body: event.target.value })}
-                />
-              ) : (
-                <p className="max-w-prose text-sm wrap-break-word whitespace-pre-line">{note?.body || t("visit.notes.none")}</p>
-              )}
-              {note?.body && (
-                <p className="text-sm text-muted-foreground">{t("visit.notes.by", { name: staffName(note.authorId) })}</p>
-              )}
-            </section>
+            <VisitNotes
+              note={note}
+              author={staffName(note?.authorId)}
+              onChange={canWrite ? (body) => saveNote({ body }) : undefined}
+            />
 
             <section aria-labelledby="plan-title" className="flex flex-col gap-3">
               <h2 id="plan-title" className="font-display text-xl">
                 {t("visit.plan.title")}
               </h2>
-              {/* Repeated from the patient's column, which can be in another tab or scrolled away while someone prescribes. */}
-              <div className="flex gap-3 rounded-lg border border-border bg-card p-3 text-sm text-card-foreground">
-                <TriangleAlertIcon aria-hidden strokeWidth={1.5} className="mt-0.5 size-4 shrink-0 text-warning-foreground" />
-                <ul className="flex min-w-0 flex-col gap-1 wrap-break-word">
-                  <li className="font-medium">
-                    {knownAllergies.length > 0
-                      ? t("visit.plan.allergies", { names: format.list(knownAllergies) })
-                      : t("visit.plan.noAllergies")}
-                  </li>
-                  {unconfirmedAllergies.length > 0 && (
-                    <li>{t("visit.plan.unconfirmedAllergies", { names: format.list(unconfirmedAllergies) })}</li>
-                  )}
-                  <li className="tabular-nums">
-                    {t("visit.plan.weight", {
-                      weight: format.number(weightKg, { style: "unit", unit: "kilogram", maximumFractionDigits: 2 }),
-                    })}
-                  </li>
-                </ul>
-              </div>
+              <SafetyFacts safety={safety} approvedIntake={approvedIntake} />
               {canWrite ? (
                 <PlanForm
                   plan={plan}
@@ -265,33 +225,57 @@ export function VisitWorkspace({
             )}
           </Tabs.Content>
 
-          <Tabs.Content forceMount value="rules" tabIndex={-1} className={PANEL}>
-            <RulesCard
-              decision={decision}
-              rules={rules.filter(({ id }) => decision?.ruleIds.includes(id))}
-              region={region}
-              vetName={staffName(visit.vetId)}
-              staff={staff}
-              canChoose={canRun && isOpen && visit.status !== "completed"}
-              onChoose={(path, reason) => {
-                if (!decision) return;
-                const choice = { path, reason, chosenById: viewerId, chosenAt: now };
-                changeFile({ decision: { ...decision, stricter: [...decision.stricter, choice] } });
-              }}
-            />
-            <VcprCard
-              events={exams}
-              validity={validity}
-              region={region}
-              today={today}
-              petName={visit.pet.name}
-              onRecordExam={
-                canRun && visit.mode === "in_person" && visit.status === "in_progress" && !hasExam
-                  ? () => addExamNow("in_person_exam")
-                  : undefined
-              }
-            />
-          </Tabs.Content>
+          <div className="min-w-0 xl:flex xl:flex-col xl:gap-8">
+            <Tabs.Content forceMount value="rules" tabIndex={-1} className={PANEL}>
+              <RulesCard
+                decision={decision}
+                rules={rules.filter(({ id }) => decision?.ruleIds.includes(id))}
+                region={region}
+                vetName={staffName(visit.vetId)}
+                staff={staff}
+                canChoose={canRun && isOpen && visit.status !== "completed"}
+                onChoose={(path, reason) => {
+                  if (!decision) return;
+                  const choice = { path, reason, chosenById: viewerId, chosenAt: now };
+                  changeFile({ decision: { ...decision, stricter: [...decision.stricter, choice] } });
+                }}
+              />
+              <VcprCard
+                events={exams}
+                validity={validity}
+                region={region}
+                today={today}
+                petName={visit.pet.name}
+                onRecordExam={
+                  canRun && visit.mode === "in_person" && visit.status === "in_progress" && !hasExam
+                    ? () => addExamNow("in_person_exam")
+                    : undefined
+                }
+              />
+              {(canEstimate || canRefer) && (
+                <section aria-labelledby="next-steps-title" className="flex flex-col items-start gap-3">
+                  <h2 id="next-steps-title" className="font-display text-xl">
+                    {t("visit.nextSteps.title")}
+                  </h2>
+                  {canEstimate && (
+                    <Button variant="outline" asChild>
+                      <Link href={`/clinic/estimates/new?visit=${visit.id}`}>{t("visit.nextSteps.estimate")}</Link>
+                    </Button>
+                  )}
+                  {canRefer && (
+                    <Button variant="outline" asChild>
+                      <Link href={`/clinic/referrals/new?visit=${visit.id}`}>{t("visit.nextSteps.referral")}</Link>
+                    </Button>
+                  )}
+                </section>
+              )}
+            </Tabs.Content>
+            {payment && (
+              <Tabs.Content forceMount value="payment" tabIndex={-1} className={PANEL}>
+                {payment}
+              </Tabs.Content>
+            )}
+          </div>
         </div>
       </Tabs.Root>
     </div>

@@ -42,10 +42,10 @@ async function Schedule() {
       vets={vets}
       clinic={{ now, timezone, locations, settings }}
       ownVetId={vets.find(({ id }) => id === viewer.id)?.id}
-      canManage={can(viewer.role, "calendar.manage")}
-      canBlockOwn={can(viewer.role, "calendar.own_time_off")}
-      canNoShow={can(viewer.role, "visits.no_show")}
-      canAddStaff={can(viewer.role, "settings.manage")}
+      canManage={can(viewer, "calendar.manage")}
+      canBlockOwn={can(viewer, "calendar.own_time_off")}
+      canNoShow={can(viewer, "visits.no_show")}
+      canAddStaff={can(viewer, "settings.manage")}
     />
   );
 }

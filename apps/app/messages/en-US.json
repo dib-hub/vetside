@@ -59,7 +59,7 @@
       "checked_in": "Checked in",
       "in_progress": "In progress",
       "completed": "Completed",
-      "cancelled": "Cancelled",
+      "cancelled": "Canceled",
       "no_show": "No-show",
       "expired": "Hold expired"
     },
@@ -80,6 +80,48 @@
       "valid": "Valid",
       "expiring": "Expires soon",
       "expired": "Expired"
+    },
+    "payment": {
+      "pending": "Waiting for confirmation",
+      "paid": "Confirmed",
+      "failed": "Failed"
+    },
+    "referral": {
+      "sent": "Sent",
+      "received": "Received",
+      "appointment_set": "Appointment set",
+      "report_back": "Report back",
+      "closed": "Closed"
+    },
+    "estimate": {
+      "draft": "Draft",
+      "sent": "Sent",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "expired": "Expired"
+    },
+    "followUp": {
+      "new": "New",
+      "contacted": "Contacted",
+      "booked": "Booked",
+      "closed_won": "Won",
+      "closed_lost": "Lost"
+    },
+    "protocol": {
+      "draft": "Needs approval",
+      "active": "Active",
+      "paused": "Paused"
+    },
+    "reminder": {
+      "queued": "Queued",
+      "sent": "Sent",
+      "skipped": "Skipped"
+    },
+    "subscription": {
+      "trialing": "Trial",
+      "active": "Active",
+      "past_due": "Past due",
+      "canceled": "Canceled"
     }
   },
   "auth": {
@@ -206,15 +248,17 @@
       "publish": "Publish your clinic page",
       "patient": "Patient",
       "weekly-hours": "Weekly hours",
-      "video-room": "Video room"
+      "video-room": "Video room",
+      "new-referral": "New referral",
+      "referral": "Referral",
+      "estimate": "Estimate",
+      "new-estimate": "New estimate",
+      "protocol": "Reminder protocol",
+      "new-protocol": "New protocol"
     },
     "noAccess": {
       "title": "Your role can’t open {screen}",
       "body": "You are signed in as {role}. Ask a clinic admin if you need this screen."
-    },
-    "notBuilt": {
-      "title": "{screen} is not built yet",
-      "body": "It comes in phase {phase} of the clinic plan."
     },
     "idleWarning": "Nobody has used the console for a while, so it is about to lock. Tap, move the pointer or press a key to keep it open."
   },
@@ -234,7 +278,7 @@
       "title": "Needs attention",
       "intakes": "{count, plural, one {# intake to approve for today} other {# intakes to approve for today}}",
       "summaries": "{count, plural, one {# summary to approve} other {# summaries to approve}}",
-      "followUps": "{count, plural, one {# follow-up due today} other {# follow-ups due today}}",
+      "followUps": "{count, plural, one {# follow-up due today or late} other {# follow-ups due today or late}}",
       "messages": "{count, plural, one {# unread message} other {# unread messages}}"
     },
     "filters": {
@@ -288,7 +332,7 @@
       "staff": "Who works here, what they can do and where they are licensed.",
       "payments": "When owners pay, and what happens when they cancel.",
       "er-partner": "The emergency hospital owners are sent to when you cannot see them.",
-      "templates": "The emails, follow-ups and reminders your clinic sends.",
+      "templates": "The emails, follow-ups, reminders and replies your clinic sends.",
       "audit-log": "Who changed what, and when.",
       "imports": "Bring in clients and patients from a CSV file.",
       "rules": "What the app allows for video visits and prescriptions, and the law behind it.",
@@ -296,7 +340,6 @@
       "clinic-page": "The public page where owners find and book you.",
       "billing": "Your plan, card and invoices."
     },
-    "notBuilt": "Not built yet",
     "setupTitle": "Clinic setup",
     "openSetup": "Continue setup"
   },
@@ -383,7 +426,40 @@
       "refillLimit": "This is more refills than the rules allow for this visit.",
       "drugClassLimit": "The rules ask for an exam in person before this kind of medicine.",
       "headline": "Enter a headline for the owner.",
-      "whatWeFound": "Tell the owner what you found."
+      "whatWeFound": "Tell the owner what you found.",
+      "refundAmount": "Enter an amount above 0 that is not more than what is left to refund.",
+      "refundReason": "Enter the reason for the refund.",
+      "overdueDays": "Enter 1 to 90 days.",
+      "referralClinic": "Choose a clinic, or enter one that is not listed.",
+      "referralReason": "Say why you refer this pet, and what you want to know.",
+      "urgency": "Choose how soon the pet should be seen.",
+      "stageNote": "Write this down. It stays with the referral.",
+      "lineDescription": "Say what this line is for.",
+      "quantity": "Enter 1 to 99.",
+      "linePrice": "Enter a price above 0, up to 100,000.",
+      "noLines": "Add at least one line.",
+      "depositOverTotal": "The deposit cannot be more than the total.",
+      "nextAction": "Choose today or a later day.",
+      "followUpTemplate": "Choose a template.",
+      "callNote": "Write down what was said.",
+      "followUpVisit": "Choose a visit.",
+      "closeReason": "Enter the reason. It stays with the follow-up.",
+      "protocolName": "Give this protocol a name.",
+      "protocolSpecies": "Choose at least one species.",
+      "ageMonths": "Enter the age in months, such as 6 or 84.",
+      "ageRange": "The oldest age cannot be below the youngest.",
+      "vaccine": "Choose a vaccine.",
+      "protocolDays": "Enter 1 to 1825 days.",
+      "channel": "Choose at least one way to send it.",
+      "reminderTemplate": "Choose a template.",
+      "messageOrPhoto": "Write a message or add a photo.",
+      "messagePhoto": "One of these files was left out. Choose PNG, JPEG or WebP images of 20 MB or less.",
+      "tooManyPhotos": "A message holds up to 5 photos. The rest were left out.",
+      "intro": "Write a few words about your clinic.",
+      "photo": "Choose a photo.",
+      "photoAbout": "Say what the photo shows.",
+      "faqQuestion": "Enter the question.",
+      "faqAnswer": "Enter the answer."
     },
     "profile": {
       "logo": "Logo",
@@ -508,7 +584,9 @@
       "kinds": {
         "email": "Emails",
         "follow_up": "Follow-ups",
-        "reminder": "Reminders"
+        "reminder": "Reminders",
+        "saved_reply": "Saved replies",
+        "auto_reply": "Automatic replies"
       },
       "subject": "Subject",
       "body": "Message",
@@ -527,7 +605,8 @@
         "pet_name": "Pepper",
         "visit_time": "Friday, January 15 at 11:20 AM PST",
         "link": "https://app.example/visit"
-      }
+      },
+      "needsApproval": "After you change this text, a vet has to approve every protocol that uses it again."
     },
     "publish": {
       "missing": "Finish these steps first:",
@@ -535,7 +614,7 @@
       "action": "Publish clinic page",
       "done": "Setup is finished",
       "doneAbout": "You can change anything later in Settings.",
-      "demo": "The demo publishes nothing. The public page is built in phase 9."
+      "demo": "The demo publishes nothing, so the public page does not open yet."
     }
   },
   "auditLog": {
@@ -769,7 +848,7 @@
       "unconfirmed": "Not confirmed",
       "timeline": "Timeline",
       "emptyTitle": "Nothing on record yet",
-      "emptyBody": "Visits, vaccines and records the owner confirms are listed here.",
+      "emptyBody": "Vaccines and records the owner confirms are listed here.",
       "source": {
         "clinic": "From your clinic",
         "upload": "From an owner’s file",
@@ -789,6 +868,12 @@
       "lab": "Lab result",
       "weight": "Weight",
       "allergy": "Allergy"
+    },
+    "activity": {
+      "visits": "Visits",
+      "noVisits": "No visits yet.",
+      "visitAbout": "{service}, {vet}",
+      "reminders": "Reminders in the next 30 days"
     }
   },
   "rules": {
@@ -997,7 +1082,7 @@
     "notice": {
       "booked": "{pet} is booked with {vet} for {time}.",
       "moved": "{pet} is moved to {time} with {vet}.",
-      "cancelled": "{pet}’s visit is cancelled, and the time is free again.",
+      "cancelled": "{pet}’s visit is canceled, and the time is free again.",
       "no_show": "{pet} is marked as a no-show.",
       "blocked": "The time is blocked.",
       "unblocked": "The block is removed."
@@ -1054,7 +1139,7 @@
       "to": "Until",
       "reason": "Reason",
       "reasonHint": "Shown to staff only.",
-      "inTheWay": "{count, plural, one {# visit is} other {# visits are}} already booked in this time. {count, plural, one {It stays booked until it is} other {They stay booked until they are}} moved or cancelled.",
+      "inTheWay": "{count, plural, one {# visit is} other {# visits are}} already booked in this time. {count, plural, one {It stays booked until it is} other {They stay booked until they are}} moved or canceled.",
       "save": "Block time"
     }
   },
@@ -1202,7 +1287,8 @@
       "label": "Parts of the visit",
       "visit": "Notes and plan",
       "patient": "Patient",
-      "rules": "Rules"
+      "rules": "Rules",
+      "payment": "Payment"
     },
     "records": "Recent records",
     "openRecord": "Open the full record",
@@ -1362,6 +1448,899 @@
       },
       "fromPlanHint": "The medicines and the next check come from the plan. To change them, change the plan.",
       "sentNow": "The summary for {owner} is approved."
+    },
+    "nextSteps": {
+      "title": "Next steps",
+      "estimate": "Create estimate",
+      "referral": "Create referral"
+    }
+  },
+  "payments": {
+    "title": "Payment",
+    "price": "Price",
+    "deposit": "Deposit at booking",
+    "paid": "Paid",
+    "refunded": "Refunded",
+    "leftToPay": "Left to pay",
+    "history": "Payments and refunds",
+    "none": "Nothing is paid for this visit yet.",
+    "charge": "Payment",
+    "payLink": "Pay link",
+    "refund": "Refund",
+    "card": "{brand} ending in {last4}",
+    "brands": {
+      "visa": "Visa",
+      "mastercard": "Mastercard",
+      "amex": "American Express",
+      "discover": "Discover"
+    },
+    "by": "By {name}",
+    "byRule": "By your cancellation rule",
+    "waiting": "Stripe confirms every payment and refund before it counts. This demo has no Stripe, so new ones keep waiting.",
+    "link": {
+      "open": "Send pay link for {amount}",
+      "title": "Send {owner} a pay link for {amount}?",
+      "body": "The owner pays by card on a Stripe page. This demo sends no message.",
+      "cancel": "Not now",
+      "confirm": "Send pay link",
+      "done": "The pay link for {amount} is waiting for confirmation."
+    },
+    "give": {
+      "open": "Refund",
+      "title": "Refund {owner}",
+      "about": "At most {amount}. The money goes back to the card the owner paid with.",
+      "rule": "Your cancellation rule gives back {amount}.",
+      "ruleNow": "If you cancel this visit now, your cancellation rule gives back {amount}.",
+      "size": "How much",
+      "full": "Everything that is left, {amount}",
+      "part": "A part",
+      "amount": "Amount in {currency}",
+      "reason": "Reason",
+      "reasonHint": "Your team sees it here. The owner does not.",
+      "confirm": "Refund",
+      "done": "The refund of {amount} is waiting for confirmation.",
+      "continue": "Continue",
+      "ruleNothing": "Your cancellation rule gives back nothing more.",
+      "ask": {
+        "title": "Refund {amount} to {owner}?",
+        "body": "The money goes back to the card the owner paid with. You cannot undo a refund. This demo moves no money.",
+        "cancel": "Not now"
+      }
+    }
+  },
+  "room": {
+    "back": "Back to the visit",
+    "title": "Video visit with {pet}",
+    "about": "{time}, {vet}",
+    "stage": "Video call",
+    "noVideo": "This demo has no video. The call will appear here.",
+    "notJoined": "{owner} has not joined yet.",
+    "waiting": "{owner} is waiting to come in.",
+    "letIn": "Let {owner} in",
+    "leave": "Leave the room",
+    "trouble": "Video not working?",
+    "call": "{owner}:",
+    "over": {
+      "title": "The video room for {pet} is closed",
+      "body": "The room is open for booked visits only. This one is marked: {status}."
+    },
+    "inClinic": {
+      "title": "{pet}’s visit is in the clinic",
+      "body": "Only video visits have a video room."
+    },
+    "limits": "{path}: up to {days, plural, one {# day} other {# days}} of supply and {refills, plural, =0 {no refills} one {# refill} other {# refills}}.",
+    "callClinic": "Your clinic:",
+    "opensBefore": "The room opens for {owner} {count} minutes before the visit.",
+    "started": "The visit has started. When you are done, go back to the visit to complete it.",
+    "blocked": "Only after an exam in person: {classes}."
+  },
+  "vcprTracker": {
+    "about": "The vet-client-patient relationship (VCPR) of every patient. Most rules for video visits depend on it.",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "region": "Lives in",
+    "allRegions": "All regions",
+    "empty": {
+      "title": "No patients match",
+      "body": "Try another search, status or region.",
+      "clear": "Show all patients"
+    },
+    "caption": "Vet-client-patient relationship by patient, the soonest to expire first",
+    "columns": {
+      "select": "Select",
+      "patient": "Patient",
+      "inPerson": "In-person exam",
+      "video": "Video exam",
+      "rule": "Region and rule",
+      "validUntil": "Valid until",
+      "status": "Status"
+    },
+    "never": "None",
+    "ruleText": "{inPerson, plural, one {# month} other {# months}} in person, {video, plural, one {# month} other {# months}} by video",
+    "noRule": "No checked rule, so any exam counts as expired",
+    "noDate": "No date",
+    "reminded": "Reminded {date}",
+    "selectAll": "Select all shown",
+    "selectOne": "Select {pet}",
+    "selected": "{count, plural, =0 {None selected} one {# selected} other {# selected}}",
+    "remind": "Send exam reminder",
+    "chooseFirst": "Select at least one patient first.",
+    "nobodyLeft": "There is nobody to remind. {leftOut}",
+    "leftOut": "Left out: {names}.",
+    "died": "{pet} (has died)",
+    "alreadyReminded": "{pet} (already reminded)",
+    "confirm": {
+      "title": "{count, plural, one {Send # exam reminder?} other {Send # exam reminders?}}",
+      "body": "The owners are asked to book an exam in person: {names}.",
+      "demo": "This demo sends nothing.",
+      "cancel": "Not now",
+      "valid": "{count, plural, one {# of these patients still has a valid VCPR.} other {# of these patients still have a valid VCPR.}}"
+    },
+    "done": "{count, plural, one {# reminder is marked as sent. This demo sends nothing.} other {# reminders are marked as sent. This demo sends nothing.}}"
+  },
+  "estimates": {
+    "title": "Estimate for {pet}",
+    "newTitle": "New estimate for {pet}",
+    "about": "{owner}, {reason}",
+    "backToVisit": "{pet}’s visit",
+    "backToPatient": "{pet}’s record",
+    "noPatient": {
+      "title": "Choose a patient first",
+      "body": "An estimate belongs to one pet. Open the pet’s visit or record to create it.",
+      "action": "Go to Patients"
+    },
+    "deceased": {
+      "title": "{pet} has died",
+      "body": "There is nothing to estimate for this pet.",
+      "action": "Open the record"
+    },
+    "form": {
+      "lines": "Lines",
+      "line": "Line {number}",
+      "removeLine": "Remove line {number}",
+      "addLine": "Add a line",
+      "empty": "No lines yet. Add your own, or start from one of your services.",
+      "service": "Start from a service",
+      "serviceOption": "{name}, {price}",
+      "addService": "Add service",
+      "description": "Description",
+      "quantity": "Quantity",
+      "price": "Price for one ({currency})",
+      "lineTotal": "Line total: {amount}",
+      "deposit": "Deposit ({currency})",
+      "depositHint": "The owner pays this when they accept. Leave it empty to ask for none.",
+      "send": "Send estimate",
+      "save": "Save draft",
+      "saved": "Draft saved.",
+      "confirm": {
+        "title": "Send this estimate to {owner}?",
+        "body": "The total is {total}, with a deposit of {deposit}. After you send it, nobody can change it. {owner} then has 30 days to answer. This demo sends no message.",
+        "bodyNoDeposit": "The total is {total}, without a deposit. After you send it, nobody can change it. {owner} then has 30 days to answer. This demo sends no message.",
+        "cancel": "Keep editing",
+        "send": "Send estimate"
+      },
+      "vetSends": "A vet checks the draft and sends it to the owner."
+    },
+    "total": "Total",
+    "deposit": "Deposit",
+    "depositNone": "None",
+    "each": "{quantity} × {price}",
+    "plans": {
+      "title": "Paying over time",
+      "body": "{owner} sees these next to the total. An admin can change them in Settings.",
+      "none": "There are no payment plan links yet. An admin can add them in Settings."
+    },
+    "happened": {
+      "draft": "{owner} cannot see it yet.",
+      "sent": "Sent to {owner} on {date}. They can accept it until {until}.",
+      "accepted": "{owner} accepted it on {date}.",
+      "declined": "{owner} declined it on {date}. Reason: {reason}.",
+      "expired": "Sent to {owner} on {sent}. Nobody answered, so it expired after {until}."
+    },
+    "reasons": {
+      "cost": "cost",
+      "timing": "timing",
+      "second_opinion": "second opinion",
+      "other": "other"
+    },
+    "createdBy": "Created by {name}",
+    "followUp": "Open the follow-up",
+    "again": "Create a new estimate",
+    "list": {
+      "title": "Estimates for {pet}",
+      "row": "{status, select, draft {Not sent yet} accepted {Accepted on {date}} declined {Declined on {date}} expired {Sent on {date}, never answered} other {Sent on {date}}}"
+    }
+  },
+  "followUps": {
+    "about": "Estimates that owners declined. Stay in touch, so the pet still gets the care.",
+    "wonBack": "Care won back this month",
+    "wonBackCount": "{count, plural, =0 {No follow-ups won yet} one {From # follow-up} other {From # follow-ups}}",
+    "board": "Board",
+    "shown": "{count, plural, one {# follow-up shown} other {# follow-ups shown}}",
+    "filters": {
+      "assignee": "Assigned to",
+      "anyone": "Anyone",
+      "noOne": "No one yet",
+      "due": "Next step",
+      "anyDay": "Any day",
+      "now": "Due today or late",
+      "week": "Due in the next 7 days"
+    },
+    "columns": {
+      "new": "New",
+      "contacted": "Contacted",
+      "booked": "Booked",
+      "closed": "Closed this month"
+    },
+    "emptyColumns": {
+      "new": "No new ones. A declined estimate shows up here by itself.",
+      "contacted": "No one is waiting for an answer.",
+      "booked": "No visits booked yet.",
+      "closed": "Nothing closed this month."
+    },
+    "emptyColumnFiltered": "None with these filters.",
+    "none": {
+      "title": "No follow-ups",
+      "body": "When an owner declines an estimate, it shows up here by itself."
+    },
+    "empty": {
+      "title": "No follow-ups match",
+      "body": "Choose another person or day, or clear the filters.",
+      "clear": "Clear filters"
+    },
+    "card": {
+      "declined": "{days, plural, =0 {Declined today} =1 {Declined yesterday} other {Declined # days ago}}",
+      "reason": "Reason: {reason}",
+      "next": "Next step: {date}",
+      "dueToday": "Due today",
+      "late": "{days, plural, one {# day late} other {# days late}}",
+      "visit": "Visit: {time}",
+      "visitOff": "The visit will not happen",
+      "assignee": "Assigned to {name}",
+      "unassigned": "Not assigned"
+    },
+    "panel": {
+      "about": "Estimate of {total}, declined on {date}",
+      "estimate": "Open the estimate",
+      "owner": "Owner",
+      "reason": "Reason",
+      "assignee": "Assigned to",
+      "result": "Result",
+      "won": "{amount} paid, closed on {date}",
+      "lost": "Closed on {date}. {reason}",
+      "visitOff": "The linked visit will not happen. Link another one, or log a call to plan the next step.",
+      "wonNote": "This closes as won by itself when the linked visit is paid. You can only close it as lost.",
+      "actions": "What happens next",
+      "history": "History",
+      "historyEmpty": "No calls or messages are logged yet.",
+      "log": {
+        "call": "Call",
+        "message": "Message sent: {template}"
+      },
+      "logBy": "{name}, {time}",
+      "back": "Back",
+      "actionTitle": "{action}: {pet}"
+    },
+    "actions": {
+      "call": "Log a call",
+      "message": "Send a template",
+      "link": "Link a visit",
+      "change": "Change person or day",
+      "close": "Close as lost"
+    },
+    "forms": {
+      "note": "What was said",
+      "nextActionOn": "Next step on",
+      "saveCall": "Save call",
+      "template": "Template",
+      "planLink": "Add the payment plan links",
+      "planLine": "Pay over time with {name}: {url}",
+      "preview": "What {owner} gets",
+      "send": "Send message",
+      "sendNote": "This demo sends nothing.",
+      "noTemplates": "There are no follow-up templates yet. An admin can add one in Settings.",
+      "visit": "Booked visit of {pet}",
+      "visitOption": "{time}, {reason}",
+      "linkNote": "When this visit is paid, the follow-up closes as won.",
+      "saveLink": "Link visit",
+      "noVisits": "{pet} has no booked visit.",
+      "openCalendar": "Open the calendar",
+      "assignee": "Assigned to",
+      "noOne": "No one yet",
+      "saveChange": "Save",
+      "closeReason": "Why it is lost",
+      "closeNote": "A closed follow-up cannot be opened again.",
+      "saveClose": "Close as lost",
+      "noOtherVisits": "{pet} has no other booked visit.",
+      "bookOne": "Book one in the calendar, then link it here.",
+      "askToBook": "Ask the front desk to book one, then link it here."
+    },
+    "done": {
+      "call": "The call about {pet} is saved. It is now in {column}.",
+      "message": "The message about {pet} is marked as sent. It is now in {column}.",
+      "link": "{pet}’s visit is linked. It is now in {column}.",
+      "change": "{pet}’s follow-up is changed.",
+      "close": "{pet}’s follow-up is closed as lost."
+    }
+  },
+  "referrals": {
+    "about": "Pets you send to other clinics, and pets they send to you.",
+    "create": "Create referral",
+    "tabs": {
+      "label": "Referrals by direction",
+      "outgoing": "Outgoing ({count, number})",
+      "incoming": "Incoming ({count, number})"
+    },
+    "empty": {
+      "outgoing": {
+        "title": "You have not referred a pet yet",
+        "body": "Create a referral when a pet needs care that your clinic does not offer."
+      },
+      "incoming": {
+        "title": "No clinic has referred a pet to you yet",
+        "body": "A referral from another clinic appears here."
+      }
+    },
+    "to": "To {clinic}",
+    "from": "From {clinic}",
+    "lastUpdate": "Last update {date}",
+    "overdue": "{days, plural, one {No update for # day} other {No update for # days}}",
+    "urgency": {
+      "routine": "Routine",
+      "soon": "Soon",
+      "urgent": "Urgent"
+    },
+    "urgencyHints": {
+      "routine": "Within a few weeks.",
+      "soon": "Within a few days.",
+      "urgent": "Today. Call the clinic as well, because an email can stay unread."
+    },
+    "overdueSetting": {
+      "title": "Highlight",
+      "about": "An open referral is highlighted when nothing has changed for this long.",
+      "days": "Days without an update",
+      "daysHint": "1 to 90 days."
+    },
+    "form": {
+      "choosePatient": "Which pet do you want to refer?",
+      "forPet": "{pet}, {species}, {breed}",
+      "otherPatient": "Choose another patient",
+      "clinic": "Receiving clinic",
+      "clinicSearch": "Search clinics",
+      "clinicSearchHint": "Name or what they treat.",
+      "clinicsShown": "{count, plural, =0 {No clinic matches. Choose “A clinic that is not listed”.} one {# clinic shown} other {# clinics shown}}",
+      "clinicHint": "{specialty}. {email}",
+      "otherClinic": "A clinic that is not listed",
+      "otherClinicHint": "You enter its name and email address.",
+      "clinicName": "Clinic name",
+      "email": "Email address",
+      "reason": "Reason for the referral",
+      "reasonHint": "What you found, and what you want the other clinic to do. The clinic reads this first.",
+      "urgency": "How soon should the pet be seen?",
+      "records": "Records to share",
+      "recordsHint": "Only what your clinic wrote or the owner confirmed. Allergies and current medicines are ticked for you.",
+      "recordHint": "{kind}, {date}",
+      "noRecords": "This pet has no confirmed records, so the clinic gets only what you write here.",
+      "unconfirmed": "{count, plural, one {# item stays here, because the owner has not confirmed it.} other {# items stay here, because the owner has not confirmed them.}}",
+      "link": "The clinic gets a link to these records by email. The link works for {days, number} days.",
+      "send": "Send referral",
+      "confirm": {
+        "title": "Send this referral to {clinic}?",
+        "body": "{records, plural, =0 {The clinic gets your message and no records.} one {The clinic gets your message and # record.} other {The clinic gets your message and # records.}} You cannot take it back. This demo sends nothing.",
+        "cancel": "Keep editing"
+      }
+    },
+    "detail": {
+      "title": "Referral for {pet}",
+      "created": "The referral is saved in this tab. This demo sends nothing, so {clinic} does not know about it.",
+      "facts": "Details",
+      "pet": "Patient",
+      "owner": "Owner",
+      "clinic": "Clinic",
+      "urgency": "Urgency",
+      "reason": "Reason",
+      "visit": "Visit",
+      "openVisit": "Open the visit",
+      "notPatient": "{pet} is not a patient of your clinic yet.",
+      "records": "Shared records",
+      "noRecords": "No records went along.",
+      "linkWorks": "The link to these records works until {date}.",
+      "linkStopped": "The link to these records stopped working on {date}.",
+      "history": "History",
+      "byClinic": "{clinic}, through its link",
+      "byStaff": "{name}, for your clinic",
+      "whoOutgoing": "{clinic} moves the referral along through its link. Your team can also write down what it hears by phone, and your team closes the referral.",
+      "whoIncoming": "Your team moves this referral along, and {clinic} sees each step. {clinic} closes it once it has your report.",
+      "readOnly": "Only vets and nurses can move a referral along.",
+      "waiting": "Nothing left to do here. {clinic} closes the referral.",
+      "saved": "The referral is now at “{stage}”. This demo tells nobody."
+    },
+    "steps": {
+      "outgoing": {
+        "received": {
+          "action": "Mark as received",
+          "about": "For when the other clinic told you, and did not use its link.",
+          "note": "What did you hear, and from whom?"
+        },
+        "appointment_set": {
+          "action": "Record appointment",
+          "about": "For when the other clinic or the owner told you, and nobody used the link.",
+          "note": "When is the appointment, and who told you?"
+        },
+        "report_back": {
+          "action": "Record report",
+          "about": "For when the other clinic called or wrote to you, and did not use its link.",
+          "note": "What did they find, and what comes next?"
+        }
+      },
+      "incoming": {
+        "received": {
+          "action": "Mark as received",
+          "about": "The other clinic sees that you have the referral.",
+          "note": "Note for the other clinic"
+        },
+        "appointment_set": {
+          "action": "Set appointment",
+          "about": "The other clinic sees that the pet has an appointment.",
+          "note": "Note for the other clinic, such as the date"
+        },
+        "report_back": {
+          "action": "Report back",
+          "about": "The other clinic gets your report. You cannot change it afterwards.",
+          "note": "What did you find, and what comes next?"
+        }
+      },
+      "close": {
+        "action": "Close referral",
+        "about": "You cannot open it again.",
+        "note": "How did it end?"
+      }
+    }
+  },
+  "billing": {
+    "plans": {
+      "starter": "Starter",
+      "growth": "Growth"
+    },
+    "summary": {
+      "title": "Your plan",
+      "perLocation": "Paid per location. You have {count, plural, one {# location} other {# locations}}: {names}.",
+      "trialLeft": "{days, plural, =0 {The trial ends today} one {# day left in your trial} other {# days left in your trial}}",
+      "trialEnds": "The 60-day pilot trial ends on {date}. Make sure a card is on file before then.",
+      "renews": "The plan renews on {date}.",
+      "pastDue": "A payment has been open since {date}. Update your card to settle it.",
+      "canceled": "The plan was canceled and ends on {date}."
+    },
+    "portal": {
+      "title": "Card and invoices",
+      "about": "Your card, invoices and cancellation are in the Stripe customer portal.",
+      "open": "Open the customer portal",
+      "demo": "The customer portal is not connected in this demo."
+    },
+    "compare": {
+      "title": "Plans",
+      "current": "Your plan",
+      "price": "Price per location: {price}",
+      "placeholder": "[PLACEHOLDER]",
+      "everythingIn": "Everything in {plan}, and:",
+      "settleFirst": "You can change plans once the open payment is settled."
+    },
+    "features": {
+      "booking": "Calendar and online booking",
+      "intake": "Intake with summaries for your vet to approve",
+      "visits": "Video and clinic visits, with payments",
+      "patients": "Patients, records and the VCPR tracker",
+      "contact": "Estimates, reminders and messages",
+      "follow-ups": "Follow-ups on care that owners put off",
+      "referrals": "Referrals in and out",
+      "clinic-page": "A public clinic page",
+      "reports": "Reports"
+    },
+    "change": {
+      "action": "Change to {plan}",
+      "title": "Change to {plan}?",
+      "toStarter": "Follow-ups, referrals and reports close for everyone in your clinic, and owners can no longer open your clinic page. Nothing is deleted, and it all opens again if you change back.",
+      "toGrowth": "Follow-ups, referrals, the clinic page and reports open for your clinic right away. You pay per location, and you have {count}.",
+      "cancel": "Keep {plan}",
+      "done": "You are now on {plan}.",
+      "endsTrial": "This also ends your trial, and you start paying now."
+    },
+    "banner": {
+      "pastDue": "A payment has been open since {since}. The console turns read only on {date}.",
+      "readOnly": "The console is read only, because a payment has been open since {since}. Nothing is deleted.",
+      "canceled": "The console is read only, because the plan ended on {date}. Nothing is deleted.",
+      "toBilling": "Go to plan and billing",
+      "askAdmin": "Ask a clinic admin to settle it.",
+      "label": "Plan notice"
+    },
+    "readOnly": "The console is read only until the plan is paid, so nothing can be changed here.",
+    "upgrade": {
+      "titles": {
+        "follow-ups": "Follow-ups are part of Growth",
+        "referrals": "Referrals are part of Growth",
+        "clinic-page": "The clinic page is part of Growth",
+        "reports": "Reports are part of Growth"
+      },
+      "about": {
+        "follow-ups": "See which care owners put off, and win it back with one list for the whole team.",
+        "referrals": "Send pets to other clinics with their records, and see how far each one is.",
+        "clinic-page": "Give owners a public page with your story, your team and answers to their questions.",
+        "reports": "See visits, no-shows, care won back and more, for any period, and export them."
+      },
+      "action": "See plans",
+      "askAdmin": "Ask a clinic admin if you need this screen."
+    },
+    "demo": {
+      "label": "Show the console as",
+      "hint": "This changes the made-up plan of the demo clinic, for this browser only.",
+      "states": {
+        "growth_trial": "Growth, on trial",
+        "growth_paid": "Growth, paid",
+        "starter": "Starter",
+        "past_due_5": "Past due for 5 days",
+        "past_due_20": "Past due for 20 days, read only"
+      },
+      "done": "The console now shows: {state}."
+    }
+  },
+  "clinicPage": {
+    "publish": {
+      "title": "Public page",
+      "published": "Published",
+      "unpublished": "Not published",
+      "address": "Address: {path}",
+      "demo": "In this demo the address does not open, even after publishing.",
+      "unsaved": "You have changes that are not saved. Owners see what you saved last.",
+      "unsavedOffline": "You have changes that are not saved. Publishing shows what you saved last.",
+      "unpublish": "Take it offline",
+      "confirm": {
+        "title": "Take the clinic page offline?",
+        "body": "Owners can no longer open it or find you through it. What you wrote here stays, and you can publish again.",
+        "cancel": "Keep it online",
+        "action": "Take it offline"
+      },
+      "nowPublished": "Your clinic page is published.",
+      "nowUnpublished": "Your clinic page is offline."
+    },
+    "intro": "Introduction",
+    "introHint": "What owners should know about your clinic, in a few sentences.",
+    "photos": {
+      "title": "Photos",
+      "item": "Photo {number}",
+      "image": "Image {number}",
+      "remove": "Remove photo {number}",
+      "add": "Add a photo",
+      "empty": "No photos yet.",
+      "about": "What the photo shows",
+      "aboutHint": "Read aloud to people who cannot see it, such as “Our front desk”."
+    },
+    "questions": {
+      "title": "Questions and answers",
+      "item": "Question {number}",
+      "remove": "Remove question {number}",
+      "add": "Add a question",
+      "empty": "No questions yet.",
+      "question": "Question",
+      "answer": "Answer"
+    },
+    "preview": {
+      "title": "Preview",
+      "about": "What owners will see. The team is everyone with “Show on the clinic page” ticked in their profile.",
+      "team": "Our team",
+      "noTeam": "Nobody is shown on the clinic page yet.",
+      "sees": "Sees: {species}",
+      "speaks": "Speaks: {languages}",
+      "questions": "Questions and answers",
+      "locations": "Where to find us"
+    }
+  },
+  "inbox": {
+    "list": "Conversations",
+    "show": "Show",
+    "all": "All conversations",
+    "filters": {
+      "mine": "Assigned to me",
+      "unassigned": "Not assigned",
+      "unread": "Unread"
+    },
+    "unread": "{count, number} unread",
+    "nobody": "Nobody",
+    "notAssigned": "Not assigned",
+    "photos": "{count, plural, one {# photo} other {# photos}}",
+    "preview": "{author}: {text}",
+    "autoReply": "Automatic reply",
+    "closed": {
+      "title": "The clinic is closed right now",
+      "body": "Owners who write get this reply:"
+    },
+    "empty": {
+      "title": "No messages yet",
+      "body": "When an owner writes to the clinic, the conversation shows here."
+    },
+    "noMatch": {
+      "title": "Nothing in this list",
+      "body": "No conversation matches this filter right now.",
+      "showAll": "Show all conversations"
+    },
+    "choose": {
+      "title": "No conversation open",
+      "body": "Choose one from the list to read it and reply."
+    },
+    "missing": {
+      "title": "This conversation is not here",
+      "body": "The link may be old, or the owner may have stopped sharing with the clinic."
+    },
+    "back": "All conversations",
+    "openPatient": "Open patient",
+    "openVisit": "Visit on {time}",
+    "openFollowUp": "Open follow-ups",
+    "assignedTo": "Assigned to",
+    "autoReplyAbout": "Sent because the clinic was closed.",
+    "photoInStorage": "Photo: {name}",
+    "reply": "Reply to {owner}",
+    "left": "{count, plural, one {# character left.} other {# characters left.}}",
+    "savedReply": "Use a saved reply",
+    "visitTime": "(visit time)",
+    "addPhotos": "Add photos",
+    "photoLimit": "Up to 5 photos, 20 MB each.",
+    "removePhoto": "Remove {name}",
+    "chosen": "{count, plural, =0 {No photos added.} one {# photo added.} other {# photos added.}}",
+    "send": "Send reply",
+    "sent": "Your reply is in the conversation.",
+    "demo": "This is a demo, so owners do not get your replies.",
+    "readOnly": "You can read this conversation, but not reply to it right now.",
+    "assigned": "Assigned to {name}",
+    "tooMany": "{count, plural, one {# character too many.} other {# characters too many.}} A reply has at most {limit, number} characters.",
+    "markUnread": "Mark as unread"
+  },
+  "reminders": {
+    "about": "Messages that go to owners on their own, once a vet has approved them.",
+    "back": "Reminders",
+    "protocols": "Protocols",
+    "newProtocol": "New protocol",
+    "noProtocols": {
+      "title": "No protocols yet",
+      "body": "A protocol says which pets get a reminder, and when."
+    },
+    "summary": "{when}. For {who}.",
+    "allSpecies": "all species",
+    "species": {
+      "dog": "dogs",
+      "cat": "cats",
+      "rabbit": "rabbits",
+      "bird": "birds",
+      "reptile": "reptiles",
+      "small_mammal": "small mammals",
+      "other": "other species"
+    },
+    "age": {
+      "from": "{min} and older",
+      "to": "up to {max}",
+      "between": "{min} to {max}",
+      "years": "{count, plural, one {# year} other {# years}}",
+      "months": "{count, plural, one {# month} other {# months}}"
+    },
+    "when": {
+      "after_vaccine": "{count, plural, one {# day} other {# days}} after “{name}”",
+      "after_visit": "{count, plural, one {# day} other {# days}} after “{name}”",
+      "every_days": "{count, plural, one {Every day} other {Every # days}}",
+      "at_age": "At the age of {age}"
+    },
+    "queue": {
+      "title": "What goes out",
+      "about": "Everything active protocols send in the next 30 days. Nothing goes out between 9 PM and 8 AM where the owner lives.",
+      "show": "Show",
+      "filters": {
+        "queued": "Coming up",
+        "skipped": "Skipped",
+        "sent": "Sent"
+      },
+      "count": "{count, plural, =0 {No reminders} one {# reminder} other {# reminders}}",
+      "empty": {
+        "queued": {
+          "title": "Nothing goes out in the next 30 days",
+          "body": "Reminders show here as soon as an active protocol finds a pet that is due."
+        },
+        "skipped": {
+          "title": "Nothing was skipped",
+          "body": "A reminder you skip moves to this list, and you can bring it back."
+        },
+        "sent": {
+          "title": "Nothing was sent yet",
+          "body": "Reminders move here on the day they go out."
+        }
+      },
+      "skip": "Skip",
+      "skipFor": "the reminder for {pet}, {protocol}",
+      "restore": "Bring back",
+      "skippedBy": "Skipped by {name}",
+      "wasSkipped": "The reminder for {pet} is skipped.",
+      "wasRestored": "The reminder for {pet} goes out after all.",
+      "showQueued": "Show coming up"
+    },
+    "approval": {
+      "title": "Approval",
+      "vet": "Check who gets it and what it says, then approve it.",
+      "notVet": "A vet must approve this protocol before anything goes out.",
+      "active": "Reminders go out on their own.",
+      "paused": "Nothing goes out until you start it again.",
+      "approve": "Approve",
+      "pause": "Pause",
+      "resume": "Start again",
+      "saveFirst": "Save your changes first, then approve them.",
+      "wasApproved": "Approved. Reminders go out from now on.",
+      "wasPaused": "Paused. Nothing goes out.",
+      "wasResumed": "Started again. Reminders go out from now on.",
+      "pausedNotVet": "Nothing goes out until a vet starts it again."
+    },
+    "form": {
+      "name": "Name",
+      "nameHint": "Only your team sees this.",
+      "species": "Which species",
+      "age": "Which ages",
+      "ageHint": "In months. Leave both empty for every age. Pets without a birthday on file get no reminder when you fill one in.",
+      "minAge": "Youngest",
+      "maxAge": "Oldest",
+      "trigger": "When it goes out",
+      "triggers": {
+        "after_vaccine": "After a vaccine",
+        "after_visit": "After a visit",
+        "every_days": "Again and again",
+        "at_age": "At an age"
+      },
+      "vaccine": "Vaccine",
+      "service": "Type of visit",
+      "daysAfter": "Days after it",
+      "everyDays": "Days between two reminders",
+      "everyDaysHint": "The first one goes out this many days after the approval.",
+      "months": "Age in months",
+      "channels": "How it goes out",
+      "template": "Template",
+      "changes": "When you save a change, this protocol stops until a vet approves it again.",
+      "create": "Save as draft"
+    },
+    "channels": {
+      "in_app": "In the app",
+      "email": "Email",
+      "push": "Push notification"
+    },
+    "preview": {
+      "title": "Who gets this in the next 30 days",
+      "incomplete": "Fill in who it is for and when it goes out to see the pets here.",
+      "nobody": "No pet is due in the next 30 days.",
+      "count": "{count, plural, one {# pet} other {# pets}}",
+      "more": "and {count, plural, one {# more time} other {# more times}}",
+      "message": "What it says",
+      "messageAbout": "Filled in with made-up details."
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "bell": "{count, plural, =0 {Notifications, none unread} other {Notifications, # unread}}",
+    "about": "What happened that you may want to look at.",
+    "unread": "{count, plural, =0 {You have read everything.} other {# unread}}",
+    "new": "New",
+    "markAll": "Mark all as read",
+    "empty": "Nothing yet. New messages and changes to your visits show here.",
+    "text": {
+      "message": "{subject}’s owner sent a message",
+      "visit_booked": "A visit for {subject} was booked",
+      "visit_cancelled": "{subject}’s visit was canceled",
+      "intake_ready": "{subject}’s intake is ready to approve",
+      "follow_up_due": "A follow-up for {subject} is due",
+      "referral_update": "There is news on {subject}’s referral",
+      "vcpr_expiring": "{subject}’s VCPR expires soon",
+      "protocol_waiting": "“{subject}” needs your approval",
+      "trial_ending": "Your free trial ends soon",
+      "payment_failed": "The payment for your plan failed"
+    },
+    "settings": {
+      "legend": "What you want to hear about",
+      "own": "This is only about you. Everyone on the team chooses for themselves.",
+      "type": "Type",
+      "channels": {
+        "in_app": "In the app",
+        "email": "Email",
+        "push": "Push"
+      },
+      "kinds": {
+        "message": "New message from an owner",
+        "visit_booked": "New visit booked",
+        "visit_cancelled": "Visit canceled",
+        "intake_ready": "Intake ready to approve",
+        "follow_up_due": "Follow-up due",
+        "referral_update": "News on a referral",
+        "vcpr_expiring": "VCPR expires soon",
+        "protocol_waiting": "Reminder protocol to approve",
+        "trial_ending": "Trial ending",
+        "payment_failed": "Payment for the plan failed"
+      },
+      "quietTitle": "Quiet hours",
+      "quiet": "Between 9 PM and 8 AM your time we hold emails and push notifications until the morning. An alert that a visit starts always comes through."
+    },
+    "choose": "Choose what you hear about"
+  },
+  "reports": {
+    "about": "How your whole clinic is doing, for the period you choose.",
+    "range": {
+      "presets": "Period",
+      "7d": "Last 7 days",
+      "30d": "Last 30 days",
+      "90d": "Last 90 days",
+      "month": "This month",
+      "own": "Your own dates",
+      "from": "From",
+      "to": "To",
+      "show": "Show",
+      "error": "Choose two days between {first} and {last}, the earlier one first.",
+      "shown": "{from} to {to}"
+    },
+    "export": {
+      "action": "Export as CSV",
+      "done": "{file} is ready. Look for it in your downloads."
+    },
+    "tiles": {
+      "title": "Key numbers",
+      "noData": "No data",
+      "noShowRate": "{part, number} of {whole, number} visits",
+      "videoCompletion": "{part, number} of {whole, number} booked video visits",
+      "intakeApprovedAsDrafted": "{part, number} of {whole, number} approved intakes",
+      "careWonBack": "{count, plural, one {# follow-up closed and paid} other {# follow-ups closed and paid}}",
+      "reminderConversion": "{part, number} of {whole, number} reminders"
+    },
+    "visits": {
+      "title": "{count, plural, one {# completed visit} other {# completed visits}}, by {unit, select, day {day} week {week} other {month}}",
+      "axis": "Visits",
+      "weeks": "Weeks start on Monday, so the first and last can be shorter.",
+      "period": "{unit, select, day {Day} week {Week} other {Month}}",
+      "span": "{from} to {to}",
+      "months": "The first and last month can be shorter."
+    },
+    "vets": {
+      "title": "Completed visits by vet",
+      "vet": "Vet"
+    },
+    "lead": {
+      "title": "{days, plural, =0 {Half of the visits were booked on the same day} one {Half of the visits were booked # day ahead or less} other {Half of the visits were booked # days ahead or less}}",
+      "axis": "Visits by days from booking to visit",
+      "days": "Days ahead",
+      "sameDay": "Same day",
+      "between": "{from}–{to} days",
+      "from": "{from}+ days"
+    },
+    "total": "Total",
+    "completedVisits": "Completed visits",
+    "table": "Show as a table",
+    "empty": {
+      "title": "No completed visits in this period",
+      "body": "The clinic may have been closed. Choose a longer period to see how you are doing.",
+      "action": "Show the last 30 days",
+      "none": "Numbers appear here after your first completed visit."
+    },
+    "definitions": {
+      "title": "How these numbers are counted",
+      "noShowRate": "No-shows, out of all visits that were completed or missed.",
+      "videoCompletion": "Completed video visits, out of all that were booked for this period.",
+      "intakeApprovedAsDrafted": "Intake summaries your team approved without a change, out of all it approved.",
+      "careWonBack": "Follow-ups that were closed as won and paid in this period, and the totals of their estimates. What owners paid can differ.",
+      "reminderConversion": "Reminders with a booking for the same pet within 14 days, out of all sent. Those of the last 14 days can still lead to one.",
+      "lead": "Days from booking to visit",
+      "leadAbout": "The middle value of all completed visits, so one long wait does not change it."
+    },
+    "csv": {
+      "file": "reports-{from}-to-{to}.csv",
+      "measure": "Measure",
+      "group": "Group",
+      "from": "From",
+      "to": "To",
+      "value": "Value",
+      "careWonBackAmount": "Care won back ({currency})",
+      "careWonBackCount": "Care won back (follow-ups)",
+      "medianLead": "Median days from booking to visit",
+      "visitsByMode": "Completed visits by kind",
+      "visitsByPeriod": "Completed visits by {unit, select, day {day} week {week} other {month}}",
+      "visitsByVet": "Completed visits by vet",
+      "visitsByLead": "Completed visits by days ahead"
     }
   }
 }

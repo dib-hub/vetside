@@ -36,27 +36,31 @@ export function VisitActions({
 
   const canStart = isToday && (visit.status === "booked" || visit.status === "checked_in");
   const isRunning = visit.status === "in_progress";
+  // The vet lets an owner in from the room, and that starts the visit.
+  const ownerWaits = visit.mode === "video" && visit.status === "checked_in";
   const pet = visit.pet.name;
 
   return (
     <div className="flex flex-col gap-3">
       {(canStart || isRunning) && (
         <div className="flex flex-wrap gap-3">
-          <Button
-            ref={mainButton}
-            onClick={() => {
-              if (canStart) {
-                onStart();
-                setDone("started");
-                return;
-              }
-              setIsAsking(!blocker.isBlocked());
-            }}
-          >
-            {t(canStart ? "start" : "complete")}
-          </Button>
+          {!ownerWaits && (
+            <Button
+              ref={mainButton}
+              onClick={() => {
+                if (canStart) {
+                  onStart();
+                  setDone("started");
+                  return;
+                }
+                setIsAsking(!blocker.isBlocked());
+              }}
+            >
+              {t(canStart ? "start" : "complete")}
+            </Button>
+          )}
           {visit.mode === "video" && (
-            <Button variant="outline" asChild>
+            <Button variant={ownerWaits ? "default" : "outline"} asChild>
               <Link href={`/clinic/visits/${visit.id}/room`}>
                 <VideoIcon aria-hidden strokeWidth={1.5} />
                 {t("room")}

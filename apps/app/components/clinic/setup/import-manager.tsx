@@ -11,6 +11,7 @@ import type { ImportRun } from "@/lib/clinic/data";
 import { checkImport, guessMapping, type KnownPatient } from "@/lib/clinic/import";
 import type { ImportMapping } from "@/lib/clinic/setup-schemas";
 import type { Option } from "../filter";
+import { ReadOnlyNote, useReadOnly } from "../read-only";
 import { FinishStep } from "./finish-step";
 import { ImportColumns } from "./import-columns";
 import { ImportHeading } from "./import-heading";
@@ -48,6 +49,7 @@ export function ImportManager({
   timeZone: string;
 }) {
   const t = useTranslations();
+  const isReadOnly = useReadOnly();
   const [step, setStep] = useState<Step>({ name: "file" });
   const [added, setAdded] = useState<ImportRun[]>([]);
   const [error, setError] = useState<CsvError | "unreadable" | null>(null);
@@ -83,75 +85,79 @@ export function ImportManager({
 
   return (
     <div className="flex flex-col gap-12">
-      <div ref={area}>
-        {step.name === "file" && (
-          <section aria-labelledby="import-title" className="flex flex-col items-start gap-6">
-            <ImportHeading step={1} title={t("imports.file.title")} about={t("imports.file.about")} />
-            <div className="flex flex-wrap gap-3">
-              <Button onClick={() => input.current?.click()}>{t("imports.file.choose")}</Button>
-              <Button
-                variant="outline"
-                onClick={() =>
-                  open(SAMPLE_FILE, async () => {
-                    const response = await fetch(`/demo/${SAMPLE_FILE}`);
-                    if (!response.ok) throw new Error(`The sample file answered ${response.status}`);
-                    return response.blob();
-                  })
-                }
-              >
-                {t("imports.file.sample")}
+      {isReadOnly ? (
+        <ReadOnlyNote />
+      ) : (
+        <div ref={area}>
+          {step.name === "file" && (
+            <section aria-labelledby="import-title" className="flex flex-col items-start gap-6">
+              <ImportHeading step={1} title={t("imports.file.title")} about={t("imports.file.about")} />
+              <div className="flex flex-wrap gap-3">
+                <Button onClick={() => input.current?.click()}>{t("imports.file.choose")}</Button>
+                <Button
+                  variant="outline"
+                  onClick={() =>
+                    open(SAMPLE_FILE, async () => {
+                      const response = await fetch(`/demo/${SAMPLE_FILE}`);
+                      if (!response.ok) throw new Error(`The sample file answered ${response.status}`);
+                      return response.blob();
+                    })
+                  }
+                >
+                  {t("imports.file.sample")}
+                </Button>
+                <input
+                  ref={input}
+                  type="file"
+                  hidden
+                  accept=".csv,text/csv"
+                  onChange={({ target }) => {
+                    const file = target.files?.[0];
+                    // Lets the same file be chosen again after it was corrected.
+                    target.value = "";
+                    if (file) open(file.name, async () => file);
+                  }}
+                />
+              </div>
+              <p role="status" className="text-sm empty:sr-only">
+                {isReading && t("imports.file.reading")}
+              </p>
+              {error && <FieldError>{t(`imports.file.errors.${error}`)}</FieldError>}
+            </section>
+          )}
+          {step.name === "columns" && (
+            <ImportColumns
+              fileName={step.file.name}
+              rows={step.file.rows}
+              mapping={step.file.mapping}
+              onBack={() => goTo({ name: "file" })}
+              onCheck={(mapping) => {
+                const file = { ...step.file, mapping };
+                goTo({ name: "result", file, result: checkImport(file.rows, mapping, known, today) });
+              }}
+            />
+          )}
+          {step.name === "result" && (
+            <ImportResult
+              result={step.result}
+              onBack={() => goTo({ name: "columns", file: step.file })}
+              onAdd={() => finish(step.file, step.result)}
+            />
+          )}
+          {step.name === "done" && (
+            <StateMessage
+              icon={CircleCheckIcon}
+              heading="h2"
+              title={t("imports.done.title", { count: step.added })}
+              body={t("imports.done.body")}
+            >
+              <Button variant="outline" onClick={() => goTo({ name: "file" })}>
+                {t("imports.done.again")}
               </Button>
-              <input
-                ref={input}
-                type="file"
-                hidden
-                accept=".csv,text/csv"
-                onChange={({ target }) => {
-                  const file = target.files?.[0];
-                  // Lets the same file be chosen again after it was corrected.
-                  target.value = "";
-                  if (file) open(file.name, async () => file);
-                }}
-              />
-            </div>
-            <p role="status" className="text-sm empty:sr-only">
-              {isReading && t("imports.file.reading")}
-            </p>
-            {error && <FieldError>{t(`imports.file.errors.${error}`)}</FieldError>}
-          </section>
-        )}
-        {step.name === "columns" && (
-          <ImportColumns
-            fileName={step.file.name}
-            rows={step.file.rows}
-            mapping={step.file.mapping}
-            onBack={() => goTo({ name: "file" })}
-            onCheck={(mapping) => {
-              const file = { ...step.file, mapping };
-              goTo({ name: "result", file, result: checkImport(file.rows, mapping, known, today) });
-            }}
-          />
-        )}
-        {step.name === "result" && (
-          <ImportResult
-            result={step.result}
-            onBack={() => goTo({ name: "columns", file: step.file })}
-            onAdd={() => finish(step.file, step.result)}
-          />
-        )}
-        {step.name === "done" && (
-          <StateMessage
-            icon={CircleCheckIcon}
-            heading="h2"
-            title={t("imports.done.title", { count: step.added })}
-            body={t("imports.done.body")}
-          >
-            <Button variant="outline" onClick={() => goTo({ name: "file" })}>
-              {t("imports.done.again")}
-            </Button>
-          </StateMessage>
-        )}
-      </div>
+            </StateMessage>
+          )}
+        </div>
+      )}
 
       <ImportHistory runs={[...added, ...history]} people={people} timeZone={timeZone} />
       <FinishStep step="imports" variant="outline">

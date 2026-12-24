@@ -4,19 +4,21 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { KeyFacts } from "@/components/clinic/medical-record";
 import { Age } from "@/components/clinic/patient-profile";
+import { PaymentPanel } from "@/components/clinic/payments/payment-panel";
 import { RecordLedger } from "@/components/clinic/record-ledger";
 import { SectionSkeleton } from "@/components/clinic/section-skeleton";
 import { StaffOnly } from "@/components/clinic/staff-only";
 import { TabVisit } from "@/components/clinic/tab-visit";
 import { BookingOnly } from "@/components/clinic/visits/booking-only";
 import { VisitWorkspace } from "@/components/clinic/visits/visit-workspace";
-import { can } from "@/lib/auth/roles";
+import { can, mayOpen } from "@/lib/auth/roles";
 import { getStaff } from "@/lib/auth/session";
 import {
   getClinic,
   getIntakes,
   getPatientRecord,
   getPatients,
+  getPayments,
   getPlans,
   getRuleDecisions,
   getRules,
@@ -31,8 +33,8 @@ import {
 } from "@/lib/clinic/data";
 import { dateInZone } from "@/lib/clinic/dates";
 import { agreedToAi, splitRecord } from "@/lib/clinic/patient-record";
-import { rulesFor } from "@/lib/clinic/rules";
 import ConsoleNotFound from "../../not-found";
+import { vcprValidity } from "@/lib/clinic/vcpr";
 
 type Props = PageProps<"/clinic/visits/[id]">;
 
@@ -72,19 +74,53 @@ async function VisitScreen({ params }: Pick<Props, "params">) {
       </TabVisit>
     );
   }
+  // The same for money: other roles are sent nothing about it.
+  const payment = mayOpen(viewer.role, "payments.manage") && <VisitPayment visit={visit} />;
   // Without this capability nothing clinical is read, so nothing clinical is sent.
-  if (can(viewer.role, "patients.clinical")) return <Workspace visit={visit} patient={patient} />;
+  if (can(viewer, "patients.clinical")) return <Workspace visit={visit} patient={patient} payment={payment} />;
   return (
     <BookingOnly
       visit={visit}
       vets={vets}
       services={services}
       clinic={{ timezone: clinic.timezone, locations: clinic.locations }}
+      payment={payment}
     />
   );
 }
 
-async function Workspace({ visit, patient }: { visit: Visit; patient: Patient }) {
+async function VisitPayment({ visit }: { visit: Visit }) {
+  const [viewer, { now, timezone, settings }, services, payments, staff] = await Promise.all([
+    getStaff(),
+    getClinic(),
+    getServices(),
+    getPayments(visit.id),
+    getStaffMembers(),
+  ]);
+  const service = services.find(({ id }) => id === visit.serviceId);
+  if (!service) return null;
+  return (
+    <PaymentPanel
+      visit={visit}
+      service={service}
+      payments={payments}
+      staff={staff.map((member) => ({ id: member.id, name: member.fullName }))}
+      viewerId={viewer.id}
+      clinic={{ now, timezone, settings }}
+      canManage={can(viewer, "payments.manage")}
+    />
+  );
+}
+
+async function Workspace({
+  visit,
+  patient,
+  payment,
+}: {
+  visit: Visit;
+  patient: Patient;
+  payment: React.ReactNode;
+}) {
   const [t, viewer, { now, timezone }, services, staff, intakes, notes, plans, decisions, rules, events, items] =
     await Promise.all([
       getTranslations(),
@@ -104,7 +140,6 @@ async function Workspace({ visit, patient }: { visit: Visit; patient: Patient })
   const record = splitRecord(items, today);
   const ofVisit = <Part extends { visitId: string }>(parts: Part[]) => parts.find(({ visitId }) => visitId === visit.id) ?? null;
   const decision = ofVisit(decisions);
-  const validity = rulesFor(rules, patient.region, today).find(({ key }) => key === "vcpr_validity");
   const patientHref = `/clinic/patients/${patient.id}`;
 
   return (
@@ -112,7 +147,7 @@ async function Workspace({ visit, patient }: { visit: Visit; patient: Patient })
       visit={visit}
       file={{ intake: ofVisit(intakes), note: ofVisit(notes), plan: ofVisit(plans), decision }}
       exams={events.filter(({ patientId }) => patientId === patient.id)}
-      validity={validity?.status === "verified" && validity.rule.key === "vcpr_validity" ? validity.rule.value : null}
+      validity={vcprValidity(rules, patient.region, today)}
       rules={rules.filter((rule) => decision?.ruleIds.includes(rule.id))}
       region={patient.region}
       serviceName={services.find(({ id }) => id === visit.serviceId)?.name ?? ""}
@@ -120,12 +155,17 @@ async function Workspace({ visit, patient }: { visit: Visit; patient: Patient })
       staff={staff.map((member) => ({ id: member.id, name: member.fullName }))}
       viewerId={viewer.id}
       clinic={{ now, timezone }}
-      canWrite={can(viewer.role, "visits.write")}
-      canRun={can(viewer.role, "visits.run")}
-      canApprove={can(viewer.role, "owner_summaries.approve")}
-      allergies={record.allergies.map(({ name }) => name)}
-      unconfirmedAllergies={record.unconfirmed.filter(({ kind }) => kind === "allergy").map(({ name }) => name)}
-      weightKg={patient.weightKg}
+      canWrite={can(viewer, "visits.write")}
+      canRun={can(viewer, "visits.run")}
+      canApprove={can(viewer, "owner_summaries.approve")}
+      canEstimate={can(viewer, "estimates.write")}
+      canRefer={can(viewer, "referrals.manage")}
+      safety={{
+        allergies: record.allergies.map(({ name }) => name),
+        unconfirmedAllergies: record.unconfirmed.filter(({ kind }) => kind === "allergy").map(({ name }) => name),
+        weightKg: patient.weightKg,
+      }}
+      payment={payment}
       patient={
         <>
           <PatientFacts patient={patient} today={today} />

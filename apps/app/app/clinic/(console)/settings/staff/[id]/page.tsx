@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { ReadOnlyProvider } from "@/components/clinic/read-only";
 import { ScreenHeader } from "@/components/clinic/screen-header";
 import { SectionSkeleton } from "@/components/clinic/section-skeleton";
 import { StaffProfileForm } from "@/components/clinic/setup/staff-profile-form";
 import { NoAccess } from "@/components/clinic/staff-only";
-import { can } from "@/lib/auth/roles";
+import { mayOpen } from "@/lib/auth/roles";
 import { getStaff } from "@/lib/auth/session";
 import { getClinic, getStaffMembers } from "@/lib/clinic/data";
 import { dateInZone } from "@/lib/clinic/dates";
@@ -28,7 +29,7 @@ export default function StaffProfilePage({ params }: Props) {
 
 async function StaffProfile({ params }: Pick<Props, "params">) {
   const [{ id }, viewer, t] = await Promise.all([params, getStaff(), getTranslations()]);
-  const canManage = can(viewer.role, "settings.manage");
+  const canManage = mayOpen(viewer.role, "settings.manage");
   const isSelf = viewer.id === id;
   if (!canManage && !isSelf) return <NoAccess screen="staff-profile" />;
 
@@ -47,12 +48,14 @@ async function StaffProfile({ params }: Pick<Props, "params">) {
             : { href: "/clinic/settings", label: t("console.screens.settings") }
         }
       />
-      <StaffProfileForm
-        member={member}
-        today={dateInZone(clinic.now, clinic.timezone)}
-        canManage={canManage}
-        isSelf={isSelf}
-      />
+      <ReadOnlyProvider isReadOnly={viewer.isReadOnly}>
+        <StaffProfileForm
+          member={member}
+          today={dateInZone(clinic.now, clinic.timezone)}
+          canManage={canManage}
+          isSelf={isSelf}
+        />
+      </ReadOnlyProvider>
     </div>
   );
 }

@@ -25,7 +25,7 @@ export function EndVisitButton({
   const tRefund = useTranslations("endVisit.refund");
   const format = useFormatter();
 
-  // shortcut: reads the price of the service today, use what the owner paid when payments exist.
+  // shortcut: reads the price of the service today, use what the owner paid when the calendar and Today get the payments.
   const service = services.find(({ id }) => id === visit.serviceId);
   function refundText() {
     if (!service || service.priceCents === 0) return "";

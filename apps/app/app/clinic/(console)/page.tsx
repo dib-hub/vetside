@@ -8,7 +8,18 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { can } from "@/lib/auth/roles";
 import { getStaff } from "@/lib/auth/session";
 import { BOARD_COLUMNS } from "@/lib/clinic/board";
-import { getClinic, getServices, getTodayMetrics, getTodayVisits, getVets, type TodayMetrics } from "@/lib/clinic/data";
+import {
+  getClinic,
+  getFollowUps,
+  getReportData,
+  getServices,
+  getThreads,
+  getTodayVisits,
+  getVisits,
+  getVets,
+} from "@/lib/clinic/data";
+import { dateInZone } from "@/lib/clinic/dates";
+import { buildReport, presetRange, type Share } from "@/lib/clinic/reports";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("console.screens");
@@ -26,7 +37,7 @@ export default function TodayPage() {
 }
 
 async function Today() {
-  const [t, format, viewer, clinic, services, vets, visits, metrics] = await Promise.all([
+  const [t, format, viewer, clinic, services, vets, visits, followUps, allVisits, threads] = await Promise.all([
     getTranslations(),
     getFormatter(),
     getStaff(),
@@ -34,8 +45,12 @@ async function Today() {
     getServices(),
     getVets(),
     getTodayVisits(),
-    getTodayMetrics(),
+    getFollowUps(),
+    getVisits(),
+    getThreads(),
   ]);
+
+  const today = dateInZone(clinic.now, clinic.timezone);
 
   return (
     <div className="flex flex-col gap-8">
@@ -52,14 +67,16 @@ async function Today() {
         </p>
       </header>
 
-      <KeyNumbers metrics={metrics} />
+      <KeyNumbers today={today} currency={clinic.settings.currency} hasFollowUps={can(viewer, "follow-ups.view")} />
 
       <TodayCounters
         visits={visits}
-        followUps={can(viewer.role, "follow-ups.view") ? metrics.followUpsDueToday : 0}
-        messages={can(viewer.role, "messages.view") ? metrics.unreadMessages : 0}
-        canApproveIntake={can(viewer.role, "intake.approve")}
-        canApproveSummaries={can(viewer.role, "owner_summaries.approve")}
+        followUps={can(viewer, "follow-ups.view") ? followUps : undefined}
+        followUpVisits={allVisits.filter(({ id }) => followUps.some(({ visitId }) => visitId === id))}
+        threads={can(viewer, "messages.view") ? threads : []}
+        today={today}
+        canApproveIntake={can(viewer, "intake.approve")}
+        canApproveSummaries={can(viewer, "owner_summaries.approve")}
       />
 
       <TodayBoard
@@ -67,32 +84,45 @@ async function Today() {
         vets={vets}
         services={services}
         clinic={{ now: clinic.now, timezone: clinic.timezone, locations: clinic.locations, settings: clinic.settings }}
-        canCheckIn={can(viewer.role, "visits.check_in")}
-        canNoShow={can(viewer.role, "visits.no_show")}
+        canCheckIn={can(viewer, "visits.check_in")}
+        canNoShow={can(viewer, "visits.no_show")}
       />
     </div>
   );
 }
 
-async function KeyNumbers({ metrics }: { metrics: TodayMetrics }) {
-  const [t, format] = await Promise.all([getTranslations("today.metrics"), getFormatter()]);
-  const percent = (value: number) => format.number(value, { style: "percent" });
-  const { amountCents, currency } = metrics.careWonBack;
+/** The numbers of the reports, for the last 30 days. */
+async function KeyNumbers({ today, currency, hasFollowUps }: { today: string; currency: string; hasFollowUps: boolean }) {
+  const [t, tReports, format, data] = await Promise.all([
+    getTranslations("today.metrics"),
+    getTranslations("reports.tiles"),
+    getFormatter(),
+    getReportData(),
+  ]);
+  const report = buildReport(data, presetRange("30d", today));
+  const month = buildReport(data, presetRange("month", today));
+  // A clinic without a single visit has no rates yet.
+  const percent = ({ part, whole }: Share) =>
+    whole > 0 ? format.number(part / whole, { style: "percent" }) : tReports("noData");
   const tiles = [
-    {
-      key: "careWonBack",
-      value: format.number(amountCents / 100, { style: "currency", currency, maximumFractionDigits: 0 }),
-      period: t("careWonBackPeriod"),
-    },
-    { key: "noShowRate", value: percent(metrics.noShowRate), period: t("lastThirtyDays") },
-    { key: "videoCompletion", value: percent(metrics.videoCompletion), period: t("lastThirtyDays") },
-    { key: "intakeApprovedAsDrafted", value: percent(metrics.intakeApprovedAsDrafted), period: t("lastThirtyDays") },
-    { key: "reminderConversion", value: percent(metrics.reminderConversion), period: t("lastThirtyDays") },
+    ...(hasFollowUps
+      ? [
+          {
+            key: "careWonBack" as const,
+            value: format.number(month.careWonBack.cents / 100, { style: "currency", currency, maximumFractionDigits: 0 }),
+            period: t("careWonBackPeriod"),
+          },
+        ]
+      : []),
+    { key: "noShowRate", value: percent(report.noShow), period: t("lastThirtyDays") },
+    { key: "videoCompletion", value: percent(report.videoCompletion), period: t("lastThirtyDays") },
+    { key: "intakeApprovedAsDrafted", value: percent(report.intakesAsDrafted), period: t("lastThirtyDays") },
+    { key: "reminderConversion", value: percent(report.reminders), period: t("lastThirtyDays") },
   ] as const;
 
   return (
     <section aria-label={t("title")}>
-      <dl className="grid divide-y divide-border rounded-lg border border-border bg-card text-card-foreground md:grid-cols-5 md:divide-x md:divide-y-0">
+      <dl className="grid divide-y divide-border rounded-lg border border-border bg-card text-card-foreground md:auto-cols-fr md:grid-flow-col md:divide-x md:divide-y-0">
         {tiles.map(({ key, value, period }) => (
           <div
             key={key}

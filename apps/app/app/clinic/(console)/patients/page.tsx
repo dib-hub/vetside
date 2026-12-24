@@ -30,7 +30,7 @@ async function Patients() {
   return (
     <div className="flex max-w-5xl flex-col gap-8">
       <ScreenHeader title={t("patients")} />
-      <PatientList patients={patients.map(toSummary)} canImport={can(viewer.role, "settings.manage")} />
+      <PatientList patients={patients.map(toSummary)} canImport={can(viewer, "settings.manage")} />
     </div>
   );
 }

@@ -13,6 +13,19 @@ export async function readCsv(file: Blob): Promise<{ rows: string[][] } | { erro
   return rows.length < 2 ? { error: "noRows" } : { rows };
 }
 
+/** Writes rows of cells as a CSV file that a spreadsheet opens without running anything in it. */
+export function toCsv(rows: string[][]): string {
+  const lines = rows.map((row) =>
+    row
+      // A cell that starts with one of these is a formula to a spreadsheet; the apostrophe makes it text.
+      .map((cell) => (/^[=+\-@\t\r]/.test(cell) ? `'${cell}` : cell))
+      .map((cell) => (/[",\r\n]/.test(cell) ? `"${cell.replaceAll('"', '""')}"` : cell))
+      .join(","),
+  );
+  // Without the mark in front, Excel reads accents in its old character set.
+  return `\uFEFF${lines.join("\r\n")}\r\n`;
+}
+
 /** Excel on Windows still saves plain CSV in its old character set, which is not valid UTF-8 once a name has an accent. */
 function decode(bytes: ArrayBuffer): string {
   try {

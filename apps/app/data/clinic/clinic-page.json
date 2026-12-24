@@ -1,0 +1,14 @@
+{
+  "intro": "We are a small animal practice with two locations, in San Francisco and Oakland. Come in, or see one of our vets by video when a trip is not needed.",
+  "photos": [],
+  "questions": [
+    {
+      "question": "Can a video visit replace a checkup?",
+      "answer": "Not always. Tell us what is going on when you book, and we will say if your pet needs to come in."
+    },
+    {
+      "question": "Is there parking at the Mission location?",
+      "answer": "Yes, there are four spaces behind the building. Ask at the front desk for a permit."
+    }
+  ]
+}

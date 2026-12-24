@@ -5,9 +5,10 @@ import { cn } from "@/lib/utils";
 /** Writes when a visit starts. A video visit always says in which zone. */
 export function useStartTime() {
   const format = useFormatter();
-  return ({ startsAt, mode }: Pick<Visit, "startsAt" | "mode">, timeZone: string, hasDay = false) =>
+  return ({ startsAt, mode }: Pick<Visit, "startsAt" | "mode">, timeZone: string, hasDay = false, hasYear = false) =>
     format.dateTime(new Date(startsAt), {
       ...(hasDay && { weekday: "short", month: "short", day: "numeric" }),
+      ...(hasYear && { year: "numeric" }),
       hour: "numeric",
       minute: "2-digit",
       timeZone,

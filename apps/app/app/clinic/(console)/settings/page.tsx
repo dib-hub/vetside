@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { RowLink } from "@/components/clinic/row-link";
 import { ScreenHeader } from "@/components/clinic/screen-header";
 import { SectionSkeleton } from "@/components/clinic/section-skeleton";
-import { SetupProgress } from "@/components/clinic/setup/setup-progress";
+import { SetupStatus } from "@/components/clinic/setup/setup-status";
 import { StaffOnly } from "@/components/clinic/staff-only";
-import { StatusBadge } from "@/components/shared/status-badge";
-import { Button } from "@/components/ui/button";
-import { can } from "@/lib/auth/roles";
+import { mayOpen } from "@/lib/auth/roles";
 import { getStaff } from "@/lib/auth/session";
 import { getClinic, getImports, getServices, getStaffMembers } from "@/lib/clinic/data";
 import { completedSteps, SETTINGS_SECTIONS } from "@/lib/clinic/setup";
@@ -31,12 +28,12 @@ export default function SettingsPage() {
 
 async function Settings() {
   const [viewer, t] = await Promise.all([getStaff(), getTranslations()]);
-  const sections = SETTINGS_SECTIONS.filter(({ capability }) => can(viewer.role, capability));
+  const sections = SETTINGS_SECTIONS.filter(({ capability }) => mayOpen(viewer.role, capability));
 
   return (
     <div className="flex max-w-3xl flex-col gap-8">
       <ScreenHeader title={t("console.screens.settings")} />
-      {can(viewer.role, "settings.manage") && <SetupStatus />}
+      {mayOpen(viewer.role, "settings.manage") && <Setup />}
       <ul className="divide-y divide-border border-y border-border">
         <li>
           <RowLink
@@ -51,9 +48,7 @@ async function Settings() {
               href={`/clinic/settings/${section.key}`}
               title={t(`console.screens.${section.key}`)}
               about={t(`settings.about.${section.key}`)}
-            >
-              {"phase" in section && <StatusBadge tone="neutral">{t("settings.notBuilt")}</StatusBadge>}
-            </RowLink>
+            />
           </li>
         ))}
       </ul>
@@ -61,31 +56,13 @@ async function Settings() {
   );
 }
 
-async function SetupStatus() {
-  const [clinic, services, staff, imports, t] = await Promise.all([
+async function Setup() {
+  const [{ plan }, clinic, services, staff, imports] = await Promise.all([
+    getStaff(),
     getClinic(),
     getServices(),
     getStaffMembers(),
     getImports(),
-    getTranslations("settings"),
   ]);
-  const done = completedSteps(clinic, services, staff, imports);
-  if (done.includes("publish")) return null;
-
-  return (
-    <section
-      aria-labelledby="setup-title"
-      className="flex flex-wrap items-end justify-between gap-6 rounded-lg border border-border bg-card p-4 text-card-foreground md:p-6"
-    >
-      <div className="flex w-full max-w-sm flex-col gap-3">
-        <h2 id="setup-title" className="font-display text-xl">
-          {t("setupTitle")}
-        </h2>
-        <SetupProgress done={done.length} />
-      </div>
-      <Button asChild>
-        <Link href="/clinic/onboarding">{t("openSetup")}</Link>
-      </Button>
-    </section>
-  );
+  return <SetupStatus savedSteps={completedSteps(clinic, services, staff, imports)} plan={plan} />;
 }

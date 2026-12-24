@@ -1,10 +1,9 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { PlanBanner } from "@/components/clinic/billing/plan-banner";
 import { MobileBar, QuickSearch, Sidebar } from "@/components/clinic/console-shell";
 import { IdleLock } from "@/components/clinic/idle-lock";
 import { QuickSearchProvider } from "@/components/clinic/quick-search";
-import { ScheduleProvider } from "@/components/clinic/schedule-context";
-import { VisitFilesProvider } from "@/components/clinic/visit-files";
 
 export default async function ConsoleLayout({ children }: { children: React.ReactNode }) {
   const t = await getTranslations();
@@ -29,11 +28,12 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
             <p className="border-b border-border bg-muted px-4 py-2 text-xs text-foreground md:px-6">
               {t("console.demoNotice")}
             </p>
+            <Suspense fallback={null}>
+              <PlanBanner />
+            </Suspense>
           </header>
           <main id="main" tabIndex={-1} className="px-4 py-6 outline-none md:px-6">
-            <ScheduleProvider>
-              <VisitFilesProvider>{children}</VisitFilesProvider>
-            </ScheduleProvider>
+            {children}
           </main>
         </div>
         <Suspense fallback={null}>

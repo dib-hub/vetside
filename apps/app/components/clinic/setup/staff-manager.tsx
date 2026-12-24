@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { ROLES } from "@/lib/auth/roles";
 import type { StaffMember } from "@/lib/clinic/data";
 import { staffInviteSchema } from "@/lib/clinic/setup-schemas";
+import { ReadOnlyNote, useReadOnly } from "../read-only";
 import { FinishStep } from "./finish-step";
 import { LicenseBadge } from "./license-badge";
 import { LicensesField, NEW_LICENSE } from "./licenses-field";
@@ -25,6 +26,7 @@ const NEW_INVITE: z.input<typeof staffInviteSchema> = { email: "", role: "vet", 
 export function StaffManager({ staff, today }: { staff: StaffMember[]; today: string }) {
   const t = useTranslations();
   const onboarding = useOnboarding();
+  const isReadOnly = useReadOnly();
   // shortcut: new invites live in this tab only, send them with the invite action when the backend exists.
   const [invited, setInvited] = useState<Invited[]>([]);
   const lastInvited = invited.at(-1);
@@ -80,37 +82,41 @@ export function StaffManager({ staff, today }: { staff: StaffMember[]; today: st
         </ul>
       </section>
 
-      <section aria-labelledby="invite-title" className="flex flex-col gap-6">
-        <div>
-          <h2 id="invite-title" className="font-display text-xl">
-            {t("setup.staff.invite")}
-          </h2>
-          <p className="text-muted-foreground">{t("setup.staff.inviteAbout")}</p>
-        </div>
-        <form noValidate method="post" onSubmit={invite} className="flex flex-col gap-6">
-          <div className="grid items-start gap-6 md:grid-cols-2">
-            <TextField label={t("setup.staff.email")} type="email" autoComplete="off" {...field("email")} />
-            <SelectField label={t("setup.staff.role")} {...field("role", { onChange: ({ target }) => target.value !== "vet" && remove() })}>
-              {ROLES.map((option) => (
-                <option key={option} value={option}>
-                  {t(`roles.${option}`)}
-                </option>
-              ))}
-            </SelectField>
+      {isReadOnly ? (
+        <ReadOnlyNote />
+      ) : (
+        <section aria-labelledby="invite-title" className="flex flex-col gap-6">
+          <div>
+            <h2 id="invite-title" className="font-display text-xl">
+              {t("setup.staff.invite")}
+            </h2>
+            <p className="text-muted-foreground">{t("setup.staff.inviteAbout")}</p>
           </div>
-          {role === "vet" && (
-            <LicensesField items={fields} field={field} onAdd={() => append(NEW_LICENSE)} onRemove={remove} />
-          )}
-          <div className="flex flex-wrap items-center gap-4">
-            <Button type="submit" variant={onboarding ? "outline" : "default"}>
-              {t("setup.staff.sendInvite")}
-            </Button>
-            <p role="status" className="text-sm wrap-break-word">
-              {lastInvited && t("setup.staff.inviteSent", { email: lastInvited.email })}
-            </p>
-          </div>
-        </form>
-      </section>
+          <form noValidate method="post" onSubmit={invite} className="flex flex-col gap-6">
+            <div className="grid items-start gap-6 md:grid-cols-2">
+              <TextField label={t("setup.staff.email")} type="email" autoComplete="off" {...field("email")} />
+              <SelectField label={t("setup.staff.role")} {...field("role", { onChange: ({ target }) => target.value !== "vet" && remove() })}>
+                {ROLES.map((option) => (
+                  <option key={option} value={option}>
+                    {t(`roles.${option}`)}
+                  </option>
+                ))}
+              </SelectField>
+            </div>
+            {role === "vet" && (
+              <LicensesField items={fields} field={field} onAdd={() => append(NEW_LICENSE)} onRemove={remove} />
+            )}
+            <div className="flex flex-wrap items-center gap-4">
+              <Button type="submit" variant={onboarding ? "outline" : "default"}>
+                {t("setup.staff.sendInvite")}
+              </Button>
+              <p role="status" className="text-sm wrap-break-word">
+                {lastInvited && t("setup.staff.inviteSent", { email: lastInvited.email })}
+              </p>
+            </div>
+          </form>
+        </section>
+      )}
 
       <FinishStep step="staff">{t("setup.continue")}</FinishStep>
     </div>

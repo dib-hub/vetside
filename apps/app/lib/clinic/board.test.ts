@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { boardColumn } from "./board";
-import { getTodayMetrics, getTodayVisits } from "./data";
+import { getTodayVisits } from "./data";
 
 const visit = { status: "booked", intakeStatus: "approved", ownerSummaryStatus: null } as const;
 
@@ -25,7 +25,7 @@ test("cancelled and unpaid visits are not on the board", () => {
 });
 
 test("Today has only today's visits", async () => {
-  const [visits] = await Promise.all([getTodayVisits(), getTodayMetrics()]);
+  const visits = await getTodayVisits();
   expect(visits).toHaveLength(16);
   expect(new Set(visits.map(({ startsAt }) => startsAt.slice(0, 10)))).toEqual(new Set(["2027-01-14"]));
 });

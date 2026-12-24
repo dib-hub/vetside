@@ -57,7 +57,7 @@ async function Detail({ params }: Pick<Props, "params">) {
       medicines={medicines}
       allergies={allergies}
       hasAiConsent={agreedToAi(patient)}
-      canApprove={can(viewer.role, "intake.approve")}
+      canApprove={can(viewer, "intake.approve")}
       viewerId={viewer.id}
       staff={staff.map((member) => ({ id: member.id, name: member.fullName }))}
       clinic={{ now, timezone }}
