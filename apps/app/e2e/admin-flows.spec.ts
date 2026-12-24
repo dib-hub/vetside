@@ -98,7 +98,7 @@ test("a rule change shows every problem at once, then the test bench uses it", a
   await page.getByLabel("Controlled drugs").check();
   await page.getByText("Messages only", { exact: true }).click();
   await page.getByRole("button", { name: "Run test" }).click();
-  await expect(result.filter({ hasText: "This pet may need a medicine that needs a clinic exam first." })).toBeVisible();
+  await expect(result.filter({ hasText: "Some of these medicines need a clinic exam first." })).toBeVisible();
   await expect(result.filter({ hasText: "Prescribe medicine, within the limits" })).toHaveCount(0);
   await page.getByText("No", { exact: true }).first().click();
   await expect(page.getByText("Up to 14 days of medicine")).toHaveCount(0);
