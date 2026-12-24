@@ -16,6 +16,7 @@ const ADMIN_ONLY = {
   "Emergency partner": "/clinic/settings/er-partner",
   Templates: "/clinic/settings/templates",
   "Audit log": "/clinic/settings/audit-log",
+  Imports: "/clinic/settings/imports",
 };
 const SECTIONS_OPEN_TO: Record<Exclude<DemoRole, "clinic_admin">, string[]> = {
   vet: ["My profile", "Rules", "Notifications"],
@@ -283,7 +284,7 @@ test("setup cannot be published until the required steps are done", async ({ pag
   await signInAs(page, "clinic_admin");
   await page.goto("/clinic/settings");
   await page.getByRole("link", { name: "Continue setup" }).click();
-  await expect(page.getByText("5 of 9 steps done")).toBeVisible();
+  await expect(page.getByText("6 of 9 steps done")).toBeVisible();
   await page.getByRole("link", { name: /^Publish your clinic page/ }).click();
   await expect(page.getByRole("button", { name: "Publish clinic page" })).toBeDisabled();
 
@@ -293,10 +294,20 @@ test("setup cannot be published until the required steps are done", async ({ pag
   await page.getByLabel("Address").fill("300 Example Road, San Francisco, CA 94110");
   await page.getByRole("button", { name: "Save and continue" }).click();
 
+  // Importing is optional, reading the rules is not.
+  await expect(page.getByRole("heading", { level: 1, name: "Imports" })).toBeVisible();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Rules" })).toBeVisible();
+  await page.getByRole("link", { name: "All steps" }).click();
+  await page.getByRole("link", { name: /^Publish your clinic page/ }).click();
+  await expect(page.getByRole("button", { name: "Publish clinic page" })).toBeDisabled();
+  await page.getByRole("link", { name: "Rules" }).click();
+  await page.getByRole("button", { name: "I have read these rules" }).click();
+
   await page.getByRole("button", { name: "Publish clinic page" }).click();
   await expect(page.getByRole("heading", { name: "Setup is finished" })).toBeFocused();
   await page.getByRole("link", { name: "All steps" }).click();
-  await expect(page.getByText("7 of 9 steps done")).toBeVisible();
+  await expect(page.getByText("9 of 9 steps done")).toBeVisible();
 });
 
 test("a template takes only known fields, and the preview follows the message", async ({ page }) => {

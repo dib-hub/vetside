@@ -2,13 +2,12 @@
 
 import { ArrowRightIcon, HistoryIcon, SearchXIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { useLayoutEffect, useState } from "react";
 import { TextField } from "@/components/shared/form-fields";
 import { StateMessage } from "@/components/shared/state-message";
 import { Button } from "@/components/ui/button";
 import type { AuditEntry, AuditValues } from "@/lib/clinic/data";
 import { dateInZone } from "@/lib/clinic/dates";
-import { Filter, type Option, useUrlFilters } from "./filter";
+import { Filter, type Option, useTypedFilter, useUrlFilters } from "./filter";
 
 const ENTITIES = ["clinic", "service", "staff", "visit", "intake", "owner_summary", "payment"] as const;
 const PERSON_FILTER_ID = "filter-person";
@@ -29,20 +28,8 @@ export function AuditLog({
   const [filters, setFilters] = useUrlFilters();
   const person = people.find(({ id }) => id === filters.get("person"))?.id ?? "";
   const entity = ENTITIES.find((name) => name === filters.get("item")) ?? "";
-  // Kept here as well as in the URL, which updates a moment late and would undo each typed key.
-  const [{ from, to }, setDates] = useState({ from: filters.get("from") ?? "", to: filters.get("to") ?? "" });
-
-  // Next keeps this screen in memory after leaving it, but opens it again with an address without filters.
-  useLayoutEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address changed while this screen was hidden
-    setDates({ from: params.get("from") ?? "", to: params.get("to") ?? "" });
-  }, []);
-
-  function changeDates(next: { from: string; to: string }) {
-    setDates(next);
-    setFilters(next);
-  }
+  const [from, setFrom] = useTypedFilter("from");
+  const [to, setTo] = useTypedFilter("to");
 
   const shown = entries.filter((entry) => {
     const date = dateInZone(entry.at, timeZone);
@@ -83,7 +70,7 @@ export function AuditLog({
             type="date"
             value={from}
             max={to || undefined}
-            onChange={(event) => changeDates({ from: event.target.value, to })}
+            onChange={(event) => setFrom(event.target.value)}
           />
         </div>
         <div className="min-w-36 flex-1 sm:w-44 sm:flex-none">
@@ -92,7 +79,7 @@ export function AuditLog({
             type="date"
             value={to}
             min={from || undefined}
-            onChange={(event) => changeDates({ from, to: event.target.value })}
+            onChange={(event) => setTo(event.target.value)}
           />
         </div>
       </div>
@@ -106,7 +93,8 @@ export function AuditLog({
             variant="outline"
             onClick={() => {
               setFilters({ person: "", item: "" });
-              changeDates({ from: "", to: "" });
+              setFrom("");
+              setTo("");
               // The button that was clicked disappears with the empty state.
               document.getElementById(PERSON_FILTER_ID)?.focus();
             }}

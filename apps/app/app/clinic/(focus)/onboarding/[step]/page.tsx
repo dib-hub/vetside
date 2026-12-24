@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { NotBuilt } from "@/components/clinic/not-built";
 import { ScreenHeader } from "@/components/clinic/screen-header";
 import { SectionSkeleton } from "@/components/clinic/section-skeleton";
 import { PublishStep } from "@/components/clinic/setup/publish-step";
 import { SetupSection } from "@/components/clinic/setup/setup-section";
-import { Button } from "@/components/ui/button";
 import { SETUP_STEPS } from "@/lib/clinic/setup";
 
 type Props = PageProps<"/clinic/onboarding/[step]">;
@@ -34,15 +31,6 @@ export default function OnboardingStepPage({ params }: Props) {
 async function Step({ params }: Pick<Props, "params">) {
   const [step, t] = await Promise.all([findStep(params), getTranslations()]);
   if (!step) notFound();
-  if ("phase" in step) {
-    return (
-      <NotBuilt screen={step.key} phase={step.phase}>
-        <Button asChild variant="outline">
-          <Link href="/clinic/onboarding">{t("setup.allSteps")}</Link>
-        </Button>
-      </NotBuilt>
-    );
-  }
 
   return (
     <div className="flex flex-col gap-8">

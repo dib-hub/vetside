@@ -2,14 +2,19 @@ import { STATUS } from "@repo/core";
 import { z } from "zod";
 import auditLogJson from "@/data/clinic/audit-log.json";
 import clinicJson from "@/data/clinic/clinic.json";
+import importsJson from "@/data/clinic/imports.json";
 import invitesJson from "@/data/clinic/invites.json";
 import metricsJson from "@/data/clinic/metrics.json";
+import patientsJson from "@/data/clinic/patients.json";
+import recordsJson from "@/data/clinic/records.json";
+import rulesJson from "@/data/clinic/rules.json";
 import servicesJson from "@/data/clinic/services.json";
 import staffJson from "@/data/clinic/staff.json";
 import templatesJson from "@/data/clinic/templates.json";
 import twoStepJson from "@/data/clinic/two-step.json";
 import visitsJson from "@/data/clinic/visits.json";
 import { ROLES } from "@/lib/auth/roles";
+import { IMPORT_FIELDS } from "./import";
 import { COUNTRIES, LICENSE_REGIONS } from "./regions";
 import { COLLECT, CREDENTIALS, LANGUAGES, LATE_CANCEL_REFUNDS, SERVICE_MODES, SPECIES } from "./setup-schemas";
 
@@ -44,6 +49,7 @@ const clinicSchema = z.object({
     lateCancelRefund: z.enum(LATE_CANCEL_REFUNDS),
     paymentPlanLinks: z.array(z.object({ name: z.string(), url: z.url() })),
     erPartner: z.object({ name: z.string(), phone: z.e164(), address: z.string() }).nullable(),
+    rulesReviewedOn: z.iso.date().nullable(),
     pagePublished: z.boolean(),
   }),
 });
@@ -155,6 +161,95 @@ const auditEntrySchema = z.object({
 });
 export type AuditEntry = z.infer<typeof auditEntrySchema>;
 
+const patientSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  species: z.enum(SPECIES),
+  breed: z.string(),
+  sex: z.enum(["male", "female", "unknown"]),
+  neutered: z.boolean().nullable(),
+  bornOn: z.iso.date().nullable(),
+  weightKg: z.number(),
+  microchip: z.string().regex(/^\d{9,15}$/).nullable(),
+  deceasedOn: z.iso.date().nullable(),
+  /** Where the pet lives, which decides the rules for its care. */
+  region: z.enum(LICENSE_REGIONS),
+  owner: z.object({ fullName: z.string(), phone: z.e164(), email: z.email() }),
+  consents: z.array(
+    z.object({
+      kind: z.enum(["records_share", "telemedicine_terms", "ai_processing"]),
+      grantedOn: z.iso.date(),
+      revokedOn: z.iso.date().nullable(),
+    }),
+  ),
+});
+export type Patient = z.infer<typeof patientSchema>;
+
+const recordItemSchema = z.object({
+  id: z.uuid(),
+  patientId: z.uuid(),
+  kind: z.enum(["vaccine", "medicine", "problem", "procedure", "lab", "weight", "allergy"]),
+  date: z.iso.date(),
+  name: z.string(),
+  detail: z.string(),
+  /** Written by clinic staff, read from a file the owner uploaded, or typed by the owner. */
+  source: z.enum(["clinic", "upload", "owner"]),
+  /** When the owner confirmed it. Items from the clinic need no confirmation. */
+  confirmedOn: z.iso.date().nullable(),
+  /** The last day of a medicine. */
+  endsOn: z.iso.date().nullable(),
+  file: z.object({ name: z.string(), page: z.int(), quote: z.string() }).nullable(),
+});
+export type RecordItem = z.infer<typeof recordItemSchema>;
+
+const ruleFields = {
+  id: z.uuid(),
+  country: z.enum(COUNTRIES),
+  subdivision: z.enum(LICENSE_REGIONS).nullable(),
+  effectiveFrom: z.iso.date(),
+  effectiveTo: z.iso.date().nullable(),
+  sourceName: z.string(),
+  sourceUrl: z.url({ protocol: /^https$/ }),
+  checkedOn: z.iso.date(),
+};
+const ruleSchema = z.discriminatedUnion("key", [
+  z.object({
+    ...ruleFields,
+    key: z.enum([
+      "virtual_vcpr_allowed",
+      "new_patient_video_allowed",
+      "exam_before_telemedicine",
+      "remote_rx_allowed",
+      "rx_until_in_person",
+      "online_rx_sale_allowed",
+    ]),
+    value: z.boolean(),
+  }),
+  z.object({
+    ...ruleFields,
+    key: z.literal("vcpr_validity"),
+    value: z.object({ inPersonMonths: z.int(), videoMonths: z.int() }),
+  }),
+  z.object({ ...ruleFields, key: z.enum(["rx_max_supply_days", "rx_max_refills"]), value: z.int() }),
+  z.object({
+    ...ruleFields,
+    key: z.literal("in_person_drug_classes"),
+    value: z.array(z.enum(["antimicrobial", "antiparasitic", "controlled"])),
+  }),
+]);
+export type Rule = z.infer<typeof ruleSchema>;
+
+const importRunSchema = z.object({
+  id: z.uuid(),
+  fileName: z.string(),
+  importedAt: z.iso.datetime(),
+  importedById: z.uuid(),
+  added: z.int(),
+  skipped: z.int(),
+  problems: z.array(z.object({ row: z.int(), field: z.enum([...IMPORT_FIELDS, "contact"]), value: z.string() })),
+});
+export type ImportRun = z.infer<typeof importRunSchema>;
+
 export async function getClinic() {
   return clinicSchema.parse(clinicJson);
 }
@@ -165,6 +260,28 @@ export async function getServices() {
 
 export async function getTemplates() {
   return z.array(templateSchema).parse(templatesJson);
+}
+
+/** Only pets whose owner shares their records with this clinic. */
+export async function getPatients() {
+  return z
+    .array(patientSchema)
+    .parse(patientsJson)
+    .filter(({ consents }) => consents.some(({ kind, revokedOn }) => kind === "records_share" && revokedOn === null))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export async function getPatientRecord(patientId: string) {
+  return z.array(recordItemSchema).parse(recordsJson).filter((item) => item.patientId === patientId);
+}
+
+export async function getRules() {
+  return z.array(ruleSchema).parse(rulesJson);
+}
+
+/** Newest first. */
+export async function getImports() {
+  return z.array(importRunSchema).parse(importsJson).sort((a, b) => b.importedAt.localeCompare(a.importedAt));
 }
 
 /** Newest first. */

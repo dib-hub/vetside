@@ -1,7 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { MobileBar, Sidebar } from "@/components/clinic/console-shell";
+import { MobileBar, QuickSearch, Sidebar } from "@/components/clinic/console-shell";
 import { IdleLock } from "@/components/clinic/idle-lock";
+import { QuickSearchProvider } from "@/components/clinic/quick-search";
 
 export default async function ConsoleLayout({ children }: { children: React.ReactNode }) {
   const t = await getTranslations();
@@ -13,23 +14,28 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
       >
         {t("common.skipToContent")}
       </a>
-      <Suspense fallback={<div className="hidden bg-inverse lg:block" />}>
-        <Sidebar />
-      </Suspense>
-      <div className="min-w-0">
-        {/* `contents` keeps the landmark without a box, so the bar inside can stay sticky for the whole page. */}
-        <header className="contents">
-          <Suspense fallback={<div className="h-16 border-b border-border bg-card lg:hidden" />}>
-            <MobileBar />
-          </Suspense>
-          <p className="border-b border-border bg-muted px-4 py-2 text-xs text-foreground md:px-6">
-            {t("console.demoNotice")}
-          </p>
-        </header>
-        <main id="main" tabIndex={-1} className="px-4 py-6 outline-none md:px-6">
-          {children}
-        </main>
-      </div>
+      <QuickSearchProvider>
+        <Suspense fallback={<div className="hidden bg-inverse lg:block" />}>
+          <Sidebar />
+        </Suspense>
+        <div className="min-w-0">
+          {/* `contents` keeps the landmark without a box, so the bar inside can stay sticky for the whole page. */}
+          <header className="contents">
+            <Suspense fallback={<div className="h-16 border-b border-border bg-card lg:hidden" />}>
+              <MobileBar />
+            </Suspense>
+            <p className="border-b border-border bg-muted px-4 py-2 text-xs text-foreground md:px-6">
+              {t("console.demoNotice")}
+            </p>
+          </header>
+          <main id="main" tabIndex={-1} className="px-4 py-6 outline-none md:px-6">
+            {children}
+          </main>
+        </div>
+        <Suspense fallback={null}>
+          <QuickSearch />
+        </Suspense>
+      </QuickSearchProvider>
       <IdleLock />
     </div>
   );

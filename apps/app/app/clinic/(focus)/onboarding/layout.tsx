@@ -6,7 +6,7 @@ import { SectionSkeleton } from "@/components/clinic/section-skeleton";
 import { OnboardingProvider } from "@/components/clinic/setup/onboarding-context";
 import { StaffOnly } from "@/components/clinic/staff-only";
 import { Brand } from "@/components/shared/brand";
-import { getClinic, getServices, getStaffMembers } from "@/lib/clinic/data";
+import { getClinic, getImports, getServices, getStaffMembers } from "@/lib/clinic/data";
 import { completedSteps } from "@/lib/clinic/setup";
 
 export default async function OnboardingLayout({ children }: { children: React.ReactNode }) {
@@ -40,6 +40,13 @@ export default async function OnboardingLayout({ children }: { children: React.R
 }
 
 async function Progress({ children }: { children: React.ReactNode }) {
-  const [clinic, services, staff] = await Promise.all([getClinic(), getServices(), getStaffMembers()]);
-  return <OnboardingProvider saved={completedSteps(clinic, services, staff)}>{children}</OnboardingProvider>;
+  const [clinic, services, staff, imports] = await Promise.all([
+    getClinic(),
+    getServices(),
+    getStaffMembers(),
+    getImports(),
+  ]);
+  return (
+    <OnboardingProvider saved={completedSteps(clinic, services, staff, imports)}>{children}</OnboardingProvider>
+  );
 }

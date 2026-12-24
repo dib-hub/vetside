@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { ROLES } from "@/lib/auth/roles";
 import type { StaffMember } from "@/lib/clinic/data";
 import { staffInviteSchema } from "@/lib/clinic/setup-schemas";
+import { FinishStep } from "./finish-step";
 import { LicenseBadge } from "./license-badge";
 import { LicensesField, NEW_LICENSE } from "./licenses-field";
 import { useOnboarding } from "./onboarding-context";
@@ -111,11 +112,7 @@ export function StaffManager({ staff, today }: { staff: StaffMember[]; today: st
         </form>
       </section>
 
-      {onboarding && (
-        <div className="border-t border-border pt-6">
-          <Button onClick={() => onboarding.finish("staff")}>{t("setup.continue")}</Button>
-        </div>
-      )}
+      <FinishStep step="staff">{t("setup.continue")}</FinishStep>
     </div>
   );
 }

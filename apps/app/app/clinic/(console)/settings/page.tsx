@@ -11,7 +11,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { can } from "@/lib/auth/roles";
 import { getStaff } from "@/lib/auth/session";
-import { getClinic, getServices, getStaffMembers } from "@/lib/clinic/data";
+import { getClinic, getImports, getServices, getStaffMembers } from "@/lib/clinic/data";
 import { completedSteps, SETTINGS_SECTIONS } from "@/lib/clinic/setup";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -62,13 +62,14 @@ async function Settings() {
 }
 
 async function SetupStatus() {
-  const [clinic, services, staff, t] = await Promise.all([
+  const [clinic, services, staff, imports, t] = await Promise.all([
     getClinic(),
     getServices(),
     getStaffMembers(),
+    getImports(),
     getTranslations("settings"),
   ]);
-  const done = completedSteps(clinic, services, staff);
+  const done = completedSteps(clinic, services, staff, imports);
   if (done.includes("publish")) return null;
 
   return (

@@ -10,8 +10,8 @@ Source: [build-spec.pdf](build-spec.pdf), mainly pages 1 to 3 and 5. Where this 
 | --- | --- | --- |
 | 0. Foundation | Components, translations, tests | Done |
 | 1. Access | Console layout, role-based screens, sign-in screens | Done, except the clinic switcher |
-| 2. Clinic setup | Onboarding, settings, staff | Done; import and rules steps come in phase 3 |
-| 3. Patients | Patient list, patient record, CSV import, rules | |
+| 2. Clinic setup | Onboarding, settings, staff | Done |
+| 3. Patients | Patient list, patient record, CSV import, rules | Done |
 | 4. Schedule | Today, calendar, availability | Today done |
 | 5. Intake and visits | Intake queue, visit workspace, owner summary | |
 | 6. Video and payments | Video room, charges, refunds | |
@@ -125,9 +125,9 @@ Data: `invites.json`, `two-step.json`; email and two-step status in `staff.json`
 
 ## Phase 2. Clinic setup
 
-Data: `services.json`, `templates.json`, `audit-log.json`; more fields in `clinic.json` and `staff.json`. Open Settings as Dana Whitfield, or `/clinic/onboarding`. The demo clinic has every required step except the emergency partner, so setup can be finished and published.
+Data: `services.json`, `templates.json`, `audit-log.json`; more fields in `clinic.json` and `staff.json`. Open Settings as Dana Whitfield, or `/clinic/onboarding`. The demo clinic has every required step except the emergency partner and the rules, so setup can be finished and published.
 
-- [x] Onboarding checklist with progress: profile, locations and hours, services, staff, payments, ER partner, import, rules, publish. Import and rules say "Not built yet" until phase 3, so publishing does not wait for them
+- [x] Onboarding checklist with progress: profile, locations and hours, services, staff, payments, ER partner, import, rules, publish
 - [x] Settings pages that share the onboarding forms
 - [x] Staff list and profile: credentials, licence regions and expiry, species, languages, "Show on clinic page"
 - [x] Templates editor
@@ -135,13 +135,21 @@ Data: `services.json`, `templates.json`, `audit-log.json`; more fields in `clini
 
 ## Phase 3. Patients
 
-Data: `patients.json`, `records.json`, `rules.json`. The import and rules pages also complete their onboarding steps; decide then whether publishing requires them.
+Data: `patients.json`, `records.json`, `rules.json`, `imports.json`; a sample file for the import in `public/demo/`. Pepper has a full record with items nobody confirmed, Saffron an empty one, Bruno has died. Whiskers is in the data but on no screen, because the owner stopped sharing records.
 
-- [ ] Patient list: search by pet, owner, phone or microchip
-- [ ] Patient record: profile, consents, and a timeline labelled by source; unconfirmed items never look like fact
-- [ ] CSV import screens: column mapping, dry run, error report, history
-- [ ] Rules page: read only, with sources
-- [ ] Cmd+K search
+- [x] Patient list: search by pet, owner, phone or microchip
+- [x] Patient record: profile, consents, and a timeline labelled by source; unconfirmed items never look like fact
+- [x] CSV import screens: column mapping, dry run, error report, history
+- [x] Rules page: read only, with sources
+- [x] Search window from every console page: Ctrl+K, Cmd+K or the Search button
+
+Settled while building:
+
+- Reading the rules is required before publishing; importing is optional, because a new clinic may have nothing to import.
+- Items the owner has not confirmed sit in their own box. They never count as an allergy or a current medicine, but the vet is told that some are waiting.
+- Front desk sees the pet, the owner and the consents. The medical record is not sent to their browser at all.
+- An import refuses a row with any wrong cell and lists why. It skips a pet the clinic already has and names it. The same microchip is the same pet; so is the same name and owner, unless both have a microchip and they differ.
+- VCPR, visits, estimates, follow-ups, referrals and reminders join the patient record in the phases that build them.
 
 ## Phase 4. Schedule
 
@@ -217,6 +225,9 @@ Data: `reports.json`, `subscription.json`
 | 5 | What are the refund choices after the free cancellation time? The spec asks for a refund rule but lists none. | Keep the deposit, refund nothing or refund everything | Phase 6 |
 | 6 | How does a clinic remove someone who has left? The spec does not say. | Nothing yet: a clinic admin can change a role but not remove a person | Before real use |
 | 7 | Can one person hold licenses in several regions? Page 3 has room for one number and one expiry date. | Yes, each region has its own number and date | Before the tables are built |
+| 8 | Arizona: page 7 says 14 days' supply and 1 refill. The law we link to (A.R.S. § 32-2240.03, read December 24, 2026) now allows 30 days and one 30-day renewal for most medicines. | 14 days and 1 refill, as the spec says | Before the rules engine |
+| 9 | Antimicrobials: California and Arizona both stop at 14 days after a video exam, without a refill. No rule key can hold that. | Not shown; the rules page says the law can say more | Before the rules engine |
+| 10 | Page 7 gives most states one or two rules and treats every missing one as the strictest answer. Read literally, California allows a video VCPR, yet "exam before telemedicine" is missing and so blocks it. Which missing keys may be ignored? | Literally: the rules page shows the strictest answer | Before the rules engine |
 
 ## Left for the backend
 
@@ -227,6 +238,7 @@ Not in this plan. Each screen above needs these before real use.
 - **Schedule:** slot calculation, double-booking protection, live updates on Today.
 - **Integrations:** Stripe Connect, charges and webhooks; Daily rooms and webhooks; Gemini tasks with personal details removed; Resend emails.
 - **Scheduled jobs:** AI queue, notifications, expired holds and links, nightly VCPR check.
+- **Files:** a short-lived link from a record item to the page it was read from.
 - **CSV import and consent:** imported patients have owners who gave no consent, while a clinic may only see consented pets. Decide how to hold them before importing real data.
 
 The spec describes these but gives them nowhere to be stored:
@@ -236,6 +248,7 @@ The spec describes these but gives them nowhere to be stored:
 - `clinic_locations` and `templates`: a name.
 - `clinics`: `plan_status`. Logo, phone, email, ER partner, booking limits, currency, refund rule and "page published" can go in `settings`.
 - `visits`: location, which the Today filter uses.
+- `record_items`: the last day of a medicine, and when the owner confirmed an item. `rules`: the name of the source.
 - `follow_ups`: linked visit, close reason, call log.
 - `threads`: assigned staff member. Saved replies can be a kind of `templates`.
 - `referrals`: receiving clinic, needed for the incoming tab.

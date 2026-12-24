@@ -26,7 +26,8 @@ export function StateMessage({
           ref={headingRef}
           tabIndex={-1}
           className={cn(
-            "font-display text-balance outline-none",
+            // Leaves room for the icon when the focus scrolls here.
+            "scroll-mt-16 font-display text-balance outline-none",
             Heading === "h1" ? "text-[1.75rem] leading-9" : "text-xl",
           )}
         >

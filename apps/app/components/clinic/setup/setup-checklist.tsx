@@ -47,11 +47,7 @@ export function SetupChecklist() {
                   title={t(`console.screens.${step.key}`)}
                   about={t(step.key === "publish" ? "settings.about.clinic-page" : `settings.about.${step.key}`)}
                 >
-                  {"phase" in step ? (
-                    <StatusBadge tone="neutral">{t("settings.notBuilt")}</StatusBadge>
-                  ) : (
-                    <StatusBadge tone={STEP_TONE[status]}>{t(`setup.status.${status}`)}</StatusBadge>
-                  )}
+                  <StatusBadge tone={STEP_TONE[status]}>{t(`setup.status.${status}`)}</StatusBadge>
                 </RowLink>
               </div>
             </li>

@@ -1,0 +1,374 @@
+[
+  {
+    "id": "80000000-0000-4000-8000-000000000001",
+    "patientId": "70000000-0000-4000-8000-000000000010",
+    "kind": "procedure",
+    "date": "2026-10-06",
+    "name": "Dental cleaning",
+    "detail": "Two loose teeth taken out.",
+    "source": "clinic",
+    "confirmedOn": null,
+    "endsOn": null,
+    "file": null
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000002",
+    "patientId": "70000000-0000-4000-8000-000000000010",
+    "kind": "medicine",
+    "date": "2026-10-06",
+    "name": "Meloxicam 1.5 mg/mL",
+    "detail": "0.5 mL by mouth once a day, with food.",
+    "source": "clinic",
+    "confirmedOn": null,
+    "endsOn": "2026-10-11",
+    "file": null
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000003",
+    "patientId": "70000000-0000-4000-8000-000000000010",
+    "kind": "weight",
+    "date": "2026-10-06",
+    "name": "7.4 kg",
+    "detail": "",
+    "source": "clinic",
+    "confirmedOn": null,
+    "endsOn": null,
+    "file": null
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000004",
+    "patientId": "70000000-0000-4000-8000-000000000010",
+    "kind": "allergy",
+    "date": "2024-04-22",
+    "name": "Penicillin",
+    "detail": "Hives within an hour.",
+    "source": "upload",
+    "confirmedOn": "2026-10-04",
+    "endsOn": null,
+    "file": {
+      "name": "pepper-records.pdf",
+      "page": 3,
+      "quote": "ALLERGIES: penicillin (hives)"
+    }
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000005",
+    "patientId": "70000000-0000-4000-8000-000000000010",
+    "kind": "vaccine",
+    "date": "2025-09-30",
+    "name": "Rabies, 3 years",
+    "detail": "Next due Sep 30, 2028.",
+    "source": "upload",
+    "confirmedOn": "2026-10-04",
+    "endsOn": null,
+    "file": {
+      "name": "pepper-records.pdf",
+      "page": 1,
+      "quote": "Rabies 3yr given 09/30/2025"
+    }
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000006",
+    "patientId": "70000000-0000-4000-8000-000000000010",
+    "kind": "vaccine",
+    "date": "2026-01-12",
+    "name": "Distemper and parvo",
+    "detail": "",
+    "source": "upload",
+    "confirmedOn": "2026-10-04",
+    "endsOn": null,
+    "file": {
+      "name": "pepper-records.pdf",
+      "page": 1,
+      "quote": "DHPP 01/12/2026"
+    }
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000007",
+    "patientId": "70000000-0000-4000-8000-000000000010",
+    "kind": "medicine",
+    "date": "2026-11-15",
+    "name": "Glucosamine chew",
+    "detail": "One a day.",
+    "source": "owner",
+    "confirmedOn": "2026-11-15",
+    "endsOn": null,
+    "file": null
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000008",
+    "patientId": "70000000-0000-4000-8000-000000000010",
+    "kind": "lab",
+    "date": "2026-09-02",
+    "name": "Blood panel",
+    "detail": "Kidney values at the top of the normal range.",
+    "source": "upload",
+    "confirmedOn": null,
+    "endsOn": null,
+    "file": {
+      "name": "lab-scan.jpg",
+      "page": 1,
+      "quote": "CREA 1.5 (0.5-1.5)"
+    }
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000009",
+    "patientId": "70000000-0000-4000-8000-000000000010",
+    "kind": "allergy",
+    "date": "2026-09-02",
+    "name": "Chicken",
+    "detail": "",
+    "source": "upload",
+    "confirmedOn": null,
+    "endsOn": null,
+    "file": {
+      "name": "lab-scan.jpg",
+      "page": 2,
+      "quote": "poss. chicken sens.?"
+    }
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000010",
+    "patientId": "70000000-0000-4000-8000-000000000002",
+    "kind": "problem",
+    "date": "2026-12-10",
+    "name": "Overgrown front teeth",
+    "detail": "Trimmed. Check again in five weeks.",
+    "source": "clinic",
+    "confirmedOn": null,
+    "endsOn": null,
+    "file": null
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000011",
+    "patientId": "70000000-0000-4000-8000-000000000002",
+    "kind": "weight",
+    "date": "2026-12-10",
+    "name": "1.6 kg",
+    "detail": "",
+    "source": "clinic",
+    "confirmedOn": null,
+    "endsOn": null,
+    "file": null
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000012",
+    "patientId": "70000000-0000-4000-8000-000000000003",
+    "kind": "problem",
+    "date": "2026-12-21",
+    "name": "Ear infection, left",
+    "detail": "",
+    "source": "clinic",
+    "confirmedOn": null,
+    "endsOn": null,
+    "file": null
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000013",
+    "patientId": "70000000-0000-4000-8000-000000000003",
+    "kind": "medicine",
+    "date": "2026-12-21",
+    "name": "Ear drops",
+    "detail": "Four drops in the left ear, twice a day.",
+    "source": "clinic",
+    "confirmedOn": null,
+    "endsOn": "2027-01-18",
+    "file": null
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000014",
+    "patientId": "70000000-0000-4000-8000-000000000003",
+    "kind": "vaccine",
+    "date": "2026-03-03",
+    "name": "Rabies, 1 year",
+    "detail": "Next due Mar 3, 2027.",
+    "source": "clinic",
+    "confirmedOn": null,
+    "endsOn": null,
+    "file": null
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000015",
+    "patientId": "70000000-0000-4000-8000-000000000004",
+    "kind": "allergy",
+    "date": "2022-06-14",
+    "name": "Bee stings",
+    "detail": "Swollen face. Seen as an emergency.",
+    "source": "owner",
+    "confirmedOn": "2026-04-04",
+    "endsOn": null,
+    "file": null
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000016",
+    "patientId": "70000000-0000-4000-8000-000000000004",
+    "kind": "vaccine",
+    "date": "2026-04-04",
+    "name": "Rabies, 3 years",
+    "detail": "Next due Apr 4, 2029.",
+    "source": "clinic",
+    "confirmedOn": null,
+    "endsOn": null,
+    "file": null
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000017",
+    "patientId": "70000000-0000-4000-8000-000000000008",
+    "kind": "medicine",
+    "date": "2026-12-17",
+    "name": "Methimazole 2.5 mg",
+    "detail": "One tablet by mouth, twice a day.",
+    "source": "clinic",
+    "confirmedOn": null,
+    "endsOn": null,
+    "file": null
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000018",
+    "patientId": "70000000-0000-4000-8000-000000000008",
+    "kind": "lab",
+    "date": "2026-12-15",
+    "name": "Thyroid test",
+    "detail": "T4 above the normal range.",
+    "source": "clinic",
+    "confirmedOn": null,
+    "endsOn": null,
+    "file": null
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000019",
+    "patientId": "70000000-0000-4000-8000-000000000008",
+    "kind": "weight",
+    "date": "2026-12-15",
+    "name": "5.1 kg",
+    "detail": "",
+    "source": "clinic",
+    "confirmedOn": null,
+    "endsOn": null,
+    "file": null
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000020",
+    "patientId": "70000000-0000-4000-8000-000000000009",
+    "kind": "problem",
+    "date": "2026-05-20",
+    "name": "Hip arthritis",
+    "detail": "Worse after long walks.",
+    "source": "upload",
+    "confirmedOn": "2026-06-01",
+    "endsOn": null,
+    "file": {
+      "name": "moose-history.pdf",
+      "page": 2,
+      "quote": "Bilateral hip OA, mild"
+    }
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000021",
+    "patientId": "70000000-0000-4000-8000-000000000009",
+    "kind": "medicine",
+    "date": "2026-05-20",
+    "name": "Carprofen 100 mg",
+    "detail": "One tablet a day with food.",
+    "source": "upload",
+    "confirmedOn": null,
+    "endsOn": null,
+    "file": {
+      "name": "moose-history.pdf",
+      "page": 2,
+      "quote": "carprofen 100mg SID"
+    }
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000022",
+    "patientId": "70000000-0000-4000-8000-000000000013",
+    "kind": "allergy",
+    "date": "2025-02-11",
+    "name": "Sulfa medicines",
+    "detail": "",
+    "source": "upload",
+    "confirmedOn": null,
+    "endsOn": null,
+    "file": {
+      "name": "willow-previous-clinic.pdf",
+      "page": 4,
+      "quote": "Allergic to sulfa per owner"
+    }
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000023",
+    "patientId": "70000000-0000-4000-8000-000000000013",
+    "kind": "vaccine",
+    "date": "2026-02-11",
+    "name": "Rabies, 3 years",
+    "detail": "Next due Feb 11, 2029.",
+    "source": "upload",
+    "confirmedOn": "2026-04-14",
+    "endsOn": null,
+    "file": {
+      "name": "willow-previous-clinic.pdf",
+      "page": 1,
+      "quote": "Rabies vaccine 02/11/2026"
+    }
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000024",
+    "patientId": "70000000-0000-4000-8000-000000000001",
+    "kind": "vaccine",
+    "date": "2026-01-15",
+    "name": "Rabies, 1 year",
+    "detail": "Next due Jan 15, 2027.",
+    "source": "clinic",
+    "confirmedOn": null,
+    "endsOn": null,
+    "file": null
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000025",
+    "patientId": "70000000-0000-4000-8000-000000000001",
+    "kind": "weight",
+    "date": "2026-01-15",
+    "name": "12.4 kg",
+    "detail": "",
+    "source": "clinic",
+    "confirmedOn": null,
+    "endsOn": null,
+    "file": null
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000026",
+    "patientId": "70000000-0000-4000-8000-000000000017",
+    "kind": "problem",
+    "date": "2026-09-28",
+    "name": "Heart failure",
+    "detail": "",
+    "source": "clinic",
+    "confirmedOn": null,
+    "endsOn": null,
+    "file": null
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000027",
+    "patientId": "70000000-0000-4000-8000-000000000017",
+    "kind": "medicine",
+    "date": "2026-09-28",
+    "name": "Pimobendan 5 mg",
+    "detail": "One tablet by mouth, twice a day.",
+    "source": "clinic",
+    "confirmedOn": null,
+    "endsOn": "2026-11-03",
+    "file": null
+  },
+  {
+    "id": "80000000-0000-4000-8000-000000000028",
+    "patientId": "70000000-0000-4000-8000-000000000016",
+    "kind": "vaccine",
+    "date": "2026-02-20",
+    "name": "Rabies, 3 years",
+    "detail": "Next due Feb 20, 2029.",
+    "source": "clinic",
+    "confirmedOn": null,
+    "endsOn": null,
+    "file": null
+  }
+]

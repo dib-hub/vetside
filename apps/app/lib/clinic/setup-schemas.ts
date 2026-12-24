@@ -147,6 +147,39 @@ export const staffProfileSchema = z.object({
 
 export const staffInviteSchema = z.object({ email, role: z.enum(ROLES), licenses: licensesSchema });
 
+const column = z.string();
+const requiredColumn = z.string().min(1, errorKey("column"));
+
+/** Which CSV column holds what: the column's position, or empty when the file does not have it. */
+export const importMappingSchema = z
+  .object({
+    ownerName: requiredColumn,
+    ownerLastName: column,
+    email: column,
+    phone: column,
+    petName: requiredColumn,
+    species: requiredColumn,
+    breed: column,
+    sex: column,
+    bornOn: column,
+    weight: column,
+    microchip: column,
+    dateOrder: z.enum(["mdy", "dmy"]),
+    weightUnit: z.enum(["kg", "lb"]),
+  })
+  .superRefine((mapping, ctx) => {
+    if (!mapping.email && !mapping.phone) {
+      ctx.addIssue({ code: "custom", path: ["email"], message: errorKey("contactColumn") });
+    }
+    const chosen = Object.entries(mapping).filter(([, value]) => /^\d+$/.test(value));
+    chosen.forEach(([field, position], index) => {
+      if (chosen.findIndex(([, other]) => other === position) < index) {
+        ctx.addIssue({ code: "custom", path: [field], message: errorKey("sameColumn") });
+      }
+    });
+  });
+export type ImportMapping = z.infer<typeof importMappingSchema>;
+
 const templateText = (max: number, key: SetupError) =>
   text(max, key).refine(hasOnlyKnownFields, errorKey("templateField"));
 

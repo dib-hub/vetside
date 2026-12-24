@@ -152,11 +152,16 @@ test("signing out closes the console, also through the Back button", async ({ pa
   await expect(page.getByRole("link", { name: "Pepper" })).toHaveCount(0);
 });
 
+/** The page shows its content before its script runs; time moved on before that would not count as idle. */
+const idleLockStarted = (page: Page) =>
+  expect.poll(() => page.evaluate(() => localStorage.getItem("last_activity"))).not.toBeNull();
+
 test("the console warns, then locks after 30 minutes without use", async ({ page }) => {
   await signInAs(page, "vet");
   await page.clock.install();
   await page.goto("/clinic");
   await expect(page.getByRole("link", { name: "Pepper" })).toBeVisible();
+  await idleLockStarted(page);
 
   await page.clock.fastForward("28:30");
   const warning = page.getByText(/^Nobody has used the console for a while/);
@@ -193,6 +198,7 @@ test("waking a sleeping laptop locks the console instead of keeping it open", as
   await page.clock.install();
   await page.goto("/clinic");
   await expect(page.getByRole("link", { name: "Pepper" })).toBeVisible();
+  await idleLockStarted(page);
   // Moves the time on without running timers, as sleep does.
   await page.clock.setSystemTime(Date.now() + 31 * 60_000);
   await page.keyboard.press("Shift");

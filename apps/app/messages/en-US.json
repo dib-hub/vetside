@@ -193,7 +193,8 @@
       "clinic-page": "Clinic page",
       "billing": "Plan and billing",
       "onboarding": "Clinic setup",
-      "publish": "Publish your clinic page"
+      "publish": "Publish your clinic page",
+      "patient": "Patient"
     },
     "noAccess": {
       "title": "Your role can’t open {screen}",
@@ -277,7 +278,7 @@
       "templates": "The emails, follow-ups and reminders your clinic sends.",
       "audit-log": "Who changed what, and when.",
       "imports": "Bring in clients and patients from a CSV file.",
-      "rules": "What the law in your region allows for video visits and prescriptions.",
+      "rules": "What the app allows for video visits and prescriptions, and the law behind it.",
       "notifications": "Which alerts you get, and where.",
       "clinic-page": "The public page where owners find and book you.",
       "billing": "Your plan, card and invoices."
@@ -337,7 +338,10 @@
       "body": "Enter a message.",
       "templateField": "One of the fields in double braces is not one we can fill in. Use the buttons to insert fields.",
       "tooLong": "This is too long. Shorten it.",
-      "image": "Choose a PNG, JPEG or WebP image of 20 MB or less."
+      "image": "Choose a PNG, JPEG or WebP image of 20 MB or less.",
+      "column": "Choose the column that holds this. If your file has none, add it and choose the file again.",
+      "contactColumn": "Choose a column for the email, the phone or both.",
+      "sameColumn": "This column is already used for something else."
     },
     "profile": {
       "logo": "Logo",
@@ -646,5 +650,264 @@
     "tl": "Filipino",
     "ar": "Arabic",
     "hi": "Hindi"
+  },
+  "patients": {
+    "search": "Search patients",
+    "searchHint": "Pet, owner, phone or microchip number.",
+    "shown": "{count, plural, one {# patient shown} other {# patients shown}}",
+    "columns": {
+      "pet": "Pet",
+      "owner": "Owner",
+      "phone": "Phone",
+      "microchip": "Microchip"
+    },
+    "petDetails": "{species}, {breed}",
+    "noMicrochip": "No microchip",
+    "deceased": "Deceased",
+    "none": {
+      "title": "No patients yet",
+      "body": "Patients appear here once their owner shares records with your clinic.",
+      "import": "Import patients"
+    },
+    "empty": {
+      "title": "No patients match this search",
+      "body": "Check the spelling, or try the owner’s phone number.",
+      "clear": "Show all patients"
+    },
+    "profile": {
+      "title": "Profile",
+      "sex": "Sex",
+      "sexes": {
+        "male": "Male",
+        "female": "Female",
+        "unknown": "Not known"
+      },
+      "neutered": {
+        "male": "Male, neutered",
+        "female": "Female, spayed",
+        "unknown": "Not known, neutered"
+      },
+      "intact": {
+        "male": "Male, not neutered",
+        "female": "Female, not spayed",
+        "unknown": "Not known, not neutered"
+      },
+      "born": "Born",
+      "ageYears": "{count, plural, one {# year old} other {# years old}}",
+      "ageMonths": "{count, plural, =0 {Under a month old} one {# month old} other {# months old}}",
+      "died": "Died",
+      "weight": "Weight",
+      "microchip": "Microchip",
+      "region": "Lives in",
+      "unknown": "Not known"
+    },
+    "owner": {
+      "title": "Owner",
+      "call": "Call {name}",
+      "email": "Email {name}"
+    },
+    "consents": {
+      "title": "Consents",
+      "records_share": "Sharing records with the clinic",
+      "telemedicine_terms": "Terms for video visits",
+      "ai_processing": "Use of AI on their records",
+      "given": "Given {date}",
+      "withdrawn": "Withdrawn {date}",
+      "notGiven": "Not given"
+    },
+    "clinical": {
+      "hidden": "Your role does not include medical records. Ask a vet or nurse if you need them.",
+      "allergies": "Allergies",
+      "noAllergies": "None on record. Ask the owner before you prescribe.",
+      "medicines": "Current medicines",
+      "noMedicines": "None on record.",
+      "until": "until {date}",
+      "unconfirmedTitle": "Not confirmed yet",
+      "unconfirmedAbout": "The app read these from files the owner uploaded. Nobody has checked them, so do not rely on them until the owner confirms them.",
+      "unconfirmed": "Not confirmed",
+      "timeline": "Timeline",
+      "emptyTitle": "Nothing on record yet",
+      "emptyBody": "Visits, vaccines and records the owner confirms are listed here.",
+      "source": {
+        "clinic": "From your clinic",
+        "upload": "From an owner’s file",
+        "owner": "From the owner"
+      },
+      "confirmed": "Owner confirmed {date}",
+      "file": "{name}, page {page, number}",
+      "quote": "“{quote}”",
+      "noneConfirmed": "None confirmed yet.",
+      "seeUnconfirmed": "{count, plural, one {See # item that is not confirmed} other {See # items that are not confirmed}}"
+    },
+    "kinds": {
+      "vaccine": "Vaccine",
+      "medicine": "Medicine",
+      "problem": "Problem",
+      "procedure": "Procedure",
+      "lab": "Lab result",
+      "weight": "Weight",
+      "allergy": "Allergy"
+    }
+  },
+  "rules": {
+    "intro": "This is a summary of what the app checks before a visit or a prescription. The law can say more, so open the source when you need the full text.",
+    "strict": "When no rule was checked in the last {days, number} days, the app uses the strictest answer.",
+    "yourRegion": "Your clinic: {region}",
+    "otherRegions": "Other places your patients live",
+    "source": "Source:",
+    "opensNewTab": "(opens in a new tab)",
+    "checked": "Checked {date}",
+    "noRule": "No checked rule, strictest answer used",
+    "stale": "Last checked {date}, strictest answer used",
+    "read": "I have read these rules",
+    "questions": {
+      "virtual_vcpr_allowed": "Can a vet-client-patient relationship (VCPR) start with a video visit?",
+      "new_patient_video_allowed": "Can a new patient’s first visit be by video?",
+      "exam_before_telemedicine": "Must the pet be examined in person before a video visit?",
+      "vcpr_validity": "How long does a VCPR last?",
+      "remote_rx_allowed": "Can a vet prescribe after a video visit?",
+      "rx_max_supply_days": "How much can be prescribed after a video visit?",
+      "rx_max_refills": "How many refills are allowed after a video visit?",
+      "in_person_drug_classes": "Which medicines need an exam in person?",
+      "rx_until_in_person": "Must an exam in person follow a prescription by video?",
+      "online_rx_sale_allowed": "Can prescription medicines be sold online?"
+    },
+    "answers": {
+      "yes": "Yes",
+      "no": "No",
+      "validity": "{inPerson, number} months after an exam in person, {video, number} months after a video exam",
+      "days": "{count, plural, one {Up to # day} other {Up to # days}}",
+      "refills": "{count, plural, =0 {None} one {# refill} other {# refills}}"
+    },
+    "strictest": {
+      "virtual_vcpr_allowed": "No",
+      "new_patient_video_allowed": "No",
+      "exam_before_telemedicine": "Yes",
+      "vcpr_validity": "Treated as expired until the pet is examined in person",
+      "remote_rx_allowed": "No",
+      "rx_max_supply_days": "Nothing",
+      "rx_max_refills": "None",
+      "in_person_drug_classes": "All of them",
+      "rx_until_in_person": "Yes",
+      "online_rx_sale_allowed": "No"
+    },
+    "drugClasses": {
+      "antimicrobial": "Antibiotics and other antimicrobials",
+      "antiparasitic": "Parasite treatments",
+      "controlled": "Controlled drugs"
+    }
+  },
+  "imports": {
+    "stepOf": "Import step {step, number} of {total, number}",
+    "file": {
+      "title": "Choose a file",
+      "about": "Export your clients and patients from your current software as CSV, with one row per pet. Nothing is added until you have checked the result.",
+      "choose": "Choose a CSV file",
+      "sample": "Try it with a sample file",
+      "errors": {
+        "tooLarge": "This file is larger than 20 MB. Split it into smaller files.",
+        "notCsv": "This is not a CSV file. In your spreadsheet, choose “Save as” and then “CSV UTF-8”.",
+        "openQuote": "A quotation mark in this file is never closed, so its rows run together. Export the file again.",
+        "noRows": "This file has no patients. It needs a row of column names and at least one row below it.",
+        "unreadable": "The file could not be opened. Choose it again."
+      },
+      "reading": "Reading the file…"
+    },
+    "columns": {
+      "title": "Match the columns",
+      "about": "{file} has {count, plural, one {# row} other {# rows}}. We matched the column names we know. Check each one.",
+      "notInFile": "Not in this file",
+      "unnamed": "Column {number, number}",
+      "example": "First row: {value}",
+      "owner": "Owner",
+      "pet": "Pet",
+      "dateOrder": "Dates are written as",
+      "dateOrders": {
+        "mdy": "Month, day, year",
+        "dmy": "Day, month, year"
+      },
+      "weightUnit": "Weights are in",
+      "weightUnits": {
+        "kg": "Kilograms",
+        "lb": "Pounds"
+      },
+      "check": "Check the file",
+      "otherFile": "Choose another file"
+    },
+    "fields": {
+      "ownerName": "Owner’s name or first name",
+      "ownerLastName": "Owner’s last name, if it has its own column",
+      "email": "Email",
+      "phone": "Phone",
+      "contact": "Email or phone",
+      "petName": "Pet’s name",
+      "species": "Species",
+      "breed": "Breed",
+      "sex": "Sex",
+      "bornOn": "Date of birth",
+      "weight": "Weight",
+      "microchip": "Microchip"
+    },
+    "result": {
+      "title": "Check the result",
+      "about": "Nothing has been added yet.",
+      "ready": "Ready to add",
+      "skipped": "Already patients, or listed twice",
+      "problems": "Rows with a problem",
+      "preview": "{count, plural, one {The first patient} other {The first # patients}}",
+      "previewAbout": "Check that names, dates and weights landed in the right place.",
+      "problemsTitle": "Rows that will not be added",
+      "problemsAbout": "Fix these in your file and import it again. Patients who are already added are skipped.",
+      "add": "{count, plural, =0 {Nothing to add} one {Add # patient} other {Add # patients}}",
+      "back": "Change the columns",
+      "born": "Born {date}",
+      "skippedTitle": "Rows that will be skipped",
+      "skippedAbout": "You already have these pets, or they are in the file twice. They have the same microchip, or the same name and owner.",
+      "moreSkipped": "{count, plural, one {# more row is not shown.} other {# more rows are not shown.}}"
+    },
+    "problems": {
+      "row": "Row {row, number}",
+      "empty": "Empty",
+      "more": "{count, plural, one {# more problem is not shown.} other {# more problems are not shown.}}",
+      "ownerName": "Enter a name of up to 100 characters.",
+      "ownerLastName": "Enter a name of up to 100 characters.",
+      "email": "Enter an email address like name@clinic.com.",
+      "phone": "Enter the full number with its area code, or with + and the country code.",
+      "contact": "Enter an email address or a phone number.",
+      "petName": "Enter a name of up to 40 characters.",
+      "species": "Enter dog, cat, rabbit, bird, reptile, small mammal or other.",
+      "breed": "Enter the breed.",
+      "sex": "Enter male, female, or a code such as MN or FS.",
+      "bornOn": "Enter a real date in the order you chose, not in the future and at most 40 years ago.",
+      "weight": "Enter a number above 0 and under 150 kg (330 lb).",
+      "microchip": "Enter 9 to 15 digits. If you see E+14, format the column as text first."
+    },
+    "done": {
+      "title": "{count, plural, one {# patient added} other {# patients added}}",
+      "body": "This is a demo, so they are listed in the history below but not in your patient list.",
+      "again": "Import another file"
+    },
+    "history": {
+      "title": "Earlier imports",
+      "none": "No imports yet.",
+      "added": "{count, number} added",
+      "skipped": "{count, number} skipped",
+      "problems": "{count, plural, one {# row with a problem} other {# rows with problems}}",
+      "show": "Show the problems"
+    }
+  },
+  "quickSearch": {
+    "open": "Search",
+    "title": "Search",
+    "about": "Find a patient, or go to a screen.",
+    "label": "Search patients and screens",
+    "shortcut": "Ctrl K",
+    "patients": "Patients",
+    "screens": "Go to",
+    "searching": "Searching…",
+    "results": "{count, plural, =0 {No results} one {# result} other {# results}}",
+    "empty": "Nothing matches “{query}”. Try another spelling or the owner’s phone number.",
+    "failed": "The search did not work. Check your connection.",
+    "allMatches": "See all {count, number} matching patients"
   }
 }

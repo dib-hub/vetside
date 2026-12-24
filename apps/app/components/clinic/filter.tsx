@@ -1,6 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
+import { useLayoutEffect, useState } from "react";
 import { NativeSelect } from "@/components/ui/native-select";
 
 export type Option = { id: string; name: string };
@@ -21,6 +22,24 @@ export function useUrlFilters() {
   }
 
   return [searchParams, setFilters] as const;
+}
+
+/** A filter that is typed. Kept here as well as in the URL, which updates a moment late and would undo each typed key. */
+export function useTypedFilter(name: string) {
+  const [searchParams, setFilters] = useUrlFilters();
+  const [value, setValue] = useState(searchParams.get(name) ?? "");
+
+  // A link can change the address of this screen, also while Next keeps it in memory out of sight.
+  useLayoutEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address changed outside this component
+    setValue(new URLSearchParams(window.location.search).get(name) ?? "");
+  }, [name, searchParams]);
+
+  function change(next: string) {
+    setValue(next);
+    setFilters({ [name]: next });
+  }
+  return [value, change] as const;
 }
 
 export function Filter({

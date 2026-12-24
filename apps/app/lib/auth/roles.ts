@@ -11,6 +11,7 @@ const CAPABILITIES = {
   "visits.view": ROLES,
   "visits.check_in": ["vet", "nurse", "front_desk"],
   "patients.view": ROLES,
+  "patients.clinical": ["clinic_admin", "vet", "nurse"],
   "vcpr.view": ["clinic_admin", "vet", "nurse"],
   "follow-ups.view": ROLES,
   "referrals.view": ["clinic_admin", "vet", "nurse"],

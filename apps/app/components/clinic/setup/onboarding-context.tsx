@@ -19,7 +19,7 @@ export function OnboardingProvider({ saved, children }: { saved: SetupStepKey[];
   function finish(step: SetupStepKey) {
     setFinished((previous) => [...previous, step]);
     const position = SETUP_STEPS.findIndex(({ key }) => key === step);
-    const next = SETUP_STEPS.slice(position + 1).find((item) => !("phase" in item));
+    const next = SETUP_STEPS.at(position + 1);
     if (next) router.push(`/clinic/onboarding/${next.key}`);
   }
 

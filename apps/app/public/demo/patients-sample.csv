@@ -1,0 +1,11 @@
+Client First Name,Client Last Name,Email,Mobile Phone,Pet Name,Species,Breed,Sex,Date of Birth,Weight (lb),Microchip
+Nora,Whitman,nora.whitman@example.com,(415) 555-0171,Maple,Canine,Golden Retriever,FS,04/12/2021,62.5,999000000200015
+Nora,Whitman,nora.whitman@example.com,(415) 555-0171,Toast,Feline,Domestic Shorthair,MN,09/30/2022,10.8,
+Andre,Baptiste,andre.baptiste@example.com,510-555-0172,Domino,Canine,"Terrier, mixed",M,02/03/2024,18,999000000200022
+Yuki,Tanaka,yuki.tanaka@example.com,,Sesame,Rabbit,Lionhead,F,11/08/2025,3.4,
+Grace,Liu,grace.liu@example.com,(415) 555-0110,Pepper,Canine,Miniature Schnauzer,FS,10/11/2018,16.3,999000000100106
+Sofia,Reyes,sofia.reyes@example.com,555-0174,Luna,Canine,Chihuahua,FS,07/19/2020,6.1,
+Peter,Novak,peter.novak@example.com,(415) 555-0175,Comet,,Domestic Longhair,MN,01/25/2019,11.2,
+Isla,McKay,isla.mckay@example.com,(415) 555-0176,Bramble,Feline,Bengal,F,06/01/2029,7.7,
+Omar,Haddad,omar.haddad@example.com,(510) 555-0177,Rex,Canine,German Shepherd,MN,03/14/2017,81,9.99E+14
+Jade,Moreau,jade.moreau@example.com,(510) 555-0178,Pip,Avian,Budgerigar,U,,0.08,

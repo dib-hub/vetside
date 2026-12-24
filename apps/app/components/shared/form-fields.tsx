@@ -5,7 +5,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { cn } from "@/lib/utils";
 
 const CONTROL =
-  "w-full rounded-md border border-input bg-card px-3 text-base text-card-foreground tabular-nums outline-none hover:border-ring active:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive";
+  "w-full rounded-md border border-input bg-card px-3 text-base text-card-foreground tabular-nums outline-none hover:border-ring active:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive [&::-webkit-search-cancel-button]:hidden";
 
 type FieldProps = { label: string; hint?: string; error?: string; isOptional?: boolean };
 

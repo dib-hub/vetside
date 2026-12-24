@@ -149,19 +149,19 @@ test("a person has one license per region", () => {
 
 test("the clinic profile step needs a full profile, not only a name", async () => {
   const clinic = await getClinic();
-  expect(completedSteps(clinic, [], [])).toContain("clinic-profile");
-  expect(completedSteps({ ...clinic, subdivision: "" }, [], [])).not.toContain("clinic-profile");
-  expect(completedSteps({ ...clinic, timezone: "" }, [], [])).not.toContain("clinic-profile");
+  expect(completedSteps(clinic, [], [], [])).toContain("clinic-profile");
+  expect(completedSteps({ ...clinic, subdivision: "" }, [], [], [])).not.toContain("clinic-profile");
+  expect(completedSteps({ ...clinic, timezone: "" }, [], [], [])).not.toContain("clinic-profile");
 });
 
 test("saving the payment settings does not finish payments before Stripe is connected", async () => {
   const clinic = await getClinic();
-  const saved = completedSteps({ ...clinic, settings: { ...clinic.settings, stripeStatus: "pending" } }, [], []);
+  const saved = completedSteps({ ...clinic, settings: { ...clinic.settings, stripeStatus: "pending" } }, [], [], []);
   expect(doneSteps(saved, ["payments", "er-partner"])).toEqual(["clinic-profile", "locations", "er-partner"]);
-  expect(doneSteps(completedSteps(clinic, [], []), [])).toContain("payments");
+  expect(doneSteps(completedSteps(clinic, [], [], []), [])).toContain("payments");
 });
 
 test("publishing waits for the required steps only", () => {
-  expect(missingRequiredSteps(["clinic-profile", "locations", "services", "payments"])).toEqual(["er-partner"]);
-  expect(missingRequiredSteps(["clinic-profile", "locations", "services", "payments", "er-partner"])).toEqual([]);
+  expect(missingRequiredSteps(["clinic-profile", "locations", "services", "payments"])).toEqual(["er-partner", "rules"]);
+  expect(missingRequiredSteps(["clinic-profile", "locations", "services", "payments", "er-partner", "rules"])).toEqual([]);
 });

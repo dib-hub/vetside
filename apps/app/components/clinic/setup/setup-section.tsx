@@ -1,15 +1,26 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { AuditLog } from "@/components/clinic/audit-log";
-import { getAuditLog, getClinic, getServices, getStaffMembers, getTemplates } from "@/lib/clinic/data";
+import { getStaff } from "@/lib/auth/session";
+import {
+  getAuditLog,
+  getClinic,
+  getImports,
+  getPatients,
+  getServices,
+  getStaffMembers,
+  getTemplates,
+} from "@/lib/clinic/data";
 import { dateInZone } from "@/lib/clinic/dates";
 import { COUNTRIES, type Country } from "@/lib/clinic/regions";
 import type { SettingsKey } from "@/lib/clinic/setup";
 import type { Option } from "../filter";
 import { RowLink } from "../row-link";
 import { ErPartnerForm } from "./er-partner-form";
+import { ImportManager } from "./import-manager";
 import { LocationsForm } from "./locations-form";
 import { PaymentsForm } from "./payments-form";
 import { ProfileForm } from "./profile-form";
+import { RulesList } from "./rules-list";
 import { ServicesForm } from "./services-form";
 import { StaffManager } from "./staff-manager";
 
@@ -35,14 +46,33 @@ export async function SetupSection({ section }: { section: SettingsKey }) {
       return (
         <AuditLog
           entries={await getAuditLog()}
-          people={(await getStaffMembers()).map(({ id, fullName }) => ({ id, name: fullName }))}
+          people={await getPeople()}
           timeZone={clinic.timezone}
           currency={clinic.settings.currency}
         />
       );
+    case "imports":
+      return (
+        <ImportManager
+          history={await getImports()}
+          known={(await getPatients()).map(({ name, microchip, owner: { email, phone } }) => ({ name, microchip, owner: { email, phone } }))}
+          people={await getPeople()}
+          viewerId={(await getStaff()).id}
+          country={clinic.country}
+          now={clinic.now}
+          today={dateInZone(clinic.now, clinic.timezone)}
+          timeZone={clinic.timezone}
+        />
+      );
+    case "rules":
+      return <RulesList />;
     default:
       throw new Error(`The section ${section} is not built yet`);
   }
+}
+
+async function getPeople(): Promise<Option[]> {
+  return (await getStaffMembers()).map(({ id, fullName }) => ({ id, name: fullName }));
 }
 
 const TEMPLATE_KINDS = ["email", "follow_up", "reminder"] as const;

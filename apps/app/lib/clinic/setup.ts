@@ -1,5 +1,5 @@
 import type { Capability } from "@/lib/auth/roles";
-import type { Clinic, Service, StaffMember } from "./data";
+import type { Clinic, ImportRun, Service, StaffMember } from "./data";
 import { clinicProfileSchema } from "./setup-schemas";
 
 // The settings list, in order. `phase` is where docs/clinic-plan.md builds the screen; remove it when the screen exists.
@@ -12,8 +12,8 @@ export const SETTINGS_SECTIONS = [
   { key: "er-partner", capability: "settings.manage" },
   { key: "templates", capability: "settings.manage" },
   { key: "audit-log", capability: "settings.manage" },
-  { key: "imports", capability: "settings.manage", phase: 3 },
-  { key: "rules", capability: "rules.view", phase: 3 },
+  { key: "imports", capability: "settings.manage" },
+  { key: "rules", capability: "rules.view" },
   { key: "notifications", capability: "settings.view", phase: 8 },
   { key: "clinic-page", capability: "settings.manage", phase: 9 },
   { key: "billing", capability: "settings.manage", phase: 9 },
@@ -29,15 +29,20 @@ export const SETUP_STEPS = [
   { key: "staff", isRequired: false },
   { key: "payments", isRequired: true },
   { key: "er-partner", isRequired: true },
-  { key: "imports", isRequired: false, phase: 3 },
-  { key: "rules", isRequired: false, phase: 3 },
+  { key: "imports", isRequired: false },
+  { key: "rules", isRequired: true },
   { key: "publish", isRequired: false },
-] as const satisfies readonly { key: string; isRequired: boolean; phase?: number }[];
+] as const satisfies readonly { key: string; isRequired: boolean }[];
 
 export type SetupStepKey = (typeof SETUP_STEPS)[number]["key"];
 
 /** The steps the saved data already covers. */
-export function completedSteps(clinic: Clinic, services: Service[], staff: StaffMember[]): SetupStepKey[] {
+export function completedSteps(
+  clinic: Clinic,
+  services: Service[],
+  staff: StaffMember[],
+  imports: ImportRun[],
+): SetupStepKey[] {
   const isDone: Partial<Record<SetupStepKey, boolean>> = {
     // The region decides which rules apply, so a name alone is not enough.
     "clinic-profile": clinicProfileSchema.safeParse(clinic).success,
@@ -46,6 +51,8 @@ export function completedSteps(clinic: Clinic, services: Service[], staff: Staff
     staff: staff.length > 1,
     payments: clinic.settings.stripeStatus === "active",
     "er-partner": clinic.settings.erPartner !== null,
+    imports: imports.length > 0,
+    rules: clinic.settings.rulesReviewedOn !== null,
     publish: clinic.settings.pagePublished,
   };
   return SETUP_STEPS.map(({ key }) => key).filter((key) => isDone[key]);

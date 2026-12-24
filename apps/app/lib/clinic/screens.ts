@@ -5,7 +5,7 @@ export const SCREENS = [
   { key: "today", href: "/clinic", capability: "today.view" },
   { key: "calendar", href: "/clinic/calendar", capability: "calendar.view", phase: 4 },
   { key: "intake", href: "/clinic/intake", capability: "intake.view", phase: 5 },
-  { key: "patients", href: "/clinic/patients", capability: "patients.view", phase: 3 },
+  { key: "patients", href: "/clinic/patients", capability: "patients.view" },
   { key: "vcpr", href: "/clinic/vcpr", capability: "vcpr.view", phase: 7 },
   { key: "follow-ups", href: "/clinic/follow-ups", capability: "follow-ups.view", phase: 7 },
   { key: "referrals", href: "/clinic/referrals", capability: "referrals.view", phase: 7 },
