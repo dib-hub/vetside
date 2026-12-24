@@ -1,2 +1,284 @@
 @import "tailwindcss";
 @import "@repo/ui/tokens.css";
+
+@layer base {
+	:focus-visible {
+		outline: 2px solid var(--color-ring);
+		outline-offset: 3px;
+	}
+	.bg-inverse :focus-visible {
+		outline-color: var(--color-highlight);
+	}
+	/* Keeps anchors and focused links clear of the fixed header and the route. */
+	html {
+		scroll-padding-block: 6rem 5rem;
+	}
+}
+
+@layer components {
+	.button-primary {
+		display: inline-block;
+		border-radius: 999px;
+		background: var(--color-primary);
+		padding: 0.625rem 1.25rem;
+		color: var(--color-primary-foreground);
+		font-weight: 600;
+		transition: background-color 0.2s;
+	}
+	.button-primary:hover {
+		background: var(--color-primary-hover);
+	}
+	.button-large {
+		padding: 0.875rem 2rem;
+	}
+}
+
+/*
+ * A place on the flight. Written first as an ordinary section: photograph, words, product screen.
+ * Wide screens lay the words over the photograph. `.flight` (set in the page head) then holds each place still while
+ * the camera moves behind it, and `.flight-ready` hands the photographs over to the canvas.
+ */
+.place {
+	position: relative;
+}
+.place-photo {
+	aspect-ratio: 4 / 3;
+	width: 100%;
+	object-fit: cover;
+	object-position: 70% 50%;
+}
+.place-grid {
+	padding-block: 3rem;
+}
+.place-card {
+	margin-top: 3rem;
+}
+.place-accent {
+	color: var(--color-primary);
+}
+.place:first-child .place-photo {
+	margin-top: 4.25rem;
+}
+
+@media (min-width: 1024px) {
+	.place-view {
+		position: relative;
+		display: grid;
+		align-items: center;
+		min-height: 100svh;
+		overflow: clip;
+	}
+	.place-photo,
+	.place-scrim {
+		position: absolute;
+		inset: 0;
+		height: 100%;
+	}
+	.place:first-child .place-photo {
+		margin-top: 0;
+	}
+	.place-grid {
+		position: relative;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		align-items: center;
+		gap: 5rem;
+		padding-block: 6.5rem 5rem;
+	}
+	.place-card {
+		margin-top: 0;
+	}
+	.place-dark .place-text {
+		color: var(--color-inverse-foreground);
+	}
+	.place-dark .place-accent {
+		color: var(--color-highlight);
+	}
+	.place-dark :focus-visible {
+		outline-color: var(--color-highlight);
+	}
+	.place-dark .place-scrim {
+		--scrim: var(--color-inverse);
+	}
+	.place-light .place-scrim {
+		--scrim: var(--color-background);
+	}
+	.place-scrim {
+		pointer-events: none;
+		background: linear-gradient(
+			90deg,
+			color-mix(in srgb, var(--scrim) 90%, transparent),
+			color-mix(in srgb, var(--scrim) 78%, transparent) 38%,
+			transparent 78%
+		);
+	}
+}
+
+/* Same size test as the page head and flight.ts: zoom in or shrink the window and the stacked page returns. */
+#stage,
+[data-motion-toggle] {
+	visibility: hidden;
+}
+@media (min-width: 1024px) and (min-height: 38rem) {
+	.flight :is(#stage, [data-motion-toggle]) {
+		visibility: visible;
+	}
+	.flight .place {
+		height: 170svh;
+	}
+	/* A link to a place lands where its product screen is already in view. */
+	.flight .place-long {
+		height: 270svh;
+		scroll-margin-top: -78svh;
+	}
+	.flight .place-view {
+		position: sticky;
+		top: 0;
+		height: 100svh;
+	}
+	.flight .place-text,
+	.flight .place-scrim {
+		opacity: var(--text, 1);
+	}
+	.flight .place-card {
+		opacity: calc(var(--card, 1) * var(--text, 1));
+		transform: translateY(calc((1 - var(--card, 1)) * 3rem));
+	}
+	/* Tied to the screen, not the section, so its edge never scrolls through the footage. */
+	.flight-ready .place:not([data-after-ground]) .place-scrim {
+		position: fixed;
+	}
+	.flight-ready .place-photo {
+		visibility: hidden;
+	}
+
+	/* While the reader is still on the first half of a screen, the parts a person or a rule adds later wait. */
+	.flight [data-step="ready"] .early {
+		opacity: 1;
+	}
+	.late {
+		transition:
+			opacity 0.25s ease-out,
+			transform 0.25s ease-out;
+	}
+	.flight [data-step="ready"] .late {
+		opacity: 0;
+	}
+	.flight [data-step="ready"] .press {
+		transform: rotate(-12deg) scale(1.15);
+	}
+}
+/* Short laptop screens: the product screen shrinks to stay between the header and the route. */
+@media (min-width: 1024px) and (min-height: 38rem) and (max-height: 49rem) {
+	.flight .place-grid {
+		padding-block: 6rem 4.5rem;
+	}
+	.flight .place-card {
+		zoom: 0.8;
+	}
+}
+.early {
+	opacity: 0;
+}
+.press {
+	transform: rotate(-12deg);
+}
+
+/* The header button never moves; the menu beside it gives way to a line about the place on screen. */
+.header-swap > * {
+	grid-area: 1 / 1;
+	transition: opacity 0.2s;
+}
+.header-cta {
+	opacity: 0;
+}
+@media (hover: hover) {
+	[data-moving] .header-links:not(:hover, :focus-within) {
+		opacity: 0;
+	}
+	[data-moving] .header-links:not(:hover, :focus-within) + .header-cta {
+		opacity: 1;
+	}
+}
+.header-cta {
+	pointer-events: none;
+}
+
+/* The route: a dashed line from stop to stop, solid behind the reader. */
+.route-stop {
+	position: relative;
+}
+.route li + li .route-stop::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	right: calc(50% + 0.5rem);
+	width: 1.75rem;
+	border-top: 1.5px dashed var(--color-input);
+}
+.route li + li .route-stop:is([data-passed], [aria-current])::before {
+	border-top: 1.5px solid var(--color-primary);
+}
+.route-dot {
+	width: 0.5rem;
+	height: 0.5rem;
+	border: 1.5px solid var(--color-input);
+	border-radius: 50%;
+}
+.route-stop:is([data-passed], :hover) .route-dot {
+	border-color: var(--color-primary);
+	background: var(--color-primary);
+}
+.route-stop[aria-current] .route-dot {
+	border-color: var(--color-primary);
+	background: var(--color-primary);
+	outline: 1.5px solid var(--color-primary);
+	outline-offset: 2.5px;
+}
+
+.route-stop:focus-visible::after {
+	content: attr(title);
+	position: absolute;
+	bottom: calc(100% + 0.75rem);
+	border-radius: 0.5rem;
+	background: var(--color-inverse);
+	padding: 0.25rem 0.75rem;
+	color: var(--color-inverse-foreground);
+	font-size: 0.875rem;
+	white-space: nowrap;
+}
+
+/* Below the route's width, a line under the header shows how far down the page the reader is. */
+.page-progress {
+	position: absolute;
+	inset: auto 0 -1px;
+	height: 2px;
+	transform: scaleX(0);
+	transform-origin: 0 50%;
+	background: var(--color-primary);
+}
+@keyframes grow-x {
+	to {
+		transform: scaleX(1);
+	}
+}
+
+@keyframes rise-in {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	@supports (animation-timeline: view()) {
+		.reveal {
+			animation: rise-in linear both;
+			animation-timeline: view();
+			animation-range: entry 0% entry 60%;
+		}
+		.page-progress {
+			animation: grow-x linear both;
+			animation-timeline: scroll(root);
+		}
+	}
+}

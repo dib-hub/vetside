@@ -17,8 +17,8 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Vetside",
-  description: "Vetside owner app and clinic console.",
+  title: "PetVet",
+  description: "PetVet owner app and clinic console.",
   icons: { icon: icon.src },
 };
 

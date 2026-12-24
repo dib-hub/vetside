@@ -15,7 +15,7 @@ Calm and clinical like the best health brands, warm like the best pet brands. On
 
 - `packages/ui/brand/mark.svg`: a round stamp with a dashed inner ring and a V that is also a tick. It draws in `currentColor`, so set its colour with a text role: `text-primary` on light surfaces, `text-inverse-foreground` or `text-highlight` on `bg-inverse`.
 - `packages/ui/brand/mark-solid.svg`: the filled form for favicons, app icons and any size under 24px. It is an asset file, so it carries its own colour values.
-- The wordmark is live text: "Vetside" in `font-display`, weight 500, tracking -0.01em, beside the mark with a gap of half the mark's width. Never redraw, stretch, outline or recolour either one. Minimum mark size 20px; clear space of half its width on every side.
+- The wordmark is live text: "PetVet" in `font-display`, weight 500, tracking -0.01em, beside the mark with a gap of half the mark's width. Never redraw, stretch, outline or recolour either one. Minimum mark size 20px; clear space of half its width on every side.
 
 ### The stamp
 
