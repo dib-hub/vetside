@@ -8,12 +8,10 @@ import { useEffect, useRef, useState } from "react";
 import { FieldError, TextField } from "@/components/shared/form-fields";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { findPatients } from "@/lib/actions/clinic/quick-search";
 import { formatPhone } from "@/lib/clinic/phone";
 import { cn } from "@/lib/utils";
 import type { NavScreen } from "./console-nav";
-
-const TYPING_PAUSE_MS = 150;
+import { usePatientSearch } from "./use-patient-search";
 
 /** Holds the one search window, which the sidebar, the small-screen bar and Ctrl+K or Cmd+K open. */
 export function QuickSearchProvider({ children }: { children: React.ReactNode }) {
@@ -83,40 +81,19 @@ export function QuickSearchWindow({ screens }: { screens: NavScreen[] }) {
   );
 }
 
-type Found = Awaited<ReturnType<typeof findPatients>> & { query: string };
-
 function SearchForm({ screens }: { screens: NavScreen[] }) {
   const t = useTranslations();
   const area = useRef<HTMLFormElement>(null);
   const [text, setText] = useState("");
-  const [found, setFound] = useState<Found | null>(null);
   // Enter pressed before the results came: open the first one when they do.
   const [isWaiting, setIsWaiting] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-
-  const query = text.trim();
-  const isSearching = query !== "" && found?.query !== query;
-  const hasFailed = !isSearching && query !== "" && found?.ok === false;
+  const { query, isSearching, hasFailed, patients, total, retry } = usePatientSearch(text);
   const openFirst = () => area.current?.querySelector("a")?.click();
-
-  useEffect(() => {
-    if (query === "") return;
-    let isCurrent = true;
-    const timer = setTimeout(async () => {
-      const result = await findPatients(query).catch(() => ({ ok: false, error: "failed" }) as const);
-      if (isCurrent) setFound({ ...result, query });
-    }, TYPING_PAUSE_MS);
-    return () => {
-      isCurrent = false;
-      clearTimeout(timer);
-    };
-  }, [query, attempt]);
 
   useEffect(() => {
     if (isWaiting && !isSearching) openFirst();
   }, [isWaiting, isSearching]);
 
-  const { patients, total } = query !== "" && found?.ok ? found.data : { patients: [], total: 0 };
   const shownScreens = screens.filter(({ key }) =>
     t(`console.screens.${key}`).toLowerCase().includes(query.toLowerCase()),
   );
@@ -142,8 +119,7 @@ function SearchForm({ screens }: { screens: NavScreen[] }) {
         event.preventDefault();
         if (isSearching) setIsWaiting(true);
         else if (hasFailed) {
-          setFound(null);
-          setAttempt(attempt + 1);
+          retry();
           // The button that was pressed goes with the error.
           area.current?.querySelector("input")?.focus();
         } else openFirst();
@@ -175,7 +151,7 @@ function SearchForm({ screens }: { screens: NavScreen[] }) {
           </Button>
         </div>
       )}
-      {!isSearching && query !== "" && found?.ok && count === 0 && (
+      {!isSearching && !hasFailed && query !== "" && count === 0 && (
         <p className="px-3 text-sm wrap-anywhere">{t("quickSearch.empty", { query })}</p>
       )}
 

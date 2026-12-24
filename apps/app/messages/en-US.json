@@ -194,7 +194,8 @@
       "billing": "Plan and billing",
       "onboarding": "Clinic setup",
       "publish": "Publish your clinic page",
-      "patient": "Patient"
+      "patient": "Patient",
+      "weekly-hours": "Weekly hours"
     },
     "noAccess": {
       "title": "Your role can’t open {screen}",
@@ -254,7 +255,8 @@
       "ownerTime": "{time} for the owner",
       "checkIn": "Check in",
       "checkInLabel": "Check in {pet}",
-      "checkedIn": "{pet} is checked in and in the waiting room."
+      "checkedIn": "{pet} is checked in and in the waiting room.",
+      "noShow": "{pet} is marked as a no-show."
     },
     "noVisits": {
       "title": "No visits today",
@@ -341,7 +343,18 @@
       "image": "Choose a PNG, JPEG or WebP image of 20 MB or less.",
       "column": "Choose the column that holds this. If your file has none, add it and choose the file again.",
       "contactColumn": "Choose a column for the email, the phone or both.",
-      "sameColumn": "This column is already used for something else."
+      "sameColumn": "This column is already used for something else.",
+      "endTime": "Enter a start time and a later end time.",
+      "sameHours": "These hours overlap with others on this day.",
+      "daysAhead": "Enter 1 to 365 days.",
+      "patient": "Find the patient and choose them from the list.",
+      "service": "Choose a service.",
+      "vet": "Choose a vet.",
+      "date": "Enter a date.",
+      "time": "Choose a time.",
+      "samePlace": "The visit is already at this time. Choose another one.",
+      "reason": "Enter the reason for the visit.",
+      "lastDay": "The last day cannot be before the first day."
     },
     "profile": {
       "logo": "Logo",
@@ -909,5 +922,163 @@
     "empty": "Nothing matches “{query}”. Try another spelling or the owner’s phone number.",
     "failed": "The search did not work. Check your connection.",
     "allMatches": "See all {count, number} matching patients"
+  },
+  "calendar": {
+    "view": "View",
+    "views": {
+      "day": "Day",
+      "week": "Week"
+    },
+    "previous": {
+      "day": "Previous day",
+      "week": "Previous week"
+    },
+    "next": {
+      "day": "Next day",
+      "week": "Next week"
+    },
+    "today": "Today",
+    "goTo": "Go to date",
+    "vet": "Vet",
+    "allVets": "All vets",
+    "summary": "{count, plural, =0 {No visits} one {# visit} other {# visits}}. Times are in {zone}.",
+    "weekPeriod": "{from} to {to}",
+    "legend": "Colors",
+    "offHours": "Not working",
+    "blocked": "Blocked",
+    "allDay": "All day",
+    "noVisits": "No visits.",
+    "notWorking": "Not working.",
+    "range": "{from} to {until}",
+    "until": "to {time}",
+    "visitDetails": "until {until}, {mode}, {status}",
+    "weeklyHours": "Weekly hours",
+    "book": "Book a visit",
+    "bookAbout": "Only free times are listed. This demo sends the owner no email.",
+    "blockTime": "Block time",
+    "blockAbout": "No new visits can be booked in this time.",
+    "blockedAbout": "{vet}, {range}",
+    "moveTitle": "Move {pet}’s visit",
+    "moveAbout": "This demo sends {owner} no email about the new time.",
+    "noVets": {
+      "title": "No vets yet",
+      "body": "The calendar shows one column for each vet on your staff list.",
+      "action": "Add a vet"
+    },
+    "notice": {
+      "booked": "{pet} is booked with {vet} for {time}.",
+      "moved": "{pet} is moved to {time} with {vet}.",
+      "cancelled": "{pet}’s visit is cancelled, and the time is free again.",
+      "no_show": "{pet} is marked as a no-show.",
+      "blocked": "The time is blocked.",
+      "unblocked": "The block is removed."
+    },
+    "visit": {
+      "time": "Time",
+      "ownerTime": "Owner’s time",
+      "service": "Service",
+      "mode": "Visit type",
+      "vet": "Vet",
+      "location": "Location",
+      "owner": "Owner",
+      "reason": "Reason",
+      "openPatient": "Open the patient record",
+      "move": "Move visit"
+    },
+    "unblock": {
+      "open": "Open this time again",
+      "title": "Open this time again?",
+      "body": "New visits can be booked in it from now on.",
+      "keep": "Keep it blocked",
+      "confirm": "Open again"
+    },
+    "form": {
+      "patient": "Patient",
+      "changePatient": "Change",
+      "noPatient": "No patient matches “{query}”. Check the spelling, or try the owner’s phone number.",
+      "morePatients": "Showing {shown, number} of {total, number}. Type more to narrow it down.",
+      "service": "Service",
+      "serviceOption": "{name}, {mode}, {minutes, number} min",
+      "vet": "Vet",
+      "date": "Date",
+      "time": "Time",
+      "timeHint": "Choose a service, a vet and a date first.",
+      "timeAt": "{time}, {location}",
+      "at": "At {location}.",
+      "ownerTime": "{time} for the owner.",
+      "notFree": "{time} is not free on this day. Choose another time.",
+      "fullDay": "This vet has no free time on this day.",
+      "noFreeDay": "This vet has no free time in the {days, number} days after this date. Choose another vet or date.",
+      "nextFreeDay": "Go to {date}",
+      "reason": "Reason for the visit",
+      "book": "Book visit",
+      "move": "Move visit"
+    },
+    "block": {
+      "vet": "Vet",
+      "firstDay": "First day",
+      "lastDay": "Last day",
+      "allDay": "All day",
+      "from": "From",
+      "to": "Until",
+      "reason": "Reason",
+      "reasonHint": "Shown to staff only.",
+      "inTheWay": "{count, plural, one {# visit is} other {# visits are}} already booked in this time. {count, plural, one {It stays booked until it is} other {They stay booked until they are}} moved or cancelled.",
+      "save": "Block time"
+    }
+  },
+  "endVisit": {
+    "cancelled": {
+      "open": "Cancel visit",
+      "title": "Cancel {pet}’s visit?",
+      "body": "The time is free for others at once. This demo sends the owner no email.",
+      "keep": "Keep the visit",
+      "confirm": "Cancel visit"
+    },
+    "no_show": {
+      "open": "Mark no-show",
+      "title": "Mark {pet} as a no-show?",
+      "body": "The owner did not come within 10 minutes.",
+      "keep": "Not yet",
+      "confirm": "Mark no-show"
+    },
+    "refund": {
+      "full": "If {owner} has paid, your cancellation rule gives back the full {price}.",
+      "part": "If {owner} has paid, your cancellation rule gives back {refund} of {price}.",
+      "none": "If {owner} has paid, your cancellation rule gives back nothing of the {price}.",
+      "notPaid": "Nothing is refunded, because owners pay after the visit."
+    }
+  },
+  "availability": {
+    "about": "When each vet can be booked. The same hours repeat every week; use “Block time” in the calendar for days off. Visits that are already booked stay as they are.",
+    "back": "Back to the calendar",
+    "unsaved": {
+      "title": "Leave these hours unsaved?",
+      "body": "Your changes to the hours of {vet} are not saved yet.",
+      "keep": "Keep editing",
+      "discard": "Discard changes"
+    },
+    "dayOff": "Not working.",
+    "item": "{day}, hours {number, number}",
+    "from": "From",
+    "to": "Until",
+    "mode": "Visit type",
+    "modes": {
+      "any": "Any visit",
+      "video": "Video only",
+      "in_person": "In clinic only"
+    },
+    "location": "Location",
+    "add": "Add hours",
+    "addTo": "Add hours on {day}",
+    "remove": "Remove hours {number, number} on {day}",
+    "limits": {
+      "title": "Online booking",
+      "about": "Limits for owners who book online. Staff can book any free time.",
+      "notice": "Shortest notice",
+      "noticeHint": "Hours between booking and the visit.",
+      "ahead": "Farthest ahead",
+      "aheadHint": "Days from today."
+    }
   }
 }

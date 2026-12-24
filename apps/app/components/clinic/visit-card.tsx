@@ -5,6 +5,8 @@ import { INTAKE_TONE, OWNER_SUMMARY_TONE, StatusBadge, VISIT_TONE } from "@/comp
 import { Button } from "@/components/ui/button";
 import type { Visit } from "@/lib/clinic/data";
 
+export const MODE_ICON = { video: VideoIcon, in_person: BuildingIcon };
+
 export const visitLinkId = (visitId: string) => `visit-${visitId}`;
 
 export function VisitCard({
@@ -12,16 +14,18 @@ export function VisitCard({
   vetName,
   timeZone,
   onCheckIn,
+  noShowButton,
 }: {
   visit: Visit;
   vetName: string;
   timeZone: string;
   onCheckIn?: () => void;
+  noShowButton?: React.ReactNode;
 }) {
   const t = useTranslations();
   const format = useFormatter();
   const isVideo = visit.mode === "video";
-  const ModeIcon = isVideo ? VideoIcon : BuildingIcon;
+  const ModeIcon = MODE_ICON[visit.mode];
   const startTime = (zone: string) =>
     format.dateTime(new Date(visit.startsAt), {
       hour: "numeric",
@@ -77,6 +81,7 @@ export function VisitCard({
           {t("today.board.checkIn")}
         </Button>
       )}
+      {noShowButton}
     </article>
   );
 }

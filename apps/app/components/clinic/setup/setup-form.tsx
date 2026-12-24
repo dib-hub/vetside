@@ -38,10 +38,16 @@ export function useListError<Input extends FieldValues, Output>(form: Form<Input
 export function SetupForm<Input extends FieldValues, Output>({
   form,
   step,
+  onSave,
+  isSecondary = false,
   children,
 }: {
   form: Form<Input, Output>;
   step?: SetupStepKey;
+  /** For values that another screen in this tab shows. */
+  onSave?: (values: Output) => void;
+  /** For the second form on a screen, which has one primary button. */
+  isSecondary?: boolean;
   children: React.ReactNode;
 }) {
   const t = useTranslations("setup");
@@ -50,7 +56,8 @@ export function SetupForm<Input extends FieldValues, Output>({
   const { isDirty, errors } = form.formState;
 
   // shortcut: keeps the changes in this tab only, call the form's save action when the backend exists.
-  function keepChanges() {
+  function keepChanges(values: Output) {
+    onSave?.(values);
     // Without keepValues the form reads ticks and choices back from the page one by one, and loses new ones.
     form.reset(form.getValues(), { keepValues: true });
     setWasSaved(true);
@@ -62,7 +69,9 @@ export function SetupForm<Input extends FieldValues, Output>({
     <form noValidate method="post" onSubmit={form.handleSubmit(keepChanges)} className="flex flex-col gap-8">
       {children}
       <div className="flex flex-wrap items-center gap-4 border-t border-border pt-6">
-        <Button type="submit">{t(onboarding ? "saveAndContinue" : "save")}</Button>
+        <Button type="submit" variant={isSecondary ? "outline" : "default"}>
+          {t(onboarding ? "saveAndContinue" : "save")}
+        </Button>
         <p role="status" className="text-sm">
           {wasSaved && !isDirty && t("saved")}
         </p>

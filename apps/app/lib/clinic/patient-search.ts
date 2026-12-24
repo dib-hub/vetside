@@ -1,12 +1,13 @@
 import type { Patient } from "./data";
 
 export type PatientSummary = Pick<Patient, "id" | "name" | "species" | "breed" | "microchip" | "deceasedOn"> & {
-  owner: Pick<Patient["owner"], "fullName" | "phone">;
+  owner: Pick<Patient["owner"], "fullName" | "phone" | "timezone">;
 };
 
 /** What a list needs, so contact details and consents are not sent with it. */
 export function toSummary({ id, name, species, breed, microchip, deceasedOn, owner }: Patient): PatientSummary {
-  return { id, name, species, breed, microchip, deceasedOn, owner: { fullName: owner.fullName, phone: owner.phone } };
+  const { fullName, phone, timezone } = owner;
+  return { id, name, species, breed, microchip, deceasedOn, owner: { fullName, phone, timezone } };
 }
 
 const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();

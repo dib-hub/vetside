@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { can } from "@/lib/auth/roles";
 import { getStaff } from "@/lib/auth/session";
 import { BOARD_COLUMNS } from "@/lib/clinic/board";
-import { getClinic, getStaffMembers, getTodayMetrics, getTodayVisits, type TodayMetrics } from "@/lib/clinic/data";
+import { getClinic, getServices, getTodayMetrics, getTodayVisits, getVets, type TodayMetrics } from "@/lib/clinic/data";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("console.screens");
@@ -26,12 +26,13 @@ export default function TodayPage() {
 }
 
 async function Today() {
-  const [t, format, viewer, clinic, staff, visits, metrics] = await Promise.all([
+  const [t, format, viewer, clinic, services, vets, visits, metrics] = await Promise.all([
     getTranslations(),
     getFormatter(),
     getStaff(),
     getClinic(),
-    getStaffMembers(),
+    getServices(),
+    getVets(),
     getTodayVisits(),
     getTodayMetrics(),
   ]);
@@ -103,10 +104,11 @@ async function Today() {
 
       <TodayBoard
         visits={visits}
-        vets={staff.filter((member) => member.role === "vet").map(({ id, fullName }) => ({ id, name: fullName }))}
-        locations={clinic.locations}
-        timeZone={clinic.timezone}
+        vets={vets}
+        services={services}
+        clinic={{ now: clinic.now, timezone: clinic.timezone, locations: clinic.locations, settings: clinic.settings }}
         canCheckIn={can(viewer.role, "visits.check_in")}
+        canNoShow={can(viewer.role, "visits.no_show")}
       />
     </div>
   );

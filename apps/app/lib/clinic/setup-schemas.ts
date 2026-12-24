@@ -78,6 +78,7 @@ export const locationsSchema = z.object({
 });
 
 export const SERVICE_MODES = ["video", "in_person"] as const;
+export const AVAILABILITY_MODES = ["any", ...SERVICE_MODES] as const;
 
 export const servicesSchema = z.object({
   services: z
@@ -184,3 +185,67 @@ const templateText = (max: number, key: SetupError) =>
   text(max, key).refine(hasOnlyKnownFields, errorKey("templateField"));
 
 export const templateSchema = z.object({ subject: templateText(150, "subject"), body: templateText(2000, "body") });
+
+/** A day the clinic can plan for. A year that is half typed, such as 0202, is not one. */
+export const daySchema = z.iso.date(errorKey("date")).startsWith("20", errorKey("date"));
+
+const isLater = (from: string, to: string) => from !== "" && to !== "" && from < to;
+
+export const availabilitySchema = z.object({
+  /** Monday first. */
+  days: z
+    .array(
+      z.object({
+        hours: z
+          .array(
+            z
+              .object({
+                id: z.uuid(),
+                from: z.string(),
+                to: z.string(),
+                mode: z.enum(AVAILABILITY_MODES),
+                locationId: z.uuid(errorKey("noLocations")),
+              })
+              .refine(({ from, to }) => isLater(from, to), { path: ["to"], error: errorKey("endTime") }),
+          )
+          .superRefine((hours, ctx) => {
+            hours.forEach(({ from, to }, index) => {
+              if (hours.slice(0, index).some((other) => from < other.to && other.from < to)) {
+                ctx.addIssue({ code: "custom", path: [index, "from"], message: errorKey("sameHours") });
+              }
+            });
+          }),
+      }),
+    )
+    .length(7),
+});
+
+export const bookingLimitsSchema = z.object({
+  minNoticeHours: wholeNumber(0, 168, "cutoff"),
+  maxDaysAhead: wholeNumber(1, 365, "daysAhead"),
+});
+
+export const bookingSchema = z.object({
+  patientId: z.uuid(errorKey("patient")),
+  serviceId: z.uuid(errorKey("service")),
+  vetId: z.uuid(errorKey("vet")),
+  date: daySchema,
+  time: z.string().min(1, errorKey("time")),
+  reason: text(2000, "reason"),
+});
+
+export const blockTimeSchema = z
+  .object({
+    vetId: z.uuid(errorKey("vet")),
+    firstDay: daySchema,
+    lastDay: daySchema,
+    isAllDay: z.boolean(),
+    from: z.string(),
+    to: z.string(),
+    reason: z.string().trim().max(200, errorKey("tooLong")),
+  })
+  .refine(({ firstDay, lastDay }) => firstDay <= lastDay, { path: ["lastDay"], error: errorKey("lastDay") })
+  .refine(({ isAllDay, firstDay, lastDay, from, to }) => isAllDay || isLater(`${firstDay} ${from}`, `${lastDay} ${to}`), {
+    path: ["to"],
+    error: errorKey("endTime"),
+  });

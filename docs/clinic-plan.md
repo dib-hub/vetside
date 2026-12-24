@@ -12,7 +12,7 @@ Source: [build-spec.pdf](build-spec.pdf), mainly pages 1 to 3 and 5. Where this 
 | 1. Access | Console layout, role-based screens, sign-in screens | Done, except the clinic switcher |
 | 2. Clinic setup | Onboarding, settings, staff | Done |
 | 3. Patients | Patient list, patient record, CSV import, rules | Done |
-| 4. Schedule | Today, calendar, availability | Today done |
+| 4. Schedule | Today, calendar, weekly hours | Done |
 | 5. Intake and visits | Intake queue, visit workspace, owner summary | |
 | 6. Video and payments | Video room, charges, refunds | |
 | 7. Continuity of care | VCPR tracker, estimates, follow-ups, referrals | |
@@ -75,18 +75,18 @@ apps/app/
         layout.tsx  error.tsx
         page.tsx                  Today
         [...path]/                "not built yet" page for planned screens
-        calendar/  intake/  patients/  patients/[id]/  vcpr/  visits/[id]/
+        calendar/  calendar/availability/  intake/  patients/  patients/[id]/  vcpr/  visits/[id]/
         follow-ups/  referrals/  reminders/  messages/  reports/
         settings/                 settings/[section], settings/staff/[id], settings/templates/[id]
       (focus)/                    no sidebar: onboarding/[step], visits/[id]/room
   components/
     ui/                           shadcn, trimmed to the design system
-    clinic/                       console only; setup/ holds the forms that settings and onboarding share
+    clinic/                       console only; calendar/ holds the schedule, setup/ the forms that settings and onboarding share
     shared/                       used by console and owner app; auth/ holds the sign-in forms
   data/clinic/                    dummy JSON
   lib/
     auth/                         roles.ts, session.ts, idle.ts, schemas.ts
-    clinic/                       data.ts, screens.ts, board.ts; setup.ts (sections and steps), setup-schemas.ts (one per form)
+    clinic/                       data.ts, screens.ts, board.ts, schedule.ts; setup.ts (sections and steps), setup-schemas.ts (one per form)
     actions/                      auth/, clinic/
   messages/                       en-US.json
   tests/e2e/
@@ -153,13 +153,22 @@ Settled while building:
 
 ## Phase 4. Schedule
 
-Data: `visits.json` (exists; add more days), `availability.json`
+Data: `visits.json` (two weeks around the demo's "now"), `availability.json`, `time-off.json`. Nala was booked for 8:15 AM today and never came, so a vet can mark the no-show. Dr. Patel is away on Friday, January 22.
 
 - [x] Today: key numbers, needs-attention links, five-column board, vet and location filters, check-in
-- [ ] Mark a no-show from the board
-- [ ] Calendar: day and week per vet, coloured by mode and also labelled
-- [ ] Availability editor and block time
-- [ ] Book, reschedule and cancel; dragging also has a button and keyboard way
+- [x] Mark a no-show, from the board or the calendar
+- [x] Calendar: day and week per vet, coloured by mode and also labelled; a list on phones
+- [x] Weekly hours for each vet, block time, and the limits for online booking
+- [x] Book, move and cancel; dragging also has a button and keyboard way
+
+Settled while building:
+
+- Free times are the vet's hours minus other visits with their buffers and minus blocked time, in steps of 15 minutes. `lib/clinic/schedule.ts` works them out and has no I/O, so the owner's slot picker can use it too.
+- Dragging a visit opens the move form with the new time filled in. Nothing moves, and no owner hears about it, before someone presses "Move visit".
+- Cancelling and marking a no-show first say what the owner gets back by the clinic's cancellation rule. No money moves before Phase 6.
+- Blocking time never cancels visits. The form says how many are in the way.
+- Only a vet marks a no-show, as spec page 6 says. A vet blocks only their own time; front desk and clinic admins block anyone's and edit the weekly hours.
+- Booking does not check the rules, the vet's licenses or the species they treat. That comes with the rules engine and the decision card in Phase 5.
 
 ## Phase 5. Intake and visits
 
@@ -228,6 +237,9 @@ Data: `reports.json`, `subscription.json`
 | 8 | Arizona: page 7 says 14 days' supply and 1 refill. The law we link to (A.R.S. § 32-2240.03, read December 24, 2026) now allows 30 days and one 30-day renewal for most medicines. | 14 days and 1 refill, as the spec says | Before the rules engine |
 | 9 | Antimicrobials: California and Arizona both stop at 14 days after a video exam, without a refill. No rule key can hold that. | Not shown; the rules page says the law can say more | Before the rules engine |
 | 10 | Page 7 gives most states one or two rules and treats every missing one as the strictest answer. Read literally, California allows a video VCPR, yet "exam before telemedicine" is missing and so blocks it. Which missing keys may be ignored? | Literally: the rules page shows the strictest answer | Before the rules engine |
+| 11 | Do the shortest notice and "how far ahead" also hold for staff? Page 5 puts them on the calendar without saying. | No: they limit owners who book online, and staff can book any free time | Before the owner app |
+| 12 | How does an owner pay when staff book the visit? The spec only describes the owner's own booking. | The visit is booked at once; payment is settled in Phase 6 | Phase 6 |
+| 13 | Does the owner lose the deposit when the clinic itself cancels late? The spec has one rule for both. | Yes, by the same rule; staff can refund the rest in Phase 6 | Phase 6 |
 
 ## Left for the backend
 
@@ -235,7 +247,7 @@ Not in this plan. Each screen above needs these before real use.
 
 - **Data and access:** Supabase tables, row-level security per role, sign-in with 2FA (including the `/auth/callback` page the email link opens), an idle lock the server enforces too, staff invites, audit log rows for every important write.
 - **Rules engine:** `decide(input, rules)` in `packages/core`, seeded with the verified rows on spec page 7, one test per row.
-- **Schedule:** slot calculation, double-booking protection, live updates on Today.
+- **Schedule:** checking again on the server that a time is free, double-booking protection, telling owners about a new time, live updates on Today.
 - **Integrations:** Stripe Connect, charges and webhooks; Daily rooms and webhooks; Gemini tasks with personal details removed; Resend emails.
 - **Scheduled jobs:** AI queue, notifications, expired holds and links, nightly VCPR check.
 - **Files:** a short-lived link from a record item to the page it was read from.
@@ -248,6 +260,7 @@ The spec describes these but gives them nowhere to be stored:
 - `clinic_locations` and `templates`: a name.
 - `clinics`: `plan_status`. Logo, phone, email, ER partner, booking limits, currency, refund rule and "page published" can go in `settings`.
 - `visits`: location, which the Today filter uses.
+- `availability`: `mode` needs a value for hours that take both kinds of visit; we use `any`.
 - `record_items`: the last day of a medicine, and when the owner confirmed an item. `rules`: the name of the source.
 - `follow_ups`: linked visit, close reason, call log.
 - `threads`: assigned staff member. Saved replies can be a kind of `templates`.

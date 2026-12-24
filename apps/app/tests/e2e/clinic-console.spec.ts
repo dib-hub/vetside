@@ -121,7 +121,7 @@ for (const width of [1280, 768, 375]) {
       await page.getByRole("button", { name: "Open menu" }).click();
       const menu = page.getByRole("dialog");
       await menu.getByRole("link", { name: "Calendar" }).click();
-      await expect(page.getByRole("heading", { name: "Calendar is not built yet" })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: "Calendar" })).toBeVisible();
       await expect(menu).toHaveCount(0);
     }
   });

@@ -109,6 +109,8 @@
     ],
     "erPartner": null,
     "pagePublished": false,
-    "rulesReviewedOn": null
+    "rulesReviewedOn": null,
+    "minNoticeHours": 2,
+    "maxDaysAhead": 60
   }
 }

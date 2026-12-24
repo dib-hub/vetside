@@ -6,44 +6,56 @@ import { useEffect, useState } from "react";
 import { StateMessage } from "@/components/shared/state-message";
 import { Button } from "@/components/ui/button";
 import { BOARD_COLUMNS, boardColumn } from "@/lib/clinic/board";
-import type { Visit } from "@/lib/clinic/data";
+import type { Clinic, Service, Visit } from "@/lib/clinic/data";
+import { dateInZone } from "@/lib/clinic/dates";
+import { canMarkNoShow } from "@/lib/clinic/schedule";
+import { EndVisitButton } from "./end-visit-button";
 import { Filter, type Option, useUrlFilters } from "./filter";
+import { useVisits } from "./schedule-context";
 import { VisitCard, visitLinkId } from "./visit-card";
 
 const VET_FILTER_ID = "filter-vet";
 
 export function TodayBoard({
-  visits,
+  visits: savedVisits,
   vets,
-  locations,
-  timeZone,
+  services,
+  clinic,
   canCheckIn,
+  canNoShow,
 }: {
   visits: Visit[];
   vets: Option[];
-  locations: Option[];
-  timeZone: string;
+  services: Service[];
+  clinic: Pick<Clinic, "now" | "timezone" | "locations" | "settings">;
   canCheckIn: boolean;
+  canNoShow: boolean;
 }) {
   const t = useTranslations("today");
   const [filters, setFilters] = useUrlFilters();
-  // shortcut: check-ins live in this tab only, replace with the check-in action when the backend exists.
-  const [checkedIn, setCheckedIn] = useState<Visit[]>([]);
-  const lastCheckedIn = checkedIn.at(-1);
+  const { now, timezone, locations } = clinic;
+  const [visits, saveVisit] = useVisits(savedVisits);
+  const [moved, setMoved] = useState<Visit | null>(null);
 
   // The button that was clicked disappears with the move, so focus follows the card to its new column.
   useEffect(() => {
-    if (lastCheckedIn) document.getElementById(visitLinkId(lastCheckedIn.id))?.focus();
-  }, [lastCheckedIn]);
+    if (moved) document.getElementById(visitLinkId(moved.id))?.focus();
+  }, [moved]);
+
+  function setStatus(visit: Visit, status: "checked_in" | "no_show") {
+    saveVisit({ ...visit, status });
+    setMoved({ ...visit, status });
+  }
 
   const vetId = vets.find((vet) => vet.id === filters.get("vet"))?.id ?? "";
   const locationId = locations.find((location) => location.id === filters.get("location"))?.id ?? "";
 
   const isFiltered = Boolean(vetId || locationId);
 
-  const boardVisits = visits
-    .map((visit) => (checkedIn.some(({ id }) => id === visit.id) ? { ...visit, status: "checked_in" as const } : visit))
-    .filter((visit) => boardColumn(visit) !== null);
+  const today = dateInZone(now, timezone);
+  const boardVisits = visits.filter(
+    (visit) => dateInZone(visit.startsAt, timezone) === today && boardColumn(visit) !== null,
+  );
   const shown = boardVisits.filter(
     (visit) => (!vetId || visit.vetId === vetId) && (!locationId || visit.locationId === locationId),
   );
@@ -90,7 +102,7 @@ export function TodayBoard({
       </div>
 
       <p role="status" className="sr-only">
-        {lastCheckedIn && t("board.checkedIn", { pet: lastCheckedIn.pet.name })}
+        {moved && t(moved.status === "no_show" ? "board.noShow" : "board.checkedIn", { pet: moved.pet.name })}
       </p>
 
       {shown.length === 0 ? (
@@ -123,11 +135,23 @@ export function TodayBoard({
                         <VisitCard
                           visit={visit}
                           vetName={vets.find((vet) => vet.id === visit.vetId)?.name ?? ""}
-                          timeZone={timeZone}
+                          timeZone={timezone}
                           onCheckIn={
                             canCheckIn && visit.status === "booked" && visit.mode === "in_person"
-                              ? () => setCheckedIn((previous) => [...previous, visit])
+                              ? () => setStatus(visit, "checked_in")
                               : undefined
+                          }
+                          noShowButton={
+                            canNoShow &&
+                            canMarkNoShow(visit, now) && (
+                              <EndVisitButton
+                                visit={visit}
+                                as="no_show"
+                                services={services}
+                                clinic={clinic}
+                                onConfirm={() => setStatus(visit, "no_show")}
+                              />
+                            )
                           }
                         />
                       </li>

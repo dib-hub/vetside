@@ -3,7 +3,7 @@ import type { Capability } from "@/lib/auth/roles";
 // Sidebar order. `phase` is where docs/clinic-plan.md builds the screen; remove it when the screen exists.
 export const SCREENS = [
   { key: "today", href: "/clinic", capability: "today.view" },
-  { key: "calendar", href: "/clinic/calendar", capability: "calendar.view", phase: 4 },
+  { key: "calendar", href: "/clinic/calendar", capability: "calendar.view" },
   { key: "intake", href: "/clinic/intake", capability: "intake.view", phase: 5 },
   { key: "patients", href: "/clinic/patients", capability: "patients.view" },
   { key: "vcpr", href: "/clinic/vcpr", capability: "vcpr.view", phase: 7 },

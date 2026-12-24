@@ -10,7 +10,7 @@ export type Option = { id: string; name: string };
 export function useUrlFilters() {
   const searchParams = useSearchParams();
 
-  function setFilters(next: Record<string, string>) {
+  function setFilters(next: Partial<Record<string, string>>) {
     // Not `searchParams`: it lags behind, and a second quick change would drop the first.
     const params = new URLSearchParams(window.location.search);
     for (const [name, value] of Object.entries(next)) {
@@ -52,7 +52,8 @@ export function Filter({
 }: {
   id: string;
   label: string;
-  allLabel: string;
+  /** Leave out when one option must be chosen. */
+  allLabel?: string;
   options: Option[];
   value: string;
   onChange: (value: string) => void;
@@ -63,7 +64,7 @@ export function Filter({
         {label}
       </label>
       <NativeSelect id={id} value={value} onChange={(event) => onChange(event.target.value)}>
-        <option value="">{allLabel}</option>
+        {allLabel && <option value="">{allLabel}</option>}
         {options.map((option) => (
           <option key={option.id} value={option.id}>
             {option.name}

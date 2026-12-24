@@ -142,7 +142,7 @@ test("signing out closes the console, also through the Back button", async ({ pa
   await signInAs(page, "clinic_admin");
   await page.goto("/clinic");
   await page.getByRole("link", { name: "Calendar" }).click();
-  await expect(heading(page, "Calendar is not built yet")).toBeVisible();
+  await expect(heading(page, "Calendar")).toBeVisible();
   await page.getByRole("button", { name: /^Account:/ }).click();
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(heading(page, "Sign in")).toBeVisible();

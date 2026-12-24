@@ -29,9 +29,7 @@ export function ItemList({
   onRemove: (index: number) => void;
   children: (index: number) => React.ReactNode;
 }) {
-  const t = useTranslations("common");
   const addButton = useRef<HTMLButtonElement>(null);
-  const wasRemoved = useRef(false);
   return (
     <div className="flex flex-col items-start gap-4">
       {items.length === 0 && <p className="text-sm text-muted-foreground">{emptyText}</p>}
@@ -42,37 +40,12 @@ export function ItemList({
             <p aria-hidden className="font-medium">
               {title(index + 1)}
             </p>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="outline" size="icon" type="button" aria-label={removeLabel(index + 1)}>
-                  <Trash2Icon aria-hidden strokeWidth={1.5} />
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent
-                title={t("confirmRemove.title", { item: title(index + 1) })}
-                body={t("confirmRemove.body")}
-                cancelLabel={t("confirmRemove.cancel")}
-                confirm={
-                  <Button
-                    variant="destructive"
-                    onClick={() => {
-                      wasRemoved.current = true;
-                      onRemove(index);
-                    }}
-                  >
-                    <Trash2Icon aria-hidden strokeWidth={1.5} />
-                    {t("remove")}
-                  </Button>
-                }
-                onCloseAutoFocus={(event) => {
-                  // The button that opened this is gone with the item.
-                  if (!wasRemoved.current) return;
-                  wasRemoved.current = false;
-                  event.preventDefault();
-                  addButton.current?.focus();
-                }}
-              />
-            </AlertDialog>
+            <RemoveButton
+              item={title(index + 1)}
+              label={removeLabel(index + 1)}
+              addButton={addButton}
+              onRemove={() => onRemove(index)}
+            />
           </div>
           {children(index)}
         </fieldset>
@@ -83,5 +56,53 @@ export function ItemList({
       </Button>
       {items.length === 0 && error && <FieldError>{error}</FieldError>}
     </div>
+  );
+}
+
+/** Removes one item of a list after asking. The focus then goes to the button that adds one. */
+export function RemoveButton({
+  item,
+  label,
+  addButton,
+  onRemove,
+}: {
+  item: string;
+  label: string;
+  addButton: React.RefObject<HTMLButtonElement | null>;
+  onRemove: () => void;
+}) {
+  const t = useTranslations("common");
+  const wasRemoved = useRef(false);
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button variant="outline" size="icon" type="button" aria-label={label}>
+          <Trash2Icon aria-hidden strokeWidth={1.5} />
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent
+        title={t("confirmRemove.title", { item })}
+        body={t("confirmRemove.body")}
+        cancelLabel={t("confirmRemove.cancel")}
+        confirm={
+          <Button
+            variant="destructive"
+            onClick={() => {
+              wasRemoved.current = true;
+              onRemove();
+            }}
+          >
+            <Trash2Icon aria-hidden strokeWidth={1.5} />
+            {t("remove")}
+          </Button>
+        }
+        onCloseAutoFocus={(event) => {
+          // The button that opened this is gone with the item.
+          if (!wasRemoved.current) return;
+          event.preventDefault();
+          addButton.current?.focus();
+        }}
+      />
+    </AlertDialog>
   );
 }

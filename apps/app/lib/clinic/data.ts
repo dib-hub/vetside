@@ -1,6 +1,7 @@
 import { STATUS } from "@repo/core";
 import { z } from "zod";
 import auditLogJson from "@/data/clinic/audit-log.json";
+import availabilityJson from "@/data/clinic/availability.json";
 import clinicJson from "@/data/clinic/clinic.json";
 import importsJson from "@/data/clinic/imports.json";
 import invitesJson from "@/data/clinic/invites.json";
@@ -11,12 +12,14 @@ import rulesJson from "@/data/clinic/rules.json";
 import servicesJson from "@/data/clinic/services.json";
 import staffJson from "@/data/clinic/staff.json";
 import templatesJson from "@/data/clinic/templates.json";
+import timeOffJson from "@/data/clinic/time-off.json";
 import twoStepJson from "@/data/clinic/two-step.json";
 import visitsJson from "@/data/clinic/visits.json";
 import { ROLES } from "@/lib/auth/roles";
+import { dateInZone } from "./dates";
 import { IMPORT_FIELDS } from "./import";
 import { COUNTRIES, LICENSE_REGIONS } from "./regions";
-import { COLLECT, CREDENTIALS, LANGUAGES, LATE_CANCEL_REFUNDS, SERVICE_MODES, SPECIES } from "./setup-schemas";
+import { AVAILABILITY_MODES, COLLECT, CREDENTIALS, LANGUAGES, LATE_CANCEL_REFUNDS, SERVICE_MODES, SPECIES } from "./setup-schemas";
 
 // The only file that reads the dummy JSON. The backend replaces these function bodies; screens stay as they are.
 
@@ -51,6 +54,9 @@ const clinicSchema = z.object({
     erPartner: z.object({ name: z.string(), phone: z.e164(), address: z.string() }).nullable(),
     rulesReviewedOn: z.iso.date().nullable(),
     pagePublished: z.boolean(),
+    /** How soon and how far ahead owners can book online. */
+    minNoticeHours: z.int(),
+    maxDaysAhead: z.int(),
   }),
 });
 export type Clinic = z.infer<typeof clinicSchema>;
@@ -101,10 +107,12 @@ const visitSchema = z.object({
   endsAt: z.iso.datetime(),
   vetId: z.uuid(),
   locationId: z.uuid(),
-  mode: z.enum(["video", "in_person"]),
+  serviceId: z.uuid(),
+  mode: z.enum(SERVICE_MODES),
   status: z.enum(STATUS.visit),
   intakeStatus: z.enum(STATUS.intake),
   ownerSummaryStatus: z.enum(STATUS.ownerSummary).nullable(),
+  patientId: z.uuid(),
   pet: z.object({
     name: z.string(),
     species: z.enum(SPECIES),
@@ -115,6 +123,28 @@ const visitSchema = z.object({
   reason: z.string(),
 });
 export type Visit = z.infer<typeof visitSchema>;
+
+/** Hours a vet can be booked in, repeated every week. */
+const availabilityRuleSchema = z.object({
+  id: z.uuid(),
+  vetId: z.uuid(),
+  locationId: z.uuid(),
+  /** 0 is Monday. */
+  weekday: z.int().min(0).max(6),
+  from: z.iso.time(),
+  to: z.iso.time(),
+  mode: z.enum(AVAILABILITY_MODES),
+});
+export type AvailabilityRule = z.infer<typeof availabilityRuleSchema>;
+
+const timeOffSchema = z.object({
+  id: z.uuid(),
+  vetId: z.uuid(),
+  startsAt: z.iso.datetime(),
+  endsAt: z.iso.datetime(),
+  reason: z.string(),
+});
+export type TimeOff = z.infer<typeof timeOffSchema>;
 
 const metricsSchema = z.object({
   careWonBack: z.object({ amountCents: z.int(), currency: z.string().length(3) }),
@@ -174,7 +204,7 @@ const patientSchema = z.object({
   deceasedOn: z.iso.date().nullable(),
   /** Where the pet lives, which decides the rules for its care. */
   region: z.enum(LICENSE_REGIONS),
-  owner: z.object({ fullName: z.string(), phone: z.e164(), email: z.email() }),
+  owner: z.object({ fullName: z.string(), phone: z.e164(), email: z.email(), timezone: z.string() }),
   consents: z.array(
     z.object({
       kind: z.enum(["records_share", "telemedicine_terms", "ai_processing"]),
@@ -293,6 +323,12 @@ export async function getStaffMembers() {
   return z.array(staffMemberSchema).parse(staffJson);
 }
 
+/** The vets, as filters and forms list them. */
+export async function getVets() {
+  const staff = await getStaffMembers();
+  return staff.filter(({ role }) => role === "vet").map(({ id, fullName }) => ({ id, name: fullName }));
+}
+
 export async function getInvite(token: string) {
   const invite = z.array(inviteSchema).parse(invitesJson).find((item) => item.token === token);
   if (!invite) return null;
@@ -307,8 +343,21 @@ export async function getTwoStepSetup() {
   return twoStepSchema.parse(twoStepJson);
 }
 
-export async function getTodayVisits() {
+export async function getVisits() {
   return z.array(visitSchema).parse(visitsJson);
+}
+
+export async function getTodayVisits() {
+  const [{ now, timezone }, visits] = await Promise.all([getClinic(), getVisits()]);
+  return visits.filter(({ startsAt }) => dateInZone(startsAt, timezone) === dateInZone(now, timezone));
+}
+
+export async function getAvailability() {
+  return z.array(availabilityRuleSchema).parse(availabilityJson);
+}
+
+export async function getTimeOff() {
+  return z.array(timeOffSchema).parse(timeOffJson);
 }
 
 export async function getTodayMetrics() {

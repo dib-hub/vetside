@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { MobileBar, QuickSearch, Sidebar } from "@/components/clinic/console-shell";
 import { IdleLock } from "@/components/clinic/idle-lock";
 import { QuickSearchProvider } from "@/components/clinic/quick-search";
+import { ScheduleProvider } from "@/components/clinic/schedule-context";
 
 export default async function ConsoleLayout({ children }: { children: React.ReactNode }) {
   const t = await getTranslations();
@@ -29,7 +30,7 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
             </p>
           </header>
           <main id="main" tabIndex={-1} className="px-4 py-6 outline-none md:px-6">
-            {children}
+            <ScheduleProvider>{children}</ScheduleProvider>
           </main>
         </div>
         <Suspense fallback={null}>
