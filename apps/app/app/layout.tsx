@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Figtree, IBM_Plex_Mono, Newsreader } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import icon from "@repo/ui/brand/mark-solid.svg";
 import "./globals.css";
 
@@ -28,13 +28,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const { common, error } = await getMessages(); // what the root error page needs; each area adds its own text
   return (
     <html
       lang={await getLocale()}
       className={`${figtree.variable} ${newsreader.variable} ${plexMono.variable}`}
     >
       <body className="bg-background font-sans text-foreground">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider messages={{ common, error }}>{children}</NextIntlClientProvider>
       </body>
     </html>
   );

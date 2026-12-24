@@ -7,7 +7,7 @@ Clinic-connected virtual vet platform. One repo, two front ends. The full spec i
 | `apps/marketing` | Static public site (Astro): `/`, `/for-clinics`, `/help`, `/legal/*`. The only place Lenis and three.js are allowed. | http://localhost:3000 |
 | `apps/app` | The product (Next.js): owner app `/app`, clinic console `/clinic`, admin `/admin`, clinic page `/c/[slug]`, token pages `/share` and `/r`, auth, webhooks and cron under `/api`. | http://localhost:3001 |
 | `packages/ui` | Design tokens shared by both apps (`tokens.css`). Shared components go here. | |
-| `packages/core` | Pure domain code with no I/O: statuses now; Zod schemas and the rules engine next. A future mobile app reuses this. | |
+| `packages/core` | Pure domain code with no I/O: statuses, the rules engine with its seed rows, and the owner app's Zod schemas and logic. A future mobile app reuses this. | |
 | `supabase/` | Migrations, seed and RLS tests. Not created yet: run `pnpm dlx supabase init` at the repo root. | |
 | `.claude/` | Claude Code setup: project instructions, rules, the `design-system` and `marketing-motion` skills, four third-party design skills, a UI reviewer agent. | |
 
@@ -29,9 +29,36 @@ Run one workspace: `pnpm --filter @repo/app dev`.
 
 Environment variables: copy `apps/app/.env.example` to `apps/app/.env.local`. Marketing reads one optional build variable, `PUBLIC_DEMO_URL`: the scheduling page behind "Book a video demo". Without it the page shows a placeholder.
 
+## Components
+
+Look in these folders of `apps/app/components` before writing a new one:
+
+| Folder | What goes there |
+| --- | --- |
+| `ui/` | Basic controls: input, checkbox, dialog, tabs, and the console's button and select |
+| `shared/` | Everything more than one area uses: the larger button and select of the owner app and admin, lists, tables, banners, form fields, statuses. One file per component |
+| `clinic/`, `owner/`, `admin/` | Only what belongs to that area |
+
+When a second area needs a component, move it to `shared/`. Areas never import from each other.
+
+## Sample data
+
+The owner app (`/app`) and admin (`/admin`) run on sample data in memory until `supabase/` exists. Everyone who opens them is signed in as a sample owner and a sample admin, so do not put this on a public address.
+
+Open one of these in development to see other situations:
+
+| Link | What it shows |
+| --- | --- |
+| `/demo/full` | A busy account, the default |
+| `/demo/new` | An owner's first visit. The sample clinic is "Harbor" |
+| `/demo/empty` | An owner with no pets, and a platform with no clinics |
+| `/demo/no-clinic`, `/demo/sitter`, `/demo/not-admin` | No linked clinic, a sitter, someone without the admin role |
+
+To connect the database, replace the bodies in `lib/owner` and `lib/admin` (`queries.ts` reads, `service.ts` writes) and `lib/auth/callers.ts`. Most pages and actions stay as they are. The payment, photo and upload ones change once Stripe and storage exist. Search for `shortcut:` to find everything that is still faked.
+
 ## Rules
 
 - Code starts in the app that uses it. Move it to `packages/core` when it is pure logic a second client will need, or to `packages/ui` when both apps render it.
 - Marketing stays static: no database, auth or secrets. Pages that need data live in `apps/app`. In production the marketing domain forwards `/c/*` to the app.
-- The internal package scope is `@repo/*`, so the brand name can change without touching code. The name appears only in this README, the root `package.json`, the marketing page title and the app's `messages/` files.
+- The internal package scope is `@repo/*`, so the brand name can change without touching code. The name appears only in user-facing copy and metadata.
 - Both frameworks are newer than most examples online. Each app has an `AGENTS.md` that says where its current docs are.

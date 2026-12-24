@@ -65,7 +65,6 @@ export async function MobileBar() {
   const [{ staff, clinic, screens }, t] = await Promise.all([getShellData(), getTranslations("quickSearch")]);
   return (
     <div
-      data-sticky-bar
       className="sticky top-0 z-40 flex h-16 items-center justify-between gap-3 border-b border-border bg-card px-4 text-card-foreground md:px-6 lg:hidden"
     >
       <div className="flex gap-3">

@@ -15,4 +15,17 @@ export const STATUS = {
   reminder: ["queued", "sent", "skipped"],
 } as const;
 
+// Other fixed lists the tables use. Check constraints must match these too.
+export const SPECIES = ["dog", "cat", "rabbit", "bird", "reptile", "small_mammal", "other"] as const;
+export type Species = (typeof SPECIES)[number];
+
+export const RECORD_ITEM_KINDS = ["vaccine", "medicine", "problem", "procedure", "lab", "weight", "allergy"] as const;
+export type RecordItemKind = (typeof RECORD_ITEM_KINDS)[number];
+
+/** Languages the product is written in. */
+export const LOCALES = ["en-US", "en-GB", "en-CA", "fr-CA"] as const;
+export type Locale = (typeof LOCALES)[number];
+
+export type VisitMode = "video" | "in_person";
+
 export type Status<K extends keyof typeof STATUS> = (typeof STATUS)[K][number];
