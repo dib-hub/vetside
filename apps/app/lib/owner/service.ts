@@ -827,7 +827,7 @@ function switchOption(s: OwnerStore, option: "two_factor" | "google_linked", on:
   return ok();
 }
 
-// shortcut: this browser stays signed in, end its session too and go to /sign-in once sign-in exists
+// shortcut: only clears the list, end the real sessions once sign-in exists. The page signs this browser out.
 export function signOutEverywhere(s: OwnerStore): Result {
   log(s, "account.sign_out_everywhere", "profiles", s.viewer.profile.email, { sessions: s.settings.sessions.length }, { sessions: 1 });
   s.settings.sessions = s.settings.sessions.filter((x) => x.current);

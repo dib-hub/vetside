@@ -43,7 +43,8 @@ const stores = ((globalThis as { __ownerDemo?: Map<string, OwnerStore> }).__owne
 export async function openOwnerStore(): Promise<OwnerStore> {
   const key = (await cookies()).get("demo")?.value ?? "full";
   await io();
-  const store: OwnerStore = stores.get(key) ?? seed(key.split("~")[0]);
+  const [scenario, name] = key.split("~");
+  const store: OwnerStore = stores.get(key) ?? seed(scenario, name);
   stores.set(key, store);
   const { rules, redFlags, templates, clinics } = await openAdminStore();
   Object.assign(store, { rules, redFlags, templates } satisfies Platform);
@@ -154,7 +155,8 @@ const clinics: T.Clinic[] = [
   },
 ];
 
-function seed(scenario: string): OwnerStore {
+/** `name` is what follows the "~". For a new account it is the address that signed up. */
+function seed(scenario: string, name = ""): OwnerStore {
   const now = Date.now();
   const emptyCare = { feeding: "", medicines: "", behaviour: "", contacts: "" };
   const base: OwnerStore = {
@@ -197,6 +199,7 @@ function seed(scenario: string): OwnerStore {
     base.viewer.profile = { ...base.viewer.profile, full_name: "", subdivision: null, address: null, phone: null, emergency_contact: null };
     base.linked = [];
     base.settings.consents = [];
+    if (name.includes("@")) [base.viewer.profile, ...base.members].forEach((p) => (p.email = name));
     return base;
   }
   if (scenario === "empty") return base;
@@ -251,6 +254,7 @@ function seed(scenario: string): OwnerStore {
 
   if (scenario === "sitter" || scenario === "sitter-ended") {
     base.viewer.role = "sitter";
+    Object.assign(base.viewer.profile, { full_name: "Priya N.", email: "priya@example.com" });
     base.viewer.access_until = iso(now + (scenario === "sitter" ? 6 : -1) * DAY);
     return base;
   }
@@ -350,7 +354,8 @@ function seed(scenario: string): OwnerStore {
   );
   if (scenario === "co-owner") {
     base.viewer.role = "co_owner";
-    base.members.forEach((m) => { if (m.role !== "sitter") m.role = m.is_you ? "co_owner" : "owner"; });
+    Object.assign(base.viewer.profile, { full_name: "Sam Torres", email: "sam@example.com", emergency_contact: "Maya Torres, +1 619 555 0123" });
+    base.members.forEach((m) => (m.is_you = m.email === base.viewer.profile.email));
   }
   // A charge after a visit that did not go through, a visit in each end state, and one of each alert the full sample does not show.
   if (scenario === "owes") {

@@ -3,7 +3,8 @@
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { ROLES } from "@/lib/auth/roles";
-import { DEMO_STAFF_COOKIE, requireStep } from "@/lib/auth/session";
+import { DEMO_STAFF_COOKIE } from "@/lib/auth/area";
+import { requireStep } from "@/lib/auth/session";
 import { getStaffMembers } from "@/lib/clinic/data";
 
 /** Signs the viewer in as the first demo person with this role. */

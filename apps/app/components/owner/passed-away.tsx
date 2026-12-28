@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { deathDayProblem } from "@repo/core/owner/logic";
 import { markPassedAway, undoPassedAway } from "@/lib/actions/owner";
@@ -20,7 +21,7 @@ export function PassedAway({ pet, today, booked, unpaid }: Props & { booked: num
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild><Button variant="ghost" className="justify-self-start text-muted-foreground">{t("passed_away", { name: pet.name })}</Button></DialogTrigger>
+      <DialogTrigger asChild><Button variant="destructive" className="justify-self-start"><TriangleAlert aria-hidden strokeWidth={1.5} />{t("passed_away", { name: pet.name })}</Button></DialogTrigger>
       <DialogContent title={t("passed_away_title", { name: pet.name })} description={t("passed_away_body")}>
         {booked > 0 && <p>{t("passed_away_visits", { count: booked })}</p>}
         {unpaid > 0 && <p>{t("passed_away_holds", { count: unpaid })}</p>}

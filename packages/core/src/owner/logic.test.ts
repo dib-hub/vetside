@@ -21,12 +21,20 @@ describe("the week on Home", () => {
   const LA = "America/Los_Angeles";
   const visit = (starts_at: string, id = starts_at) => ({ id, starts_at });
   const shown = (now: string, ...starts: string[]) => {
-    const { days, later } = l.weekOf(starts.map((s) => visit(s)), Date.parse(now), LA);
+    const [days = [], ...rest] = l.weeksOf(starts.map((s) => visit(s)), Date.parse(now), LA);
+    const later = rest.flat().flatMap((d) => d.visits);
     return { first: days[0]?.key, last: days[6]?.key, on: days.filter((d) => d.visits.length).map((d) => d.key), later: later.length };
   };
   test("seven calendar days, also when the clocks change", () => {
     expect(shown("2027-03-14T07:30:00Z", "2027-03-19T17:00:00Z", "2027-03-20T17:00:00Z")).toEqual({ first: "2027-03-13", last: "2027-03-19", on: ["2027-03-19"], later: 1 });
     expect(shown("2026-10-31T07:30:00Z", "2026-11-06T18:00:00Z")).toEqual({ first: "2026-10-31", last: "2026-11-06", on: ["2026-11-06"], later: 0 });
+  });
+  test("there are four weeks to look through, and more when a visit is further away", () => {
+    const weeks = (start: string) => l.weeksOf([visit(start)], Date.parse("2026-12-28T18:00:00Z"), LA);
+    expect(weeks("2026-12-30T18:00:00Z")).toHaveLength(4);
+    expect(weeks("2027-02-01T18:00:00Z").findIndex((w) => w.some((d) => d.visits.length))).toBe(5);
+    expect(weeks("2027-02-01T18:00:00Z")).toHaveLength(6);
+    expect(weeks("2026-12-30T18:00:00Z")[1]?.[0]?.key).toBe("2027-01-04");
   });
   test("a visit still open after midnight stays on today", () => expect(shown("2026-12-24T08:05:00Z", "2026-12-24T07:45:00Z").on).toEqual(["2026-12-24"]));
   test("days are counted on the calendar, not in hours", () => {

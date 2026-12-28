@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { PetPicture } from "@/components/shared/pet-picture";
 import { Status, type StatusKey } from "@/components/shared/status";
 import { textLink } from "@/components/shared/text-link";
-import { ClinicTime, DateBlock, When } from "@/components/shared/time";
+import { DateBlock, When } from "@/components/shared/time";
 import type { ReminderRow, VisitRow } from "@/lib/owner/queries";
 import { daysUntil } from "@repo/core/owner/logic";
 import { DoneButton, ReminderAction, SnoozeButton } from "./reminders";
@@ -53,25 +53,6 @@ export function ReminderItem({ reminder: r, now, tz, snooze = false }: { reminde
           )}
         </div>
       )}
-    </li>
-  );
-}
-
-/** One visit in a list. */
-export function VisitItem({ visit: v, now, tz }: { visit: VisitRow; now: number; tz: string }) {
-  const t = useTranslations("owner.visits");
-  return (
-    <li className={row}>
-      <DateBlock at={v.starts_at} tz={tz} now={now} />
-      <div className="flex min-w-0 items-center gap-4">
-        <div className="min-w-0 flex-1">
-          <p className="text-lg leading-6 font-semibold">{t("row", { service: v.service_name, pet: v.pet_name })}</p>
-          <p className="text-muted-foreground"><When at={v.starts_at} tz={tz} as="zoned" />, {v.vet_name}<ClinicTime at={v.starts_at} tz={tz} clinicTz={v.clinic.timezone} /></p>
-          <Status value={visitStatus(v)} />
-        </div>
-        <PetPicture pet={v.pet} />
-      </div>
-      <Link href={`/app/visits/${v.id}`} className={`${textLink} @max-xl:col-start-2 justify-self-start`}>{t("see")}<span className="sr-only"> {t("row", { service: v.service_name, pet: v.pet_name })}</span></Link>
     </li>
   );
 }

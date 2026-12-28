@@ -11,6 +11,7 @@ import { Button } from "@/components/shared/button";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/shared/native-select";
+import { leave } from "@/components/shared/auth/leave";
 import { cancelEmailChange, confirmTwoFactor, deleteAccount, exportMyData, resendEmailChange, revokeConsent, savePreferences, setAccountOption, shareRecords, signOutEverywhere, startTwoFactor, unlinkClinic, updateProfile } from "@/lib/actions/owner";
 import { LOCALES } from "@repo/core";
 import { showPhone } from "@repo/core/owner/logic";
@@ -29,13 +30,14 @@ import { QrCode } from "./share";
 import { RegionFields } from "./region-fields";
 import { SendAgain } from "./send-again";
 import { useRun } from "@/components/shared/use-run";
+import { useUnsavedWarning } from "@/components/shared/use-unsaved-warning";
 
 export function ProfileForm({ profile, pendingEmail, timezones }: { profile: Profile; pendingEmail: string | null; timezones: string[] }) {
   const t = useTranslations("owner.settings");
   const { run, pending, error } = useRun();
   const [photo, setPhoto] = useState(profile.avatar_path);
   const [saved, setSaved] = useState<"saved" | "confirm_email" | null>(null);
-  const { register, control, handleSubmit, setValue, formState: { errors } } = useForm<z.input<typeof profileSchema>>({
+  const { register, control, handleSubmit, reset, formState: { errors, isDirty } } = useForm<z.input<typeof profileSchema>>({
     resolver: zodResolver(profileSchema, undefined, { raw: true }),
     defaultValues: {
       full_name: profile.full_name, email: profile.email, phone: showPhone(profile.phone ?? ""), address: profile.address ?? "", country: profile.country,
@@ -43,50 +45,68 @@ export function ProfileForm({ profile, pendingEmail, timezones }: { profile: Pro
     },
   });
   const country = useWatch({ control, name: "country" });
+  const unsaved = isDirty || photo !== profile.avatar_path;
+  useUnsavedWarning(unsaved, t("leave_unsaved"));
   const text = (name: "full_name" | "email" | "phone" | "address" | "emergency_contact", props: React.ComponentProps<"input"> = {}, hint?: string) => (
     <Field id={name} label={t(name)} hint={hint} error={errors[name]?.message}><Input {...props} {...aria(name, errors[name])} {...register(name)} /></Field>
   );
   return (
-    <form noValidate className="grid gap-6" onSubmit={handleSubmit((v) => {
+    <form noValidate className="grid gap-8" onSubmit={handleSubmit((v) => {
       setSaved(null);
       run(() => updateProfile(v, photo), (r) => {
         setSaved(r.confirm_email ? "confirm_email" : "saved");
-        setValue("email", profile.email); // still the current one, the new one shows below it as waiting
+        reset({ ...v, email: profile.email }); // still the current one, the new one shows below it as waiting
       });
     })}>
-      <PhotoField label={t("photo")} name={profile.full_name} photo={photo} onChange={setPhoto} />
-      {text("full_name", { autoComplete: "name" })}
-      {text("email", { type: "email", autoComplete: "email" }, t("email_hint"))}
-      {pendingEmail && (
-        <div className="grid gap-2 rounded-lg bg-muted p-4">
-          <p className="text-sm wrap-anywhere">{t("email_waiting", { email: pendingEmail })}</p>
-          <div className="flex flex-wrap items-center gap-2">
-            <SendAgain to={pendingEmail} action={resendEmailChange} />
-            <ActionButton variant="ghost" label={t("email_cancel")} action={cancelEmailChange} onDone={() => setSaved(null)} message={t("email_cancelled")} />
+      <Group title={t("about_you")}>
+        <div className="md:col-span-2"><PhotoField label={t("photo")} name={profile.full_name} photo={photo} onChange={setPhoto} /></div>
+        {text("full_name", { autoComplete: "name" })}
+        {text("phone", { type: "tel", autoComplete: "tel" })}
+        {text("email", { type: "email", autoComplete: "email" }, t("email_hint"))}
+        {text("emergency_contact", { autoComplete: "off" })}
+        {pendingEmail && (
+          <div className="grid gap-2 rounded-lg bg-muted p-4 md:col-span-2">
+            <p className="text-sm wrap-anywhere">{t("email_waiting", { email: pendingEmail })}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <SendAgain to={pendingEmail} action={resendEmailChange} />
+              <ActionButton variant="ghost" label={t("email_cancel")} action={cancelEmailChange} onDone={() => setSaved(null)} message={t("email_cancelled")} />
+            </div>
           </div>
+        )}
+      </Group>
+      <Group title={t("where_you_live")}>
+        <div className="md:col-span-2">{text("address", { autoComplete: "street-address" })}</div>
+        <div className="md:col-span-2"><RegionFields country={country} countryProps={register("country")} regionProps={register("subdivision")} error={errors.subdivision} /></div>
+      </Group>
+      <Group title={t("preferences")}>
+        <div className="md:col-span-2">
+          <Field id="timezone" label={t("timezone")} hint={t("timezone_hint")}>
+            <NativeSelect {...aria("timezone")} {...register("timezone")}>{timezones.map((z) => <option key={z} value={z}>{z.replaceAll("_", " ")}</option>)}</NativeSelect>
+          </Field>
         </div>
-      )}
-      {text("phone", { type: "tel", autoComplete: "tel" })}
-      {text("address", { autoComplete: "street-address" })}
-      <RegionFields country={country} countryProps={register("country")} regionProps={register("subdivision")} error={errors.subdivision} />
-      <Field id="timezone" label={t("timezone")} hint={t("timezone_hint")}>
-        <NativeSelect {...aria("timezone")} {...register("timezone")}>{timezones.map((z) => <option key={z} value={z}>{z.replaceAll("_", " ")}</option>)}</NativeSelect>
-      </Field>
-      {text("emergency_contact", { autoComplete: "off" })}
-      <div className="grid gap-4 sm:grid-cols-2">
         <Field id="weight_unit" label={t("units")}>
           <NativeSelect {...aria("weight_unit")} {...register("weight_unit")}><option value="lb">{t("pounds")}</option><option value="kg">{t("kilograms")}</option></NativeSelect>
         </Field>
         <Field id="locale" label={t("language")}>
           <NativeSelect {...aria("locale")} {...register("locale")}>{LOCALES.map((l) => <option key={l} value={l}>{t(`language_${l}`)}</option>)}</NativeSelect>
         </Field>
+      </Group>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <ActionError error={error} />
+        <Button type="submit" disabled={pending} className="max-md:w-full">{pending ? t("saving") : t("save")}</Button>
+        <p role="status" className="text-sm text-muted-foreground">{!pending && (unsaved ? t("unsaved") : saved && t(saved))}</p>
       </div>
-      <ActionError error={error} />
-      <Button type="submit" disabled={pending}>{pending ? t("saving") : t("save")}</Button>
-      <p role="status" className="text-sm text-muted-foreground">{saved && !pending && t(saved)}</p>
     </form>
   );
 }
+
+/** Fields that belong together: the name on the left, the fields in two columns. */
+const Group = ({ title, children }: { title: string; children: ReactNode }) => (
+  <fieldset className="grid min-w-0 gap-x-12 gap-y-4 border-b pb-8 xl:grid-cols-[11rem_minmax(0,1fr)]">
+    <legend className="contents"><span className="text-lg leading-6 font-semibold">{title}</span></legend>
+    <div className="grid min-w-0 items-start gap-6 md:grid-cols-2">{children}</div>
+  </fieldset>
+);
 
 /** Saves on every tap. */
 export function NotifyTable({ initial }: { initial: NotifyMatrix }) {
@@ -100,14 +120,14 @@ export function NotifyTable({ initial }: { initial: NotifyMatrix }) {
           <caption className="sr-only">{t("notify")}</caption>
           <thead>
             <tr className="border-b text-sm text-muted-foreground">
-              <th scope="col" className="w-2/5 px-4 py-2 text-left font-medium">{t("tell_me_about")}</th>
+              <th scope="col" className="w-2/5 px-4 py-3 text-left md:px-8 font-medium">{t("tell_me_about")}</th>
               {NOTIFY_CHANNELS.map((c) => <th key={c} scope="col" className="py-2 font-medium">{t(`channel_${c}`)}</th>)}
             </tr>
           </thead>
           <tbody className="divide-y">
             {NOTIFY_TYPES.map((type) => (
               <tr key={type}>
-                <th scope="row" className="px-4 py-1 text-left font-medium">{t(`type_${type}`)}</th>
+                <th scope="row" className="px-4 py-1 text-left md:px-8 font-medium">{t(`type_${type}`)}</th>
                 {NOTIFY_CHANNELS.map((c) => (
                   <td key={c} className="text-center">
                     <label className="grid min-h-12 cursor-pointer place-items-center">
@@ -127,7 +147,6 @@ export function NotifyTable({ initial }: { initial: NotifyMatrix }) {
           </tbody>
         </table>
       </div>
-      <p className="text-sm text-muted-foreground">{t("quiet_hours")}</p>
       <NotifyMe inSettings />
       <ActionError error={error} />
     </>
@@ -225,14 +244,18 @@ export function RevokeConsent({ id }: { id: string }) {
 
 export function SignOutEverywhere() {
   const t = useTranslations("owner.settings");
-  return <ConfirmButton className="justify-self-start" label={t("sign_out_all")} title={t("sign_out_all_title")} body={t("sign_out_all_body")} confirm={t("sign_out_all")} action={signOutEverywhere} />;
+  return <ConfirmButton className="justify-self-start" label={t("sign_out_all")} title={t("sign_out_all_title")} body={t("sign_out_all_body")} confirm={t("sign_out_all")} action={async () => {
+    const result = await signOutEverywhere();
+    if (result.ok) await leave();
+    return result;
+  }} />;
 }
 
 export function DownloadData() {
   const t = useTranslations("owner.settings");
   return (
-    <div className="grid justify-items-start gap-2">
-      <p className="text-muted-foreground">{t("download_note")}</p>
+    <div className="grid content-start justify-items-start gap-4">
+      <p>{t("download_note")}</p>
       <ActionButton label={t("download")} action={exportMyData} onDone={({ json }) => {
         const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
         Object.assign(document.createElement("a"), { href: url, download: "my-data.json" }).click();
@@ -246,19 +269,22 @@ export function DeleteAccount({ coOwner, visits, tz }: { coOwner: boolean; visit
   const t = useTranslations("owner.settings");
   const visit = useTranslations("owner.visits");
   return (
-    <ConfirmButton
-      variant="destructive"
-      label={t("delete")}
-      title={t("delete_title")}
-      body={
-        <>
-          {t(coOwner ? "delete_body_co_owner" : "delete_body")}
-          {visits.length > 0 && <span className="mt-4 block text-foreground">{t("delete_visits")}</span>}
-          {visits.map((v) => <span key={v.id} className="mt-2 block text-foreground">{visit("row", { service: v.service_name, pet: v.pet_name })}, <When at={v.starts_at} tz={tz} as="full" /></span>)}
-        </>
-      }
-      confirm={t("delete_confirm")}
-      action={deleteAccount}
-    />
+    <div className="grid content-start justify-items-start gap-4">
+      <p>{t("delete_note")}</p>
+      <ConfirmButton
+        variant="destructive"
+        label={t("delete")}
+        title={t("delete_title")}
+        body={
+          <>
+            {t(coOwner ? "delete_body_co_owner" : "delete_body")}
+            {visits.length > 0 && <span className="mt-4 block text-foreground">{t("delete_visits")}</span>}
+            {visits.map((v) => <span key={v.id} className="mt-2 block text-foreground">{visit("row", { service: v.service_name, pet: v.pet_name })}, <When at={v.starts_at} tz={tz} as="full" /></span>)}
+          </>
+        }
+        confirm={t("delete_confirm")}
+        action={deleteAccount}
+      />
+    </div>
   );
 }

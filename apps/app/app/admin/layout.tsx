@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { OpenAccessBanner, OpenAccessBoundary, WatchOpenAccess } from "@/components/admin/break-glass";
 import { AdminNav, MenuBoundary } from "@/components/admin/nav";
+import { SessionWatcher } from "@/components/shared/auth/session-watcher";
 import { Announcer } from "@/components/shared/announcer";
 import { getAdmin, getOpenSession } from "@/lib/admin/queries";
 
@@ -19,6 +20,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             <OpenAccessBoundary><OpenAccess /></OpenAccessBoundary>
           </Suspense>
           <Announcer />
+          <SessionWatcher />
           {children}
         </div>
       </div>

@@ -45,13 +45,13 @@ When a second area needs a component, move it to `shared/`. Areas never import f
 
 ## Sample data
 
-The owner app (`/app`) and admin (`/admin`) run on sample data in memory until `supabase/` exists. Everyone who opens them is signed in as a sample owner and a sample admin, so do not put this on a public address.
+The owner app (`/app`) and admin (`/admin`) run on sample data in memory until `supabase/` exists. So does the sign-in: open http://localhost:3001, pick a person from the Demo box and open the link. Owners, sitters, clinic staff and the platform admin each land in their own area, and a new address starts an owner account. The code for staff is always 123456. The session is a cookie anyone can edit, so do not put this on a public address.
 
-Open one of these in development to see other situations:
+Open one of these in development to see other situations. They replace who is signed in, and open both the owner app and admin:
 
 | Link | What it shows |
 | --- | --- |
-| `/demo/full` | A busy account, the default |
+| `/demo/full` | A busy account, the one Maya Torres signs in to |
 | `/demo/new` | An owner's first visit. The sample clinic is "Harbor" |
 | `/demo/empty` | An owner with no pets, and a platform with no clinics |
 | `/demo/no-clinic`, `/demo/sitter`, `/demo/not-admin` | No linked clinic, a sitter, someone without the admin role |

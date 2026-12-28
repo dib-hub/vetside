@@ -8,7 +8,7 @@ export function useUnsavedWarning(unsaved: boolean, question: string) {
     if (!unsaved) return;
     const onLeave = (e: BeforeUnloadEvent) => e.preventDefault();
     const onClick = (e: MouseEvent) => {
-      const link = e.target instanceof Element && e.target.closest("a[href]");
+      const link = e.target instanceof Element && e.target.closest("a[href]:not([href^='#'])");
       if (link && !link.hasAttribute("target") && !confirm(question)) {
         e.preventDefault();
         e.stopPropagation();

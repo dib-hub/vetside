@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { cn } from "cn";
 import { Stethoscope } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { canPay, ReminderItem } from "@/components/owner/agenda";
@@ -19,7 +18,7 @@ import { Banner } from "@/components/shared/banner";
 import { Empty } from "@/components/shared/empty";
 import { LinkButton } from "@/components/shared/link-button";
 import { Section } from "@/components/shared/section";
-import { isUpcoming, weekOf } from "@repo/core/owner/logic";
+import { isUpcoming, weeksOf } from "@repo/core/owner/logic";
 import { getNotifications, getPayments, getPets, getRecentEvents, getReminders, getViewer, getVisits, type PetSummary } from "@/lib/owner/queries";
 import type { Viewer } from "@/lib/owner/types";
 
@@ -47,8 +46,9 @@ async function OwnerHome({ viewer }: { viewer: Viewer }) {
 
   // A visit booked for a pet that has died can still be opened and cancelled here.
   const weekPet = living[0] ?? (upcoming.length || plan ? pets[0] : undefined);
-  const { days, later } = weekOf(upcoming, now, tz);
-  const inWeek = days.flatMap((d) => d.visits);
+  const weeks = weeksOf(upcoming, now, tz);
+  const [inWeek = [], ...rest] = weeks.map((days) => days.flatMap((d) => d.visits));
+  const later = rest.flat();
   // A payment that belongs to a visit this week is shown on its day.
   const loose = unpaid.filter((p) => !inWeek.some((v) => v.id === p.visit_id && v.status === "pending_payment"));
 
@@ -72,10 +72,7 @@ async function OwnerHome({ viewer }: { viewer: Viewer }) {
         </Banner>
       ))}
       {weekPet && (
-        <div className="grid gap-3">
-          <Week days={days} serverNow={now} tz={tz} pet={weekPet} notice={plan ? { id: plan.id, href: plan.href, text: notices(plan.kind, plan.payload) } : null} />
-          {later.length > 0 && <Link href="/app/visits" className={cn(textLink, "justify-self-start")}>{t("later_visits", { count: later.length })}</Link>}
-        </div>
+        <Week weeks={weeks} serverNow={now} tz={tz} pet={weekPet} notice={plan ? { id: plan.id, href: plan.href, text: notices(plan.kind, plan.payload) } : null} />
       )}
       {!living.length && <Empty title={t("no_pets")} action={<LinkButton href="/app/pets/new">{t("add_first_pet")}</LinkButton>}>{t("no_pets_body")}</Empty>}
 

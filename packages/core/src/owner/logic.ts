@@ -45,14 +45,14 @@ export const canAnswer = (v: Pick<Visit, "status" | "starts_at">, now: number) =
 export const canJoin = (v: Visit, now: number) =>
   v.mode === "video" && ACTIVE.includes(v.status) && now >= Date.parse(v.starts_at) - 10 * MINUTE && !closed(v, now);
 
-/** Open visits sorted into today and the six days after it. One that began yesterday and is still open counts as today. */
-export function weekOf<V extends Pick<Visit, "starts_at">>(visits: V[], now: number, timeZone: string) {
+/** Open visits on their day, a week at a time, starting today: four weeks, or more when a visit is further away. One that began yesterday and is still open counts as today. */
+export function weeksOf<V extends Pick<Visit, "starts_at">>(visits: V[], now: number, timeZone: string) {
   const today = Date.parse(dayKey(new Date(now).toISOString(), timeZone));
-  const away = (v: V) => Math.max(0, daysUntil(v.starts_at, now, timeZone));
-  return {
-    days: Array.from({ length: 7 }, (_, i) => ({ key: new Date(today + i * DAY).toISOString().slice(0, 10), visits: visits.filter((v) => away(v) === i) })),
-    later: visits.filter((v) => away(v) > 6),
-  };
+  const away = visits.map((v) => Math.max(0, daysUntil(v.starts_at, now, timeZone)));
+  const weeks = Math.max(4, ...away.map((d) => Math.floor(d / 7) + 1));
+  return Array.from({ length: weeks }, (_, w) =>
+    Array.from({ length: 7 }, (_, d) => ({ key: new Date(today + (w * 7 + d) * DAY).toISOString().slice(0, 10), visits: visits.filter((_, i) => away[i] === w * 7 + d) })),
+  );
 }
 
 /** The visit to show first today. One that has ended only leads when nothing else is left, even while its room is still open. */

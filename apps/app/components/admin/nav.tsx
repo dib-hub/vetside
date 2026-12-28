@@ -8,6 +8,7 @@ import { Building2, Flag, Gauge, KeyRound, Mail, Scale, ServerCog } from "lucide
 import { catchError } from "next/error";
 import { useTranslations } from "next-intl";
 import { Wordmark } from "@/components/shared/mark";
+import { SignOut } from "@/components/shared/sign-out";
 
 const items = [
   { key: "overview", href: "/admin", icon: Gauge },
@@ -30,10 +31,13 @@ export function AdminNav({ name }: { name?: string }) {
   }, [path]);
   return (
     <div className="flex flex-col bg-inverse text-inverse-foreground lg:sticky lg:top-0 lg:h-svh">
-      <Link href="/admin" className="flex min-h-11 items-center gap-3 px-4 pt-3 outline-inverse-foreground lg:px-6 lg:pt-6 lg:pb-4">
-        <Wordmark name={common("brand")} />
-        <span className="text-sm text-inverse-foreground/80">{t("area")}</span>
-      </Link>
+      <div className="flex items-center justify-between gap-3 px-4 pt-3 lg:px-6 lg:pt-6 lg:pb-4">
+        <Link href="/admin" className="flex min-h-11 items-center gap-3 outline-inverse-foreground">
+          <Wordmark name={common("brand")} />
+          <span className="text-sm text-inverse-foreground/80">{t("area")}</span>
+        </Link>
+        <div className="lg:hidden"><SignOut variant="inverse" className="text-sm" /></div>
+      </div>
       <nav aria-label={t("label")} className="overflow-x-auto lg:flex-1 lg:overflow-y-auto">
         <ul ref={menu} className="flex w-max gap-1 px-2 py-2 lg:grid lg:w-auto lg:px-3">
           {items.map(({ key, href, icon: Icon }) => {
@@ -53,7 +57,10 @@ export function AdminNav({ name }: { name?: string }) {
           })}
         </ul>
       </nav>
-      {name && <p className="hidden border-t border-inverse-foreground/20 px-6 py-4 text-sm text-inverse-foreground/80 lg:block">{t("signed_in", { name })}</p>}
+      <div className="hidden gap-3 border-t border-inverse-foreground/20 px-6 py-4 lg:grid">
+        {name && <p className="text-sm text-inverse-foreground/80">{t("signed_in", { name })}</p>}
+        <SignOut variant="inverse" className="w-full text-sm" />
+      </div>
     </div>
   );
 }

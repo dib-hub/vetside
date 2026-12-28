@@ -1,11 +1,7 @@
 {
   "app": {
     "name": "Vetside",
-    "description": "Vetside owner app and clinic console.",
-    "homeTitle": "Vetside app",
-    "openConsole": "Open the clinic console",
-    "openOwnerApp": "Open the owner app",
-    "openAdmin": "Open the platform admin"
+    "description": "Vetside owner app and clinic console."
   },
   "common": {
     "close": "Close",
@@ -39,7 +35,11 @@
     "clinic_admin": "Clinic admin",
     "vet": "Vet",
     "nurse": "Nurse or tech",
-    "front_desk": "Front desk"
+    "front_desk": "Front desk",
+    "owner": "Pet owner",
+    "co_owner": "Co-owner of a household",
+    "sitter": "Pet sitter",
+    "platform_admin": "Platform admin"
   },
   "species": {
     "dog": "Dog",
@@ -128,20 +128,20 @@
   },
   "auth": {
     "statement": "AI prepares.\nA person approves.",
-    "statementDetail": "Nothing AI writes reaches a pet owner until someone on your team has approved it.",
+    "statementDetail": "Nothing AI writes reaches a pet owner until someone at the clinic has approved it.",
     "loading": "Loading…",
     "switchAccount": "Sign in as someone else",
     "signIn": {
       "title": "Sign in",
-      "body": "We email you a link that signs you in, so there is no password to remember.",
+      "body": "We email you a link that signs you in, so there is no password to remember. New pet owners start here too.",
       "email": "Email",
       "submit": "Email me a link"
     },
     "sent": {
       "title": "Check your email",
-      "body": "If {email} belongs to an account, a sign-in link is on its way. If it does not arrive, look in your spam folder.",
+      "body": "If {email} belongs to an account, a sign-in link is on its way. If it is new, the link starts a pet owner account. If nothing arrives, look in your spam folder.",
       "again": "Send it again",
-      "sentAgain": "If that address has an account, another link is on its way.",
+      "sentAgain": "Another link is on its way.",
       "change": "Use a different email"
     },
     "expired": {
@@ -171,7 +171,7 @@
       "submit": "Confirm code"
     },
     "invite": {
-      "pageTitle": "Staff invite",
+      "pageTitle": "Invite",
       "title": "Join {clinic}",
       "body": "{name} invited you as: {role}. You will sign in with {email}.",
       "fullName": "Full name",
@@ -184,7 +184,11 @@
         "title": "This invite was already accepted",
         "body": "Sign in with the email address the invite was sent to."
       },
-      "signIn": "Go to sign in"
+      "signIn": "Go to sign in",
+      "household": {
+        "title": "Look after Olive and Juniper",
+        "body": "{name} invited you as a sitter, so you can see how to feed and care for them. You will sign in with {email}."
+      }
     },
     "errors": {
       "email": "Enter an email address like name@clinic.com.",
@@ -192,8 +196,7 @@
       "codeWrong": "That code did not work. Codes change every 30 seconds, so type the newest one.",
       "fullName": "Enter your name.",
       "notSent": "That did not go through. Check your connection and try again.",
-      "inviteClosed": "This invite no longer works. Ask your clinic admin to send a new one.",
-      "noDemoAccount": "No link to open: this address has no demo account. Go back and pick one from the list."
+      "inviteClosed": "This invite no longer works. Ask your clinic admin to send a new one."
     },
     "demo": {
       "title": "Demo",
@@ -203,7 +206,9 @@
       "openLink": "Open the sign-in link",
       "openExpired": "Open an expired link",
       "code": "The code is always {code}.",
-      "invite": "Nothing is saved, so the console keeps the name in the demo data."
+      "invite": "Nothing is saved, so the console keeps the name in the demo data.",
+      "openHouseholdInvite": "Open a sitter invite",
+      "householdInvite": "Nothing is saved, so the app keeps the name in the sample data."
     }
   },
   "console": {
@@ -2362,6 +2367,7 @@
       "not_found_title": "We can't find that page",
       "not_found_body": "It may have been removed, or the link is wrong.",
       "go_home": "Go to Home",
+      "sign_out": "Sign out",
       "close": "Close",
       "brand": "Vetside",
       "photo_failed": "We couldn't open {file}. Try a JPEG or PNG.",
@@ -2387,6 +2393,7 @@
       "session_open": "You already have access open for a clinic. It closes by itself after 60 minutes.",
       "invalid": "Something here isn't valid. Check the form and try again.",
       "not_allowed": "Your account can't do this.",
+      "signed_out": "You're signed out. Refresh the page to sign in again.",
       "needs_exam": "On that day the law asks for a clinic exam first. Pick an earlier time, or book a clinic visit.",
       "day_over": "That day is already over where you live. Choose a later one."
     },
@@ -2483,7 +2490,8 @@
       "settings": "Settings",
       "settings_note": "Profile, notifications, security and data",
       "badge": "{count, plural, =10 {9+} other {#}}",
-      "check_long": "Check a symptom"
+      "check_long": "Check a symptom",
+      "signed_in": "Signed in as {name}, {email}."
     },
     "home": {
       "morning": "Good morning, {name}",
@@ -2509,7 +2517,6 @@
       "sitter_over": "Your access has ended",
       "sitter_over_body": "Ask {household} to extend it.",
       "week_summary": "{count, plural, =0 {No visits this week.} one {One visit this week.} other {# visits this week.}}",
-      "later_visits": "{count, plural, one {1 more visit after this week} other {# more visits after this week}}",
       "sitter_empty": "No pets to look after",
       "sitter_empty_body": "When an owner shares a care card with you, it appears here."
     },
@@ -2767,7 +2774,8 @@
       "ai_notice_note": "AI reads your files and drafts notes. You or your clinic check them before they count.",
       "terms_label": "I accept the <terms>terms</terms> and the <privacy>privacy notice</privacy>",
       "terms_note": "Both open in a new tab.",
-      "consent_needed": "Accept the last three to finish."
+      "consent_needed": "Accept the last three to finish.",
+      "signed_in": "Signed in as {email}."
     },
     "region": {
       "country": "Country",
@@ -3023,7 +3031,16 @@
       "rate_change": "Change",
       "moved": "Visit moved.",
       "stamp": "Approved · Dr. {vet} · {date}",
-      "see": "See visit"
+      "see": "See visit",
+      "next": "Next visit",
+      "details": "See details",
+      "with": "{vet}, {clinic}",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "pay": "Pay now",
+      "save_card": "Save card",
+      "none_booked": "Nothing is booked",
+      "none_booked_body": "Book a visit when one of your pets needs to see a vet."
     },
     "room": {
       "title": "Video visit",
@@ -3113,9 +3130,15 @@
       "empty_body": "Start one from a visit, an estimate or a symptom check.",
       "sent": "Message sent.",
       "start": "Check a symptom",
-      "pick": "Pick a conversation to read it here.",
       "see_visit": "See visit",
-      "see_estimate": "See estimate"
+      "see_estimate": "See estimate",
+      "all": "All conversations",
+      "log": "Messages about {topic}",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "you": "You",
+      "placeholder": "Write a message",
+      "enter_hint": "Enter to send, Shift + Enter for a new line"
     },
     "notifications": {
       "title": "Notifications",
@@ -3317,7 +3340,18 @@
       "two_factor_off_title": "Turn off the authenticator app?",
       "two_factor_off_body": "You'll sign in without a code. To turn it on again, you'll need to set it up from the start.",
       "two_factor_off": "Turn off",
-      "two_factor_is_off": "Authenticator app is off."
+      "two_factor_is_off": "Authenticator app is off.",
+      "menu": "Settings menu",
+      "profile_note": "Your clinic uses this to reach you and to follow the rules where you live.",
+      "clinics_note": "Choose who can see your pets' records.",
+      "security_note": "How you sign in, and where you are signed in now.",
+      "consents_note": "What you agreed to, and when.",
+      "about_you": "About you",
+      "where_you_live": "Where you live",
+      "preferences": "Preferences",
+      "unsaved": "You have changes that aren't saved.",
+      "leave_unsaved": "You have changes that aren't saved. Leave without saving them?",
+      "delete_note": "Close your account. You have 30 days to change your mind."
     },
     "app": {
       "description": "Your pet's records, visits and vet in one place."
@@ -3338,7 +3372,15 @@
       "card_needed": "Save a card to confirm",
       "pay": "Pay now",
       "save_card": "Save card",
-      "nothing": "Nothing booked."
+      "nothing": "Nothing booked.",
+      "calendar": "Your weeks",
+      "this_week": "This week",
+      "next_week": "Next week",
+      "in_weeks": "In {count} weeks",
+      "back_to_today": "Back to today",
+      "week_before": "Week before",
+      "week_after": "Week after",
+      "range": "{from} to {to}"
     }
   },
   "admin": {

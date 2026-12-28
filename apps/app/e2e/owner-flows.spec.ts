@@ -323,7 +323,7 @@ test("an address that doesn't exist shows our own page", async ({ page, demo }) 
     await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   }
   await page.getByRole("link", { name: "Go to the start page" }).click();
-  await expect(page.getByRole("link", { name: "Open the owner app" })).toHaveAttribute("href", "/app");
+  await expect(page).toHaveURL("/app"); // the start page knows where an owner belongs
   await page.goto(`/app/visits/${PET.olive}`);
   await expect(page.getByRole("heading", { name: "We can't find that page" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Go to Home" })).toBeVisible();

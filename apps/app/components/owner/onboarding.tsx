@@ -17,6 +17,7 @@ import { CheckRow } from "@/components/shared/check-row";
 import { List, ListRow } from "@/components/shared/list";
 import { aria, Field } from "@/components/shared/field";
 import { ActionError } from "@/components/shared/problem";
+import { SignOut } from "@/components/shared/sign-out";
 import { PetForm } from "./pet-form";
 import { RegionFields } from "./region-fields";
 import { UnlinkClinic } from "./settings";
@@ -64,6 +65,10 @@ export function Onboarding({ viewer, linked, invites, pet }: { viewer: Viewer; l
       {bodies[name]}
       {step > 1 && <Button variant="ghost" className="justify-self-start" disabled={pending} onClick={() => run(onboardingBack)}>{t("back")}</Button>}
       <ActionError error={error} />
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+        <p className="min-w-0 text-sm wrap-anywhere text-muted-foreground">{t("signed_in", { email: viewer.profile.email })}</p>
+        <SignOut variant="ghost" />
+      </div>
     </Page>
   );
 }

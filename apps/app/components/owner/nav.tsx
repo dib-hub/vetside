@@ -6,6 +6,7 @@ import { cn } from "cn";
 import { Bell, CalendarDays, House, Menu, PawPrint, Stethoscope } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Wordmark } from "@/components/shared/mark";
+import { SignOut } from "@/components/shared/sign-out";
 import { frame } from "./page";
 
 const tabs = [
@@ -55,13 +56,16 @@ export function Nav({ unread, sitter }: { unread: number; sitter: boolean }) {
             </ul>
           </nav>
         )}
-        {!sitter && (
-          <Link href="/app/notifications" className="relative ml-auto grid size-12 place-items-center rounded-full hover:bg-muted active:bg-muted">
-            <Bell aria-hidden className="size-6" strokeWidth={1.5} />
-            <span className="sr-only">{t("notifications", { count: unread })}</span>
-            {unread > 0 && <span aria-hidden className="absolute top-1 right-0 grid h-5 min-w-5 place-items-center rounded-full bg-highlight px-1 text-xs font-semibold text-highlight-foreground">{t("badge", { count: Math.min(unread, 10) })}</span>}
-          </Link>
-        )}
+        <div className="ml-auto flex items-center gap-2">
+          {!sitter && (
+            <Link href="/app/notifications" className="relative grid size-12 place-items-center rounded-full hover:bg-muted active:bg-muted">
+              <Bell aria-hidden className="size-6" strokeWidth={1.5} />
+              <span className="sr-only">{t("notifications", { count: unread })}</span>
+              {unread > 0 && <span aria-hidden className="absolute top-1 right-0 grid h-5 min-w-5 place-items-center rounded-full bg-highlight px-1 text-xs font-semibold text-highlight-foreground">{t("badge", { count: Math.min(unread, 10) })}</span>}
+            </Link>
+          )}
+          <SignOut variant="ghost" className="-mr-4" />
+        </div>
       </div>
     </header>
   );

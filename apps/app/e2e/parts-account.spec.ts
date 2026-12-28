@@ -192,7 +192,7 @@ test("a co-owner has the owner's rights, and leaving keeps the household's links
   await demo("co-owner");
   await open(page, "/app/household");
   await expect(page.getByRole("button", { name: "Edit Priya N." })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Sam Torres/ })).toHaveCount(0); // the primary owner
+  await expect(page.getByRole("button", { name: /Maya Torres/ })).toHaveCount(0); // the primary owner
   await open(page, "/app/settings");
   await page.getByRole("button", { name: "Delete account" }).click();
   await expect(page.getByRole("dialog")).toContainText("The pets stay with your household.");

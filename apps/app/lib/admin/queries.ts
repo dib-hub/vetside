@@ -5,10 +5,17 @@ import { getTranslations } from "next-intl/server";
 import { dayKey } from "@repo/core/owner/logic";
 import type { Rule } from "@repo/core/rules/keys";
 import { isOpen, moveRuns } from "./logic";
-import { openAdminStore } from "./sample";
+import { requireArea } from "@/lib/auth/area";
+import { openAdminStore as openStore } from "./sample";
 import type { Admin, AdminClinic, BreakGlass, Overview, RedFlagList, SystemHealth, Template } from "./types";
 
 // Everything the admin pages read. To connect the database, replace each body with a query of the same shape.
+
+/** Every read starts here, so nothing of admin is shown to anyone else. */
+async function openAdminStore() {
+  await requireArea("admin");
+  return openStore();
+}
 
 /** Every admin page calls this first. Anyone without the role gets "page not found". */
 export async function getAdmin(): Promise<Admin> {

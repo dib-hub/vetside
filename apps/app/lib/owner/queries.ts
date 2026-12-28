@@ -2,11 +2,18 @@ import "server-only";
 import { redirect } from "next/navigation";
 import type { RecordItemKind, Species } from "@repo/core";
 import { dayKey, isUpcoming, petStatus, weightHistory, weightIn } from "@repo/core/owner/logic";
-import { openOwnerStore, redFlags, type OwnerStore } from "./sample";
+import { requireArea } from "@/lib/auth/area";
+import { openOwnerStore as openStore, redFlags, type OwnerStore } from "./sample";
 import { canRemovePet } from "./service";
 import type * as T from "./types";
 
 // Everything the owner pages read. To connect the database, replace each body with a query of the same shape.
+
+/** Every read starts here, so nothing of an owner is shown to anyone else. */
+async function openOwnerStore() {
+  await requireArea("owner");
+  return openStore();
+}
 
 const byId = <Row extends { id: string }>(rows: Row[], id: string | null) => rows.find((r) => r.id === id) ?? null;
 const petName = (s: OwnerStore, id: string) => byId(s.pets, id)?.name ?? "";
@@ -166,13 +173,16 @@ export async function getEstimate(id: string) {
   return estimate && clinic ? { estimate, clinic, deposit, pet_name: petName(s, estimate.pet_id), pet_died: Boolean(byId(s.pets, estimate.pet_id)?.deceased_at) } : null;
 }
 
-export async function getThreads(): Promise<(T.Thread & { pet_name: string; clinic: T.Clinic; visit_at: string | null })[]> {
+export type ThreadRow = T.Thread & { pet_name: string; pet: PetLook; clinic: T.Clinic; visit_at: string | null };
+
+export async function getThreads(): Promise<ThreadRow[]> {
   const s = await openOwnerStore();
   const last = (t: T.Thread) => t.messages.at(-1)?.created_at ?? "";
   return s.threads
     .flatMap((t) => {
       const clinic = byId(s.clinics, t.clinic_id);
-      return clinic ? [{ ...t, clinic, pet_name: petName(s, t.pet_id), visit_at: byId(s.visits, t.visit_id)?.starts_at ?? null }] : [];
+      const pet = byId(s.pets, t.pet_id);
+      return clinic && pet ? [{ ...t, clinic, pet_name: pet.name, pet: look(pet), visit_at: byId(s.visits, t.visit_id)?.starts_at ?? null }] : [];
     })
     .sort((a, b) => last(b).localeCompare(last(a)));
 }

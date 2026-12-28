@@ -218,6 +218,7 @@ test("when a pet dies, booked visits are named, unpaid ones let go, and it can b
   await expect(page.getByText(`– ${shown(day(2))}`)).toBeVisible();
   await expect(page.getByText("A visit is still booked.")).toBeVisible();
   await expect(page.getByRole("link", { name: /^Video visit, / })).toHaveAttribute("href", `/app/visits/${VISIT.today}`);
+  await expect(page).toHaveTitle(/./); // gone for a moment while the page refreshes after saving
   expect((await new AxeBuilder({ page }).analyze()).violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
   await fitsScreen(page);
 
