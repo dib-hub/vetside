@@ -1,20 +1,22 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { MapPin, Phone, Siren } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
-import { submitCheckIn, tellClinic } from "@/lib/actions/owner";
+import { messageAboutCheck, submitCheckIn, tellClinic } from "@/lib/actions/owner";
 import type { Species } from "@repo/core";
 import { showPhone } from "@repo/core/owner/logic";
 import { AMOUNTS, type checkInSchema, PROBLEMS, SINCE, VOMITING_COUNTS } from "@repo/core/owner/schemas";
 import type { z } from "zod";
 import type { CheckOutcome } from "@/lib/owner/service";
-import type { Clinic, Pet, RedFlag } from "@/lib/owner/types";
+import type { CheckIn, Clinic, Pet, RedFlag } from "@/lib/owner/types";
 import { frame, Page } from "@/components/owner/page";
+import { ActionButton } from "@/components/shared/action-button";
+import { Banner } from "@/components/shared/banner";
 import { List } from "@/components/shared/list";
 import { CardGrid, Column, Columns } from "@/components/shared/columns";
 import { PetPicture } from "@/components/shared/pet-picture";
@@ -23,8 +25,10 @@ import { aria, Field } from "@/components/shared/field";
 import { LinkButton } from "@/components/shared/link-button";
 import { Panel } from "@/components/shared/panel";
 import { ActionError, Problem } from "@/components/shared/problem";
-import { MessageClinic } from "./message-clinic";
-import { PhotoPicker } from "./photo-picker";
+import { CheckUnavailable, ErNumbers } from "./check-unavailable";
+import { ClinicClosed } from "./clinic-closed";
+import { PetClinic } from "./pet-clinic";
+import { PhotoPicker, type PickedFile } from "./photo-picker";
 import { RulesBanner } from "./rules-banner";
 import { focusFirstProblem, useRun } from "@/components/shared/use-run";
 
@@ -32,12 +36,15 @@ type CheckAnswers = z.input<typeof checkInSchema>;
 const REQUIRED = ["problem", "since", "eating", "energy", "vomiting_count"] as const;
 type Answers = { problem: CheckAnswers["problem"] | null; details: string; since: CheckAnswers["since"] | null; eating: CheckAnswers["eating"] | null; energy: CheckAnswers["energy"] | null; vomiting_count: CheckAnswers["vomiting_count"] | null };
 
-/** Fixed red flags first, then fixed questions: no AI, no diagnosis. With a `visitId`, the answers go to that visit. */
-export function CheckFlow({ pets, flags, clinics, initialPet, visitId }: { pets: Pet[]; flags: Partial<Record<Species, RedFlag[]>>; clinics: Clinic[]; initialPet?: string; visitId: string | null }) {
+/** Fixed red flags first, then fixed questions: no AI, no diagnosis. With a `visitId`, the answers go to that visit, starting from the `saved` ones. */
+export function CheckFlow({ pets, flags, clinics, initialPet, visitId, saved }: { pets: Pet[]; flags: Partial<Record<Species, RedFlag[]>>; clinics: Clinic[]; initialPet?: string; visitId: string | null; saved: CheckIn | null }) {
   const t = useTranslations("owner.check");
   const router = useRouter();
   const [petId, setPetId] = useState(initialPet);
   const [step, setStep] = useState<"flags" | "questions">("flags");
+  // The signs this owner said no to. New ones published meanwhile must be asked too.
+  const [cleared, setCleared] = useState<string[]>([]);
+  const [again, setAgain] = useState(false);
   const [emergency, setEmergency] = useState<RedFlag | null>(null);
   const [outcome, setOutcome] = useState<CheckOutcome | null>(null);
   const pet = pets.find((p) => p.id === petId);
@@ -56,18 +63,21 @@ export function CheckFlow({ pets, flags, clinics, initialPet, visitId }: { pets:
         </CardGrid>
       </Page>
     );
-  if (emergency) return <Emergency pet={pet} clinic={clinic} flag={emergency} />;
+  if (emergency) return <Emergency pet={pet} clinic={clinic} clinics={clinics} flag={emergency} />;
   if (outcome && clinic) return <Outcomes pet={pet} clinic={clinic} outcome={outcome} />;
+  const signs = flags[pet.species];
+  if (!signs?.length) return <CheckUnavailable name={pet.name} clinics={clinic ? [clinic] : clinics} />;
+  const change = pets.length > 1 && !visitId && <Button variant="outline" onClick={() => { setPetId(undefined); setStep("flags"); scrollTo(0, 0); }}>{t("change_pet")}</Button>;
   if (step === "flags")
-    return <Flags key={pet.id} name={pet.name} flags={flags[pet.species] ?? []} onYes={setEmergency} onClear={() => { setStep("questions"); scrollTo(0, 0); }} />;
-  return <Questions pet={pet} clinic={clinic} visitId={visitId} onDone={(o) => { if (visitId) return router.push(`/app/visits/${visitId}`); setOutcome(o); scrollTo(0, 0); }} />;
+    return <Flags key={`${pet.id}/${signs.length}/${again}`} again={again} change={change} name={pet.name} flags={signs} onYes={setEmergency} onClear={() => { setCleared(signs.map((s) => s.id)); setStep("questions"); scrollTo(0, 0); }} />;
+  return <Questions pet={pet} clinic={clinic} clinics={clinics} visitId={visitId} saved={saved} signs={cleared} onNewSigns={() => { setAgain(true); setStep("flags"); router.refresh(); scrollTo(0, 0); }} change={change} onDone={(o) => { if (visitId) return router.push(`/app/visits/${visitId}`); setOutcome(o); scrollTo(0, 0); }} />;
 }
 
-function Flags({ name, flags, onYes, onClear }: { name: string; flags: RedFlag[]; onYes: (flag: RedFlag) => void; onClear: () => void }) {
+function Flags({ name, again, change, flags, onYes, onClear }: { name: string; again: boolean; change: ReactNode; flags: RedFlag[]; onYes: (flag: RedFlag) => void; onClear: () => void }) {
   const t = useTranslations("owner.check");
   const [clear, setClear] = useState<string[]>([]);
   return (
-    <Page title={t("flags_title", { name })} intro={t("flags_intro")}>
+    <Page title={t("flags_title", { name })} intro={t(again ? "flags_again" : "flags_intro")} action={change}>
       <List cards>
         {flags.map((f) => (
           <li key={f.id} className="py-4">
@@ -89,10 +99,10 @@ function Flags({ name, flags, onYes, onClear }: { name: string; flags: RedFlag[]
   );
 }
 
-function Emergency({ pet, clinic, flag }: { pet: Pet; clinic?: Clinic; flag: RedFlag }) {
+function Emergency({ pet, clinic, clinics, flag }: { pet: Pet; clinic?: Clinic; clinics: Clinic[]; flag: RedFlag }) {
   const t = useTranslations("owner.check");
   const { run, pending, error } = useRun();
-  const [told, setTold] = useState(false);
+  const [thread, setThread] = useState<string | null>(null);
   const er = clinic?.er_partner;
   const place = er ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${er.name}, ${er.address}`)}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t("er_search"))}`;
   return (
@@ -102,15 +112,17 @@ function Emergency({ pet, clinic, flag }: { pet: Pet; clinic?: Clinic; flag: Red
         <p className="text-lg">{er ? t("emergency_call", { clinic: er.name }) : t("emergency_find")}</p>
         <p className="opacity-90">{t("emergency_because", { name: pet.name, flag: flag.text })}</p>
       </div>
+      {!clinic && clinics.length > 0 && <ErNumbers clinics={clinics} />}
       <div className="grid gap-3">
         <Columns className="gap-3 lg:items-stretch">
           {er && <a href={`tel:${er.phone}`} className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-destructive px-4 text-lg font-semibold text-destructive-foreground active:opacity-90"><Phone aria-hidden className="size-5" strokeWidth={1.5} />{t("call_er", { number: showPhone(er.phone) })}</a>}
           <LinkButton variant="outline" href={place} target="_blank" rel="noreferrer"><MapPin aria-hidden strokeWidth={1.5} />{t(er ? "directions" : "find_er")}</LinkButton>
           {clinic && (
-            <Button variant="outline" disabled={pending || told} onClick={() => run(() => tellClinic(pet.id, flag.id, t("emergency_topic")), () => setTold(true))}>
-              {told ? t("told", { clinic: clinic.name }) : t("tell_clinic")}
+            <Button variant="outline" disabled={pending || Boolean(thread)} onClick={() => run(() => tellClinic(pet.id, flag.id, t("emergency_topic")), ({ id }) => setThread(id))}>
+              {thread ? t("told", { clinic: clinic.name }) : t("tell_clinic")}
             </Button>
           )}
+          {thread && <LinkButton variant="outline" href={`/app/messages?thread=${thread}`}>{t("see_message")}</LinkButton>}
         </Columns>
         <ActionError error={error} />
       </div>
@@ -119,12 +131,12 @@ function Emergency({ pet, clinic, flag }: { pet: Pet; clinic?: Clinic; flag: Red
   );
 }
 
-function Questions({ pet, clinic, visitId, onDone }: { pet: Pet; clinic?: Clinic; visitId: string | null; onDone: (o: CheckOutcome) => void }) {
+function Questions({ pet, clinic, clinics, visitId, saved, signs, onNewSigns, change, onDone }: { pet: Pet; clinic?: Clinic; clinics: Clinic[]; visitId: string | null; saved: CheckIn | null; signs: string[]; onNewSigns: () => void; change: ReactNode; onDone: (o: CheckOutcome) => void }) {
   const t = useTranslations("owner.check");
   const invalid = useTranslations("shared.validation");
   const { run, pending, error } = useRun();
-  const [a, setA] = useState<Answers>({ problem: null, details: "", since: null, eating: null, energy: null, vomiting_count: null });
-  const [photos, setPhotos] = useState<{ name: string; preview: string | null }[]>([]);
+  const [a, setA] = useState<Answers>(saved ?? { problem: null, details: "", since: null, eating: null, energy: null, vomiting_count: null });
+  const [photos, setPhotos] = useState<PickedFile[]>(saved?.attachments ?? []);
   const [tried, setTried] = useState(false);
   const set = (change: Partial<Answers>) => setA({ ...a, ...change });
   const missing = REQUIRED.filter((k) => !a[k]);
@@ -134,10 +146,15 @@ function Questions({ pet, clinic, visitId, onDone }: { pet: Pet; clinic?: Clinic
     setTried(true);
     const { problem, since, eating, energy, vomiting_count } = a;
     if (!problem || !since || !eating || !energy || !vomiting_count) return;
-    const answers = { pet_id: pet.id, visit_id: visitId, problem, since, eating, energy, vomiting_count, details: a.details, attachments: photos.map((p) => p.name) };
-    run(() => submitCheckIn(answers), onDone);
+    const answers = { pet_id: pet.id, visit_id: visitId, problem, since, eating, energy, vomiting_count, details: a.details, attachments: photos };
+    run(async () => {
+      const result = await submitCheckIn(answers, signs);
+      if (!result.ok && result.error === "new_signs") onNewSigns();
+      return result;
+    }, onDone);
   };
 
+  if (!clinic && !visitId && clinics.length) return <Page narrow title={t("pick_clinic_title", { name: pet.name })} intro={t("pick_clinic_body")}><PetClinic pet={pet} clinics={clinics} /></Page>;
   if (!clinic && !visitId)
     return (
       <Page title={t("no_clinic_title")} intro={t("no_clinic_body")}>
@@ -145,7 +162,8 @@ function Questions({ pet, clinic, visitId, onDone }: { pet: Pet; clinic?: Clinic
       </Page>
     );
   return (
-    <Page title={t("questions_title", { name: pet.name })} intro={t("questions_intro")}>
+    <Page title={t("questions_title", { name: pet.name })} intro={t("questions_intro")} action={change}>
+      {saved?.question && <Banner><strong className="font-semibold">{t("clinic_asks")}</strong> {saved.question}</Banner>}
       <form noValidate className="grid gap-8" onSubmit={(e) => { e.preventDefault(); submit(); focusFirstProblem(e.currentTarget); }}>
         <Columns className="gap-8">
           <Column className="gap-8">
@@ -179,15 +197,16 @@ function Questions({ pet, clinic, visitId, onDone }: { pet: Pet; clinic?: Clinic
 
 function Outcomes({ pet, clinic, outcome }: { pet: Pet; clinic: Clinic; outcome: CheckOutcome }) {
   const t = useTranslations("owner.check");
+  const router = useRouter();
   const book = (mode: string) => `/app/book?pet=${pet.id}&mode=${mode}&check=${outcome.check_id}`;
   const [first] = outcome.options;
   return (
     <Page title={t("options_title", { name: pet.name })} intro={t("options_intro", { clinic: clinic.name })}>
-      <RulesBanner decision={outcome.decision} />
+      {clinic.status === "active" ? <RulesBanner decision={outcome.decision} /> : <ClinicClosed clinic={clinic} />}
       <Columns className="gap-3">
         {outcome.options.map((o) =>
           o === "message" ? (
-            <div key={o} className="grid gap-3"><MessageClinic petId={pet.id} clinicId={clinic.id} topic={t("message_topic")} label={t("message")} /></div>
+            <div key={o} className="grid gap-3"><ActionButton label={t("message")} action={() => messageAboutCheck(outcome.check_id)} onDone={({ id }) => router.push(`/app/messages?thread=${id}`)} /></div>
           ) : (
             <LinkButton key={o} variant={o === first ? "default" : "outline"} href={book(o)}>{t(`book_${o}`)}</LinkButton>
           ),

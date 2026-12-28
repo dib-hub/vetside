@@ -8,8 +8,10 @@ import { Empty } from "@/components/shared/empty";
 import { LinkButton } from "@/components/shared/link-button";
 import { LinkRow, List } from "@/components/shared/list";
 import { When } from "@/components/shared/time";
+import { MessagePhoto } from "@/components/owner/message-photo";
 import { Composer } from "@/components/owner/messages";
 import { getOwner, getThreads } from "@/lib/owner/queries";
+import type { Message } from "@/lib/owner/types";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("owner.messages"))("title") };
@@ -22,14 +24,17 @@ export default async function Messages({ searchParams }: PageProps<"/app/message
   const thread = threads.find((x) => x.id === q.thread);
   // The visit's date tells two conversations about the same service apart.
   const about = (x: (typeof threads)[number]) => <>{t("about", { pet: x.pet_name, clinic: x.clinic.name })}{x.visit_at && <>, <When at={x.visit_at} tz={tz} /></>}</>;
+  // A conversation counts once it has a message, so opening one and leaving adds nothing to the list.
+  const started = threads.filter((x) => x.messages.length > 0 || x === thread);
+  const preview = (m?: Message) => m && (m.body || t("photos", { count: m.photos.length }));
   const list = (
     <List>
-      {threads.map((x) => (
+      {started.map((x) => (
         <li key={x.id}>
           <LinkRow href={`/app/messages?thread=${x.id}`} current={x === thread}>
             <span className="font-medium">{x.topic}</span>
             <span className="block text-sm text-muted-foreground">{about(x)}</span>
-            <span className="block truncate text-sm">{x.messages.at(-1)?.body}</span>
+            <span className="block truncate text-sm">{preview(x.messages.at(-1))}</span>
           </LinkRow>
         </li>
       ))}
@@ -38,7 +43,7 @@ export default async function Messages({ searchParams }: PageProps<"/app/message
 
   if (thread)
     return (
-      <Page title={thread.topic} intro={about(thread)} back={{ href: "/app/messages", label: t("title") }} action={thread.visit_id && <LinkButton variant="outline" href={`/app/visits/${thread.visit_id}`}>{t("see_visit")}</LinkButton>}>
+      <Page title={thread.topic} intro={about(thread)} back={{ href: "/app/messages", label: t("title") }} action={thread.visit_id ? <LinkButton variant="outline" href={`/app/visits/${thread.visit_id}`}>{t("see_visit")}</LinkButton> : thread.estimate_id && <LinkButton variant="outline" href={`/app/estimates/${thread.estimate_id}`}>{t("see_estimate")}</LinkButton>}>
         <Columns className="lg:grid-flow-row lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
           <div className="max-lg:hidden">{list}</div>
           <Column>
@@ -52,8 +57,7 @@ export default async function Messages({ searchParams }: PageProps<"/app/message
                     <p className="break-words whitespace-pre-line">{m.body}</p>
                     {m.photos.length > 0 && (
                       <div className="mt-2 flex flex-wrap gap-2">
-                        {/* eslint-disable-next-line @next/next/no-img-element -- signed, short-lived links */}
-                        {m.photos.map((src, i) => <img key={i} src={src} alt={t("photo", { number: i + 1 })} className="max-h-48 rounded-lg" />)}
+                        {m.photos.map((src, i) => <MessagePhoto key={i} src={src} name={t("photo", { number: i + 1 })} />)}
                       </div>
                     )}
                   </div>
@@ -70,7 +74,7 @@ export default async function Messages({ searchParams }: PageProps<"/app/message
 
   return (
     <Page title={t("title")} back={{ href: "/app/more", label: t("back") }}>
-      {threads.length ? (
+      {started.length ? (
         <Columns className="lg:mt-8 lg:grid-flow-row lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
           {list}
           <Panel className="grid place-items-center py-24 text-muted-foreground max-lg:hidden">{t("pick")}</Panel>

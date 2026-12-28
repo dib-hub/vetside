@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import * as l from "./logic";
-import { consentsSchema, inviteSchema, itemSchema, locationSchema, petSchema, profileSchema, timezoneSchema } from "./schemas";
+import { accessSchema, consentsSchema, insuranceSchema, inviteSchema, itemSchema, locationSchema, petSchema, profileSchema, timezoneSchema } from "./schemas";
 
 const now = Date.parse("2026-12-23T18:00:00Z");
 const at = (ms: number) => new Date(now + ms).toISOString();
@@ -101,6 +101,45 @@ test("a weight in a record needs a real number and a unit", () => {
   expect(problem({ kind: "lab", unit: "mg/dL" })).toBe(undefined);
 });
 
+test("a record item can't be dated in the future or 40 years ago", () => {
+  const day = (offset: number) => new Date(Date.now() + offset * l.DAY).toISOString().slice(0, 10);
+  const item = { kind: "medicine", name: "Carprofen", date: day(-10), value: "", unit: "", dose: "", frequency: "" };
+  const problem = (change: object) => itemSchema.safeParse({ ...item, ...change }).error?.issues.map((i) => [i.path[0], i.message]);
+  expect([day(0), day(1), day(-39 * 365)].map((date) => problem({ date }))).toEqual([undefined, undefined, undefined]);
+  expect([day(2), "2062-01-05", day(-41 * 366)].map((date) => problem({ date }))).toEqual(Array(3).fill([["date", "dob"]]));
+  expect([undefined, "", day(-10), day(0)].map((ended_on) => problem({ ended_on }))).toEqual([undefined, undefined, undefined, undefined]);
+  expect(problem({ ended_on: day(5) })).toEqual([["ended_on", "not_future"]]);
+  expect(problem({ ended_on: day(-11) })).toEqual([["ended_on", "after_start"]]);
+  expect(problem({ ended_on: "soon" })?.[0]).toEqual(["ended_on", "date"]);
+});
+
+test("the newest weight is the last one saved on the latest day", () => {
+  const weight = (value: string, date: string, change: object = {}) => ({ kind: "weight" as const, confirmed: true, date, data: { value, unit: "kg" }, ...change });
+  const items = [weight("20", "2026-03-01"), weight("9", "2026-01-01"), weight("21", "2026-03-01"), weight("30", "2026-04-01", { confirmed: false }), weight("31", "2026-05-01", { kind: "lab" }), weight("heavy", "2026-06-01")];
+  expect(l.weightHistory(items).map((w) => w.kg)).toEqual([9, 20, 21]);
+});
+
+test("a weight is shown in the owner's unit when it can be", () => {
+  expect(l.weightIn({ name: "Weight", value: "27.67", unit: "kg" }, "lb")).toEqual({ name: "Weight", value: "61", unit: "lb" });
+  expect(l.weightIn({ value: "12.25", unit: "KG" }, "kg")).toEqual({ value: "12.25", unit: "KG" });
+  expect(l.weightIn({ value: "2 stone" }, "lb")).toEqual({ value: "2 stone" });
+});
+
+test("only confirmed items that are not the clinic's can be corrected", () => {
+  expect(([["upload", true], ["owner", true], ["clinic", true], ["upload", false]] as const).map(([source, confirmed]) => l.isOwnItem({ source, confirmed }))).toEqual([true, true, false, false]);
+});
+
+test("the day a pet died lies between its birth and today", () => {
+  const problem = (day: string, dob: string | null = "2020-05-01") => l.deathDayProblem(day, dob, "2026-12-28");
+  expect([problem("2026-12-28"), problem("2020-05-01"), problem("1990-01-01", null)]).toEqual([null, null, null]);
+  expect([problem(""), problem("2026-12-29"), problem("2020-04-30")]).toEqual(["date", "not_future", "before_birth"]);
+});
+
+test("insurance needs both the company and the policy number", () => {
+  expect(insuranceSchema.safeParse({ provider: "Figwood", policy_number: " " }).error?.issues.map((i) => i.path[0])).toEqual(["policy_number"]);
+  expect(insuranceSchema.safeParse({ provider: "", policy_number: "FW-1" }).error?.issues.map((i) => i.path[0])).toEqual(["provider"]);
+});
+
 test.each([
   ["(619) 555-0100", "+16195550100"],
   ["1 619 555 0100", "+16195550100"],
@@ -133,10 +172,15 @@ test("time zones", () => {
 });
 
 test("calendar file escapes text and uses UTC", () => {
-  const ics = l.icsFile({ id: "v1", title: "Olive, video; visit", location: "Line 1\nLine 2", starts_at: at(0), ends_at: at(l.MINUTE) });
+  const ics = l.icsFile({ id: "v1", title: "Olive, video; visit", location: "Line 1\nLine 2", starts_at: at(0), ends_at: at(l.MINUTE) }, now);
   expect(ics).toContain("SUMMARY:Olive\\, video\\; visit\r\n");
   expect(ics).toContain("LOCATION:Line 1\\nLine 2");
   expect(ics).toContain("DTSTART:20261223T180000Z");
+  // After a move the new file has to win over the one already in the calendar.
+  const moved = l.icsFile({ id: "v1", title: "Olive", location: "", starts_at: at(l.DAY), ends_at: at(l.DAY) }, now + l.MINUTE);
+  const sequence = (file: string) => Number(/SEQUENCE:(\d+)/.exec(file)?.[1]);
+  expect(sequence(moved)).toBeGreaterThan(sequence(ics));
+  expect(moved).toContain("UID:v1");
 });
 
 describe("pet form", () => {
@@ -166,8 +210,8 @@ describe("pet form", () => {
 });
 
 test("profile cleans the email and phone", () => {
-  const profile = { full_name: "Maya", email: " Maya@Example.com ", phone: "(619) 555-0100", address: "", country: "US", subdivision: "US-CA", emergency_contact: "", weight_unit: "lb", locale: "en-US" };
-  expect(profileSchema.parse(profile)).toMatchObject({ email: "maya@example.com", phone: "+16195550100", address: null });
+  const profile = { full_name: "Maya", email: " Maya@Example.com ", phone: "(619) 555-0100", address: "", country: "US", subdivision: "US-CA", emergency_contact: "", weight_unit: "lb", locale: "en-US", timezone: "Europe/London" };
+  expect(profileSchema.parse(profile)).toMatchObject({ email: "maya@example.com", phone: "+16195550100", address: null, timezone: "Europe/London" });
   expect(profileSchema.safeParse({ ...profile, phone: "123" }).success).toBe(false);
   expect(profileSchema.safeParse({ ...profile, locale: "xx" }).success).toBe(false);
 });
@@ -179,10 +223,11 @@ test("a place needs its state where the country has them, and drops it where it 
   expect(locationSchema.parse({ ...place, country: "FR", subdivision: "US-CA" }).subdivision).toBe(null);
 });
 
-test("the two required consents cannot be skipped", () => {
+test("the required consents cannot be skipped", () => {
   expect(consentsSchema.safeParse([]).success).toBe(false);
   expect(consentsSchema.safeParse(["records_share", "telemedicine"]).success).toBe(false);
-  expect(consentsSchema.safeParse(["telemedicine", "ai_notice"]).success).toBe(true);
+  expect(consentsSchema.safeParse(["telemedicine", "ai_notice"]).success).toBe(false);
+  expect(consentsSchema.safeParse(["telemedicine", "ai_notice", "terms"]).success).toBe(true);
 });
 
 test("a sitter invite needs a last day that is not over", () => {
@@ -193,4 +238,17 @@ test("a sitter invite needs a last day that is not over", () => {
   expect(inviteSchema.safeParse({ email: "a@b.co", role: "sitter", expires_at: "" }).success).toBe(false);
   expect(inviteSchema.safeParse({ email: "a@b.co", role: "sitter", expires_at: "2999-01-01" }).success).toBe(true);
   expect(inviteSchema.safeParse({ email: "a@b.co", role: "co_owner", expires_at: "" }).success).toBe(true);
+});
+
+test("changing a member needs a last day only for a sitter", () => {
+  expect(accessSchema.safeParse({ role: "sitter", expires_at: "" }).error?.issues[0]?.path).toEqual(["expires_at"]);
+  expect(accessSchema.safeParse({ role: "sitter", expires_at: "2999-01-01" }).success).toBe(true);
+  expect(accessSchema.safeParse({ role: "co_owner", expires_at: "" }).success).toBe(true);
+  expect(accessSchema.safeParse({ role: "owner", expires_at: "" }).success).toBe(false);
+});
+
+test("an estimate can be accepted for 30 days, counted where the owner lives", () => {
+  const now = Date.parse("2026-12-31T20:00:00Z");
+  expect(l.estimateExpired("2026-12-01T09:00:00Z", now, "America/Los_Angeles")).toBe(false);
+  expect(l.estimateExpired("2026-12-01T07:00:00Z", now, "America/Los_Angeles")).toBe(true); // still 30 November there
 });

@@ -50,9 +50,9 @@ const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - D
 
 export const isStale = (rule: Pick<Rule, "checked_on">, at: string) => !(daysBetween(rule.checked_on, at) <= STALE_AFTER_DAYS); // written this way so a broken date counts as stale
 
-/** Drops versions of one rule that were moved to another day or overridden on the same day. They never come back. */
+/** Drops versions of one rule that were withdrawn, moved to another day or overridden on the same day. They never come back. */
 export const notReplaced = (versions: Rule[]) =>
-  versions.filter((old) => !versions.some((r) => r.replaces === old.id || (r.effective_from === old.effective_from && r.version > old.version)));
+  versions.filter((old) => !old.withdrawn && !versions.some((r) => r.replaces === old.id || (r.effective_from === old.effective_from && r.version > old.version)));
 
 /** The row that started last for exactly this place, even if it has ended. */
 export function lastStarted(rules: Rule[], region: Region, key: RuleKey, at: string): Rule | null {

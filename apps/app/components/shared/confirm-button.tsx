@@ -10,7 +10,7 @@ import { ActionError } from "./problem";
 import { useRun } from "./use-run";
 
 /** Asks before doing something that is hard to undo. */
-export function ConfirmButton({ label, title, body, confirm, action, onDone, variant = "outline", className }: { label: ReactNode; title: string; body: ReactNode; confirm: string; action: () => Promise<Result>; onDone?: () => void; variant?: "outline" | "ghost" | "destructive"; className?: string }) {
+export function ConfirmButton({ label, title, body, confirm, action, onDone, variant = "outline", className }: { label: ReactNode; title: string; body: ReactNode; confirm: string; action: () => Promise<Result>; onDone?: () => void; variant?: "outline" | "ghost" | "inverse" | "destructive"; className?: string }) {
   const t = useTranslations("shared.common");
   const [open, setOpen] = useState(false);
   const { run, pending, error } = useRun();

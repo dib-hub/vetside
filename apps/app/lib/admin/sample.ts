@@ -23,6 +23,7 @@ export type AdminStore = {
   ai: T.AiFailure[];
   breakGlass: T.BreakGlass[];
   audit: AuditRow[];
+  seeded_at: number;
 };
 
 const stores = ((globalThis as { __adminDemo?: Map<string, AdminStore> }).__adminDemo ??= new Map());
@@ -45,6 +46,8 @@ function seed(scenario: string): AdminStore {
   const admin = scenario === "not-admin" ? null : { name: "Rowan Ellis", email: "rowan@example.com", timezone: "America/Los_Angeles" };
   const rules = seedRules(day(now - 2 * DAY)).map((r) => ({
     ...r,
+    // shortcut: California's exam rule starts on 2027-01-01 and the sample visits need it now, delete this line after that day
+    ...(r.key === "vcpr_validity" && { effective_from: "2020-01-01" }),
     checked_on: r.key === "online_rx_sale_allowed" ? day(now - 100 * DAY) : r.checked_on,
   }));
   const run = (ago: number, duration_ms: number, error: string | null = null): T.CronRun => ({ last_run_at: iso(now - ago), duration_ms, ok: !error, error });
@@ -63,12 +66,12 @@ function seed(scenario: string): AdminStore {
       admin, clinics: [], overview: { monthly_owners: 0, visits_week: 0 },
       usage: { video_minutes: 0, emails_today: 0, emails_month: 0, ai_calls: 0, ai_cost_cents: 0 }, rules,
       redFlags: [draft("all", starter.all), draft("dog", starter.dog), draft("cat", starter.cat), draft("rabbit", starter.rabbit), none("bird"), none("reptile"), none("small_mammal"), none("other")],
-      templates: templates(now), cron, webhooks: [], ai: [], breakGlass: [], audit: [],
+      templates: templates(now), cron, webhooks: [], ai: [], breakGlass: [], audit: [], seeded_at: now,
     };
 
   const signed = (items: string[], daysAgo: number, version = 1): T.RedFlagVersion => ({ version, items, reviewed_by: "Dr. Sample Vet, DVM", published_at: iso(now - daysAgo * DAY) });
   const clinic = (c: Pick<T.AdminClinic, "id" | "name" | "city" | "subdivision"> & Partial<T.AdminClinic>): T.AdminClinic => ({
-    country: "US", status: "active", paused_from: null, plan: "growth", locations: 1,
+    country: "US", status: "active", paused_from: null, paused_reason: null, plan: "growth", locations: 1,
     subscription: { status: "active", trial_end: null, current_period_end: iso(now + 12 * DAY), past_due_since: null },
     stripe: { status: "ready", needs: null }, usage: { video_visits: 0, clinic_visits: 0, video_minutes: 0, emails: 0, ai_calls: 0 }, ...c,
   });
@@ -81,7 +84,7 @@ function seed(scenario: string): AdminStore {
       clinic({ id: CLINIC.saguaro, name: "Saguaro Pet Hospital", city: "Phoenix", subdivision: "US-AZ", locations: 2, subscription: { status: "trialing", trial_end: iso(now + 9 * DAY), current_period_end: null, past_due_since: null }, usage: { video_visits: 22, clinic_visits: 140, video_minutes: 402, emails: 310, ai_calls: 58 } }),
       clinic({ id: sampleId(14), name: "Juneberry Veterinary", city: "Sacramento", subdivision: "US-CA", status: "onboarding", plan: "starter", subscription: { status: "trialing", trial_end: iso(now + 57 * DAY), current_period_end: null, past_due_since: null }, stripe: { status: "waiting", needs: "Bank account details" }, usage: { video_visits: 0, clinic_visits: 0, video_minutes: 0, emails: 6, ai_calls: 0 } }),
       clinic({ id: sampleId(15), name: "Lakeside Cat Clinic", city: "Orlando", subdivision: "US-FL", subscription: { status: "past_due", trial_end: null, current_period_end: iso(now - 19 * DAY), past_due_since: iso(now - 19 * DAY) }, usage: { video_visits: 0, clinic_visits: 21, video_minutes: 0, emails: 44, ai_calls: 2 } }),
-      clinic({ id: sampleId(16), name: "Northgate Exotics", city: "San Jose", subdivision: "US-CA", status: "suspended", paused_from: "active", plan: "starter", stripe: { status: "restricted", needs: "Proof of business address" }, subscription: { status: "canceled", trial_end: null, current_period_end: null, past_due_since: null } }),
+      clinic({ id: sampleId(16), name: "Northgate Exotics", city: "San Jose", subdivision: "US-CA", status: "suspended", paused_from: "active", paused_reason: "Stripe closed the account and nobody at the clinic answers. Ticket 104.", plan: "starter", stripe: { status: "restricted", needs: "Proof of business address" }, subscription: { status: "canceled", trial_end: null, current_period_end: null, past_due_since: null } }),
     ],
     overview: { monthly_owners: 1386, visits_week: 128 },
     usage: { video_minutes: 1906, emails_today: 84, emails_month: 1420, ai_calls: 234, ai_cost_cents: 612 },
@@ -104,6 +107,7 @@ function seed(scenario: string): AdminStore {
       { id: sampleId(204), task: "intake_summary", model: "gemini-sample", prompt_version: "intake-2", error: "The model was busy (503)", latency_ms: 1300, tokens: 0, at: iso(now - 3 * 60 * MINUTE) },
     ],
     audit: [],
+    seeded_at: now,
     breakGlass: [
       { id: sampleId(205), admin_email: "rowan@example.com", admin_name: "Rowan Ellis", clinic_id: CLINIC.harbor, clinic_name: "Harbor Animal Clinic", reason: "Clinic reported a visit note attached to the wrong pet. Ticket 118.", started_at: iso(now - 4 * DAY), expires_at: iso(now - 4 * DAY + 60 * MINUTE) },
       { id: sampleId(206), admin_email: "kit@example.com", admin_name: "Kit Moreno", clinic_id: CLINIC.saguaro, clinic_name: "Saguaro Pet Hospital", reason: "Import showed wrong weights for 12 patients. Ticket 97.", started_at: iso(now - 19 * DAY), expires_at: iso(now - 19 * DAY + 60 * MINUTE) },
@@ -126,6 +130,7 @@ function templates(now: number): T.Template[] {
     record_ready: ["Check {{pet_name}}'s new record", "Hi {{owner_name}},\n\nWe have read your file. Check each item before it is saved:\n{{link}}"],
     receipt: ["Receipt from {{clinic_name}}", "Hi {{owner_name}},\n\nYou paid {{amount}} for {{pet_name}}.\n\nSee your receipt:\n{{link}}"],
     payment_failed: ["Your payment did not go through", "Hi {{owner_name}},\n\nWe could not charge {{amount}} for {{pet_name}}'s visit.\n\nPay here:\n{{link}}"],
+    clinic_invite: ["{{owner_name}} would like to use Vetside with you", "Hello {{clinic_name}},\n\nI'd like to book visits and share my pet's records with you on Vetside. Would you join?\n\n{{link}}\n\n{{owner_name}}"],
     referral_sent: ["Referral for {{pet_name}}", "{{clinic_name}} has referred {{pet_name}} to you.\n\nSee the records and update the status:\n{{link}}"],
     referral_updated: ["{{pet_name}}'s referral: {{status}}", "The referral for {{pet_name}} is now: {{status}}.\n\nOpen it:\n{{link}}"],
     staff_invite: ["Join {{clinic_name}} on Vetside", "You have been invited to {{clinic_name}}.\n\nSet up your account:\n{{link}}"],

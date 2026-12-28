@@ -3,21 +3,22 @@
 import { startTransition, useOptimistic, useState, type ReactNode } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { cn } from "cn";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
+import { TriangleAlert } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
-import { confirmTwoFactor, deleteAccount, exportMyData, keepAccount, revokeConsent, savePreferences, setAccountOption, shareRecords, signOutEverywhere, startTwoFactor, unlinkClinic, updateProfile } from "@/lib/actions/owner";
+import { cancelEmailChange, confirmTwoFactor, deleteAccount, exportMyData, resendEmailChange, revokeConsent, savePreferences, setAccountOption, shareRecords, signOutEverywhere, startTwoFactor, unlinkClinic, updateProfile } from "@/lib/actions/owner";
 import { LOCALES } from "@repo/core";
-import { DAY, showPhone } from "@repo/core/owner/logic";
+import { showPhone } from "@repo/core/owner/logic";
 import { NOTIFY_CHANNELS, NOTIFY_TYPES, profileSchema } from "@repo/core/owner/schemas";
+import type { VisitRow } from "@/lib/owner/queries";
 import type { NotifyMatrix, Profile } from "@/lib/owner/types";
 import { ActionButton } from "@/components/shared/action-button";
 import { ConfirmButton } from "@/components/shared/confirm-button";
-import { Banner } from "@/components/shared/banner";
 import { aria, Field } from "@/components/shared/field";
 import { PhotoField } from "@/components/shared/photo-field";
 import { ActionError } from "@/components/shared/problem";
@@ -26,18 +27,19 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { NotifyMe } from "./install-prompt";
 import { QrCode } from "./share";
 import { RegionFields } from "./region-fields";
+import { SendAgain } from "./send-again";
 import { useRun } from "@/components/shared/use-run";
 
-export function ProfileForm({ profile }: { profile: Profile }) {
+export function ProfileForm({ profile, pendingEmail, timezones }: { profile: Profile; pendingEmail: string | null; timezones: string[] }) {
   const t = useTranslations("owner.settings");
   const { run, pending, error } = useRun();
   const [photo, setPhoto] = useState(profile.avatar_path);
   const [saved, setSaved] = useState<"saved" | "confirm_email" | null>(null);
-  const { register, control, handleSubmit, formState: { errors } } = useForm<z.input<typeof profileSchema>>({
+  const { register, control, handleSubmit, setValue, formState: { errors } } = useForm<z.input<typeof profileSchema>>({
     resolver: zodResolver(profileSchema, undefined, { raw: true }),
     defaultValues: {
       full_name: profile.full_name, email: profile.email, phone: showPhone(profile.phone ?? ""), address: profile.address ?? "", country: profile.country,
-      subdivision: profile.subdivision ?? "", emergency_contact: profile.emergency_contact ?? "", weight_unit: profile.weight_unit, locale: profile.locale,
+      subdivision: profile.subdivision ?? "", emergency_contact: profile.emergency_contact ?? "", weight_unit: profile.weight_unit, locale: profile.locale, timezone: profile.timezone,
     },
   });
   const country = useWatch({ control, name: "country" });
@@ -47,14 +49,29 @@ export function ProfileForm({ profile }: { profile: Profile }) {
   return (
     <form noValidate className="grid gap-6" onSubmit={handleSubmit((v) => {
       setSaved(null);
-      run(() => updateProfile(v, photo), (r) => setSaved(r.confirm_email ? "confirm_email" : "saved"));
+      run(() => updateProfile(v, photo), (r) => {
+        setSaved(r.confirm_email ? "confirm_email" : "saved");
+        setValue("email", profile.email); // still the current one, the new one shows below it as waiting
+      });
     })}>
       <PhotoField label={t("photo")} name={profile.full_name} photo={photo} onChange={setPhoto} />
       {text("full_name", { autoComplete: "name" })}
       {text("email", { type: "email", autoComplete: "email" }, t("email_hint"))}
+      {pendingEmail && (
+        <div className="grid gap-2 rounded-lg bg-muted p-4">
+          <p className="text-sm wrap-anywhere">{t("email_waiting", { email: pendingEmail })}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <SendAgain to={pendingEmail} action={resendEmailChange} />
+            <ActionButton variant="ghost" label={t("email_cancel")} action={cancelEmailChange} onDone={() => setSaved(null)} message={t("email_cancelled")} />
+          </div>
+        </div>
+      )}
       {text("phone", { type: "tel", autoComplete: "tel" })}
       {text("address", { autoComplete: "street-address" })}
       <RegionFields country={country} countryProps={register("country")} regionProps={register("subdivision")} error={errors.subdivision} />
+      <Field id="timezone" label={t("timezone")} hint={t("timezone_hint")}>
+        <NativeSelect {...aria("timezone")} {...register("timezone")}>{timezones.map((z) => <option key={z} value={z}>{z.replaceAll("_", " ")}</option>)}</NativeSelect>
+      </Field>
       {text("emergency_contact", { autoComplete: "off" })}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="weight_unit" label={t("units")}>
@@ -111,7 +128,7 @@ export function NotifyTable({ initial }: { initial: NotifyMatrix }) {
         </table>
       </div>
       <p className="text-sm text-muted-foreground">{t("quiet_hours")}</p>
-      <NotifyMe />
+      <NotifyMe inSettings />
       <ActionError error={error} />
     </>
   );
@@ -143,17 +160,19 @@ export function GoogleSwitch({ on }: { on: boolean }) {
   return <Switch id="google" on={on} label={t("google")} note={t("google_note")} disabled={pending} onClick={() => run(() => setAccountOption("google_linked", !on))}><ActionError error={error} /></Switch>;
 }
 
-/** Turns on only after a code from the app has been accepted. */
+/** Turns on only after a code from the app has been accepted, and off after a question. */
 export function TwoFactorSwitch({ on }: { on: boolean }) {
   const t = useTranslations("owner.settings");
+  const common = useTranslations("shared.common");
   const { run, pending, error } = useRun();
   const [setup, setSetup] = useState<{ key: string; uri: string } | null>(null);
+  const [turningOff, setTurningOff] = useState(false);
   const [code, setCode] = useState("");
   const valid = /^\d{6}$/.test(code);
   return (
     <>
-      <Switch id="two_factor" on={on} label={t("two_factor")} note={t("two_factor_note")} disabled={pending} onClick={() => (on ? run(() => setAccountOption("two_factor", false)) : run(startTwoFactor, (data) => { setCode(""); setSetup(data); }))}>
-        {!setup && <ActionError error={error} />}
+      <Switch id="two_factor" on={on} label={t("two_factor")} note={t("two_factor_note")} disabled={pending} onClick={() => (on ? setTurningOff(true) : run(startTwoFactor, (data) => { setCode(""); setSetup(data); }))}>
+        {!setup && !turningOff && <ActionError error={error} />}
       </Switch>
       <Dialog open={setup !== null} onOpenChange={(open) => !open && setSetup(null)}>
         <DialogContent title={t("two_factor_title")}>
@@ -169,6 +188,18 @@ export function TwoFactorSwitch({ on }: { on: boolean }) {
           )}
         </DialogContent>
       </Dialog>
+      <Dialog open={turningOff} onOpenChange={setTurningOff}>
+        <DialogContent title={t("two_factor_off_title")} description={t("two_factor_off_body")}>
+          <ActionError error={error} />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setTurningOff(false)}>{common("go_back")}</Button>
+            <Button variant="destructive" disabled={pending} onClick={() => run(() => setAccountOption("two_factor", false), () => setTurningOff(false), t("two_factor_is_off"))}>
+              <TriangleAlert aria-hidden strokeWidth={1.5} />
+              {t("two_factor_off")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
@@ -179,9 +210,12 @@ export function ShareRecords({ id, name }: { id: string; name: string }) {
   return <ActionButton label={<>{t("share")}<span className="sr-only"> {name}</span></>} action={() => shareRecords(id)} />;
 }
 
-export function UnlinkClinic({ id, name }: { id: string; name: string }) {
+/** `pets` are the names of the pets this clinic looks after, `moveTo` the clinic they go to when only one is left. */
+export function UnlinkClinic({ id, name, pets, moveTo }: { id: string; name: string; pets: string[]; moveTo?: string }) {
   const t = useTranslations("owner.settings");
-  return <ConfirmButton label={<>{t("unlink")}<span className="sr-only"> {name}</span></>} title={t("unlink_title", { name })} body={t("unlink_body")} confirm={t("unlink")} action={() => unlinkClinic(id)} />;
+  const f = useFormatter();
+  const effect = pets.length > 0 && t(moveTo ? "unlink_moves" : "unlink_leaves", { pets: f.list(pets), clinic: moveTo ?? "" });
+  return <ConfirmButton label={<>{t("unlink")}<span className="sr-only"> {name}</span></>} title={t("unlink_title", { name })} body={<>{t("unlink_body")} {effect}</>} confirm={t("unlink")} action={() => unlinkClinic(id)} />;
 }
 
 export function RevokeConsent({ id }: { id: string }) {
@@ -208,17 +242,23 @@ export function DownloadData() {
   );
 }
 
-export function DeleteAccount({ requestedAt, tz }: { requestedAt: string | null; tz: string }) {
+export function DeleteAccount({ coOwner, visits, tz }: { coOwner: boolean; visits: Pick<VisitRow, "id" | "service_name" | "pet_name" | "starts_at">[]; tz: string }) {
   const t = useTranslations("owner.settings");
-  const { run, pending, error } = useRun();
-  if (requestedAt)
-    return (
-      <div className="w-full">
-        <Banner tone="danger" action={<Button variant="outline" className="text-foreground" disabled={pending} onClick={() => run(keepAccount)}>{t("keep_account")}</Button>}>
-          {t.rich("deleting_on", { date: () => <When at={new Date(Date.parse(requestedAt) + 30 * DAY).toISOString()} tz={tz} /> })}
-        </Banner>
-        <ActionError error={error} />
-      </div>
-    );
-  return <ConfirmButton variant="destructive" label={t("delete")} title={t("delete_title")} body={t("delete_body")} confirm={t("delete_confirm")} action={deleteAccount} />;
+  const visit = useTranslations("owner.visits");
+  return (
+    <ConfirmButton
+      variant="destructive"
+      label={t("delete")}
+      title={t("delete_title")}
+      body={
+        <>
+          {t(coOwner ? "delete_body_co_owner" : "delete_body")}
+          {visits.length > 0 && <span className="mt-4 block text-foreground">{t("delete_visits")}</span>}
+          {visits.map((v) => <span key={v.id} className="mt-2 block text-foreground">{visit("row", { service: v.service_name, pet: v.pet_name })}, <When at={v.starts_at} tz={tz} as="full" /></span>)}
+        </>
+      }
+      confirm={t("delete_confirm")}
+      action={deleteAccount}
+    />
+  );
 }

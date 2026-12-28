@@ -102,19 +102,29 @@ export const profileSchema = z
     emergency_contact: optional(200),
     weight_unit: z.enum(["kg", "lb"]),
     locale: z.enum(LOCALES),
+    timezone: timezoneSchema,
   })
   .refine(hasRegion, regionProblem)
   .transform(withRegion);
 
+/** A day is checked in UTC, so tomorrow is allowed: somewhere it is already that day. */
+const upToTomorrow = (date: string) => Date.parse(date) <= Date.now() + DAY;
+
 export const itemSchema = z.object({
   kind: z.enum(RECORD_ITEM_KINDS, key("required")),
   name: z.string().trim().min(1, key("required")).max(120, key("too_long")),
-  date: z.iso.date(key("date")),
+  date: z.iso.date(key("date")).refine((d) => upToTomorrow(d) && Date.parse(d) >= Date.now() - 40 * 365.25 * DAY, key("dob")),
   value: z.string().trim().max(60, key("too_long")),
   unit: z.string().trim().max(20, key("too_long")),
   dose: z.string().trim().max(60, key("too_long")),
   frequency: z.string().trim().max(60, key("too_long")),
+  /** Medicines only: the day it was stopped. Empty while it is still given. */
+  ended_on: z.union([z.literal(""), z.iso.date(key("date"))]).optional(),
 }).superRefine((item, ctx) => {
+  if (item.kind === "medicine" && item.ended_on) {
+    if (!upToTomorrow(item.ended_on)) ctx.addIssue({ code: "custom", path: ["ended_on"], message: key("not_future") });
+    else if (item.ended_on < item.date) ctx.addIssue({ code: "custom", path: ["ended_on"], message: key("after_start") });
+  }
   if (item.kind !== "weight") return;
   // Weights are charted in kilograms, so the number and the unit both have to be clear.
   if (weightInKg({ value: "1", unit: item.unit }) === null) ctx.addIssue({ code: "custom", path: ["unit"], message: key("required") });
@@ -129,17 +139,20 @@ export const careCardSchema = z.object({
 });
 
 export const insuranceSchema = z.object({
-  provider: z.string().trim().max(80, key("too_long")),
-  policy_number: z.string().trim().max(60, key("too_long")),
+  provider: z.string().trim().min(1, key("required")).max(80, key("too_long")),
+  policy_number: z.string().trim().min(1, key("required")).max(60, key("too_long")),
 });
 
-export const inviteSchema = z
-  .object({ email, role: z.enum(["co_owner", "sitter"]), expires_at: z.string() })
-  // Only refuses days that are over everywhere. The service knows the owner's time zone and checks the exact moment.
-  .refine((v) => v.role !== "sitter" || (z.iso.date().safeParse(v.expires_at).success && Date.parse(v.expires_at) + 1.5 * DAY > Date.now()), {
-    path: ["expires_at"],
-    message: key("future_date"),
-  });
+const access = { role: z.enum(["co_owner", "sitter"]), expires_at: z.string() };
+/** Only refuses days that are over everywhere. The service knows the owner's time zone and checks the exact moment. */
+const hasLastDay = (v: { role: string; expires_at: string }) => v.role !== "sitter" || (z.iso.date().safeParse(v.expires_at).success && Date.parse(v.expires_at) + 1.5 * DAY > Date.now());
+const lastDayProblem = { path: ["expires_at"], message: key("future_date") };
+/** What a member may do, and a sitter's last day. */
+export const accessSchema = z.object(access).refine(hasLastDay, lastDayProblem);
+export const inviteSchema = z.object({ email, ...access }).refine(hasLastDay, lastDayProblem);
+
+// shortcut: photos travel inside the form as small JPEGs, swap for a storage path once uploads exist
+export const photo = z.string().startsWith("data:image/jpeg;base64,").max(500_000).nullable();
 
 // Symptom check-in: fixed questions with fixed answers (spec page 4).
 export const PROBLEMS = ["stomach", "skin", "limping", "breathing", "eyes_ears", "teeth", "behaviour", "injury", "other"] as const;
@@ -157,7 +170,8 @@ export const checkInSchema = z.object({
   eating: z.enum(AMOUNTS),
   energy: z.enum(AMOUNTS),
   vomiting_count: z.enum(VOMITING_COUNTS),
-  attachments: z.array(z.string().max(255)).max(MAX_MESSAGE_PHOTOS),
+  // shortcut: a video sends only its name, upload the file itself once storage exists
+  attachments: z.array(z.object({ name: z.string().max(255), preview: photo })).max(MAX_MESSAGE_PHOTOS),
 });
 
 export const bookingSchema = z.object({
@@ -168,21 +182,24 @@ export const bookingSchema = z.object({
   starts_at: z.iso.datetime(),
   /** The symptom check this booking started from. */
   check_id: z.uuid().nullable(),
+  /** The reminder this booking started from. */
+  reminder_id: z.uuid().nullable(),
   reason: z.string().trim().min(1, key("required")).max(2000, key("too_long")),
+  /** The visit terms shown above the button. */
+  agreed: z.literal(true),
 });
 
 export const SHARE_SCOPES = ["passport", "vaccines", "care_card"] as const;
 export const SHARE_HOURS = [24, 168, 720] as const;
 export const DECLINE_REASONS = ["cost", "timing", "second_opinion", "other"] as const;
-export const CONSENT_KINDS = ["records_share", "telemedicine", "ai_notice"] as const;
-/** Sharing records is a free choice. The other two are needed to use the app. */
-export const consentsSchema = z.array(z.enum(CONSENT_KINDS)).refine((given) => given.includes("telemedicine") && given.includes("ai_notice"), key("required"));
+export const CONSENT_KINDS = ["records_share", "telemedicine", "ai_notice", "terms"] as const;
+/** Saved with every consent. Raise it when the text an owner accepts changes. */
+export const CONSENT_VERSION = "1";
+/** Sharing records is a free choice. The others are needed to use the app. */
+export const consentsSchema = z.array(z.enum(CONSENT_KINDS)).refine((given) => CONSENT_KINDS.every((k) => k === "records_share" || given.includes(k)), key("required"));
 export const NOTIFY_TYPES = ["visits", "records", "reminders", "messages", "estimates", "payments"] as const;
 export const NOTIFY_CHANNELS = ["in_app", "email", "push"] as const;
 export const notifySchema = z.record(z.enum(NOTIFY_TYPES), z.record(z.enum(NOTIFY_CHANNELS), z.boolean()));
-
-// shortcut: photos travel inside the form as small JPEGs, swap for a storage path once uploads exist
-export const photo = z.string().startsWith("data:image/jpeg;base64,").max(500_000).nullable();
 
 export const messageSchema = z
   .object({ body: z.string().trim().max(2000, key("too_long")), photos: z.array(photo.unwrap()).max(MAX_MESSAGE_PHOTOS) })

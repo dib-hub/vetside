@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Banner } from "@/components/shared/banner";
+import { markCameraTested } from "./camera-tested";
 
 /** Shows the camera picture and a microphone level. Nothing is recorded or sent. */
-export function CameraCheck({ onWorking }: { onWorking?: () => void }) {
+export function CameraCheck({ visitId }: { visitId: string }) {
   const t = useTranslations("owner.room");
   const video = useRef<HTMLVideoElement>(null);
   const meter = useRef<HTMLDivElement>(null);
@@ -39,7 +40,7 @@ export function CameraCheck({ onWorking }: { onWorking?: () => void }) {
     try {
       setStream(await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true }));
       setBlocked(false);
-      onWorking?.();
+      markCameraTested(visitId);
     } catch (cause) {
       console.warn(cause);
       setBlocked(true);

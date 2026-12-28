@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getSlots } from "@/lib/actions/owner";
 import type { Clinic, Slot } from "@/lib/owner/types";
+import { ClinicClosed } from "./clinic-closed";
 
 const option =
   "relative grid cursor-pointer place-items-center content-center rounded-xl border border-input bg-card px-2 text-center hover:bg-muted active:bg-muted has-checked:border-primary has-checked:bg-accent has-checked:text-accent-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring";
@@ -18,14 +19,14 @@ const option =
 export function SlotPicker({ clinic, serviceId, vetId, tz, value, onChange }: { clinic: Clinic; serviceId: string; vetId: string | null; tz: string; value: Slot | null; onChange: (slot: Slot) => void }) {
   const t = useTranslations("owner.book");
   const f = useFormatter();
-  const [slots, setSlots] = useState<Slot[] | "error" | null>(null);
+  const [slots, setSlots] = useState<Slot[] | "error" | "closed" | null>(null);
   const [day, setDay] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let current = true;
     getSlots(clinic.id, serviceId, vetId).then(
-      (result) => current && setSlots(result.ok ? result.data : "error"),
+      (result) => current && setSlots(result.ok ? result.data : result.error === "clinic_closed" ? "closed" : "error"),
       () => current && setSlots("error"),
     );
     return () => {
@@ -34,6 +35,7 @@ export function SlotPicker({ clinic, serviceId, vetId, tz, value, onChange }: { 
   }, [clinic.id, serviceId, vetId, attempt]);
 
   if (slots === null) return <div role="status" className="grid gap-3"><span className="sr-only">{t("loading_times")}</span><Skeleton className="h-20" /><Skeleton className="h-28" /></div>;
+  if (slots === "closed") return <ClinicClosed clinic={clinic} />;
   if (slots === "error")
     return (
       <div role="alert" className="grid justify-items-start gap-2">

@@ -20,6 +20,7 @@ export type AdminClinic = {
   subdivision: string | null;
   status: ClinicStatus;
   paused_from: ClinicStatus | null; // not in spec: what to go back to when a pause ends
+  paused_reason: string | null; // not in spec
   plan: "starter" | "growth";
   locations: number;
   subscription: Subscription;
@@ -36,7 +37,7 @@ export type RedFlagSpecies = "all" | Species;
 export type RedFlagVersion = { version: number; items: string[]; reviewed_by: string; published_at: string };
 export type RedFlagList = { species: RedFlagSpecies; versions: RedFlagVersion[]; draft: string[] | null; draft_saved_at: string | null }; // drafts are not in spec
 
-/** Every email in the spec (page 2), who gets it, and the blanks it may use. One marked with ! must be in the message. */
+/** Every email in the spec (page 2, and the clinic invite on page 4), who gets it, and the blanks it may use. One marked with ! must be in the message. */
 export const TEMPLATES = {
   magic_link: { to: "owner", blanks: ["link!"] },
   welcome: { to: "owner", blanks: ["owner_name", "link"] },
@@ -51,6 +52,7 @@ export const TEMPLATES = {
   record_ready: { to: "owner", blanks: ["owner_name", "pet_name", "link!"] },
   receipt: { to: "owner", blanks: ["owner_name", "pet_name", "clinic_name", "amount", "link!"] },
   payment_failed: { to: "owner", blanks: ["owner_name", "pet_name", "clinic_name", "amount", "link!"] },
+  clinic_invite: { to: "clinic", blanks: ["owner_name", "clinic_name", "link!"] },
   referral_sent: { to: "clinic", blanks: ["clinic_name", "pet_name", "link!"] },
   referral_updated: { to: "clinic", blanks: ["clinic_name", "pet_name", "status", "link!"] },
   staff_invite: { to: "clinic", blanks: ["clinic_name", "link!"] },

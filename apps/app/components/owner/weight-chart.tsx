@@ -2,16 +2,18 @@ import { useFormatter, useTranslations } from "next-intl";
 import { fromKg } from "@repo/core/owner/logic";
 import { Disclosure } from "@/components/shared/disclosure";
 import { Day } from "@/components/shared/time";
+import type { RecordItem } from "@/lib/owner/types";
+import { EditItem } from "./edit-item";
 
 const W = 320;
 const H = 132;
 const PAD = 8;
 
 /** One line for one measure. The words around it are HTML, so they keep their size on every screen. */
-export function WeightChart({ points, unit }: { points: { date: string; kg: number }[]; unit: "kg" | "lb" }) {
+export function WeightChart({ points, unit }: { points: { item: RecordItem; date: string; kg: number }[]; unit: "kg" | "lb" }) {
   const t = useTranslations("owner.pets");
   const f = useFormatter();
-  const data = points.map((p) => ({ date: p.date, time: Date.parse(p.date), value: fromKg(p.kg, unit) }));
+  const data = points.map((p) => ({ item: p.item, date: p.date, time: Date.parse(p.date), value: fromKg(p.kg, unit) }));
   const first = data[0];
   const last = data.at(-1);
   if (!first || !last) return <p className="text-muted-foreground">{t("no_weights")}</p>;
@@ -24,7 +26,7 @@ export function WeightChart({ points, unit }: { points: { date: string; kg: numb
       <p className="text-muted-foreground"><Day date={last.date} /></p>
     </div>
   );
-  if (data.length === 1) return latest;
+  if (data.length === 1) return <div className="grid">{latest}<EditItem item={last.item} /></div>;
 
   const values = data.map((d) => d.value);
   const spread = Math.max(...values) - Math.min(...values) || 1;
@@ -49,8 +51,8 @@ export function WeightChart({ points, unit }: { points: { date: string; kg: numb
       </div>
       <Disclosure label={t("weight_list")}>
         <table className="w-full text-sm tabular-nums">
-          <thead className="sr-only"><tr><th scope="col">{t("date")}</th><th scope="col">{t("weight")}</th></tr></thead>
-          <tbody>{data.toReversed().map((d, i) => <tr key={i} className="border-t"><td className="py-2"><Day date={d.date} /></td><td className="py-2 text-right font-medium">{label(d.value)}</td></tr>)}</tbody>
+          <thead className="sr-only"><tr><th scope="col">{t("date")}</th><th scope="col">{t("weight")}</th><th scope="col">{t("change")}</th></tr></thead>
+          <tbody>{data.toReversed().map((d, i) => <tr key={i} className="border-t"><td className="py-2"><Day date={d.date} /></td><td className="py-2 text-right font-medium">{label(d.value)}</td><td className="w-16 text-right"><EditItem item={d.item} /></td></tr>)}</tbody>
         </table>
       </Disclosure>
     </div>

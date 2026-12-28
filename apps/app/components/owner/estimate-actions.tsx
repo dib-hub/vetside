@@ -12,7 +12,7 @@ import { ActionError } from "@/components/shared/problem";
 import { PaymentForm } from "./payment-form";
 import { useRun } from "@/components/shared/use-run";
 
-export function EstimateActions({ estimate }: { estimate: Estimate }) {
+export function EstimateActions({ estimate, canPay }: { estimate: Estimate; canPay: boolean }) {
   const t = useTranslations("owner.estimate");
   const f = useFormatter();
   const [mode, setMode] = useState<"pay" | "decline" | null>(null);
@@ -38,7 +38,7 @@ export function EstimateActions({ estimate }: { estimate: Estimate }) {
     );
   return (
     <div className="grid gap-3 sm:flex">
-      <Button onClick={() => setMode("pay")}>{t("accept", { amount: deposit })}</Button>
+      {canPay && <Button onClick={() => setMode("pay")}>{t("accept", { amount: deposit })}</Button>}
       <Button variant="outline" onClick={() => setMode("decline")}>{t("not_now")}</Button>
     </div>
   );

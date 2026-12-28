@@ -5,7 +5,7 @@ import { Phone } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { getJoinToken } from "@/lib/actions/owner";
-import { canJoin, showPhone } from "@repo/core/owner/logic";
+import { canJoin, isUpcoming, showPhone } from "@repo/core/owner/logic";
 import type { VisitRow } from "@/lib/owner/queries";
 import { CameraCheck } from "./camera-check";
 import { Page } from "@/components/owner/page";
@@ -33,7 +33,7 @@ export function VideoRoom({ visit, serverNow, tz }: { visit: VisitRow; serverNow
     return (
       <Page narrow title={t("closed_title")} back={back}>
         <Panel className="grid gap-3">
-          <p>{t("closed_body")}</p>
+          <p>{t(isUpcoming(visit, now) ? "closed_body" : "over")}</p>
           <p className="font-medium"><VisitTime at={visit.starts_at} tz={tz} clinicTz={clinic.timezone} /></p>
         </Panel>
         {phone}
@@ -43,7 +43,7 @@ export function VideoRoom({ visit, serverNow, tz }: { visit: VisitRow; serverNow
   if (!call)
     return (
       <Page narrow title={t("ready_title", { vet: visit.vet_name })} intro={t("ready_intro")} back={back}>
-        <Panel><CameraCheck /></Panel>
+        <Panel><CameraCheck visitId={visit.id} /></Panel>
         <ActionError error={error} />
         <Button disabled={pending} onClick={() => run(() => getJoinToken(visit.id), (join) => setCall(join ?? "waiting"))}>{t("join")}</Button>
         {phone}

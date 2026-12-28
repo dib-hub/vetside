@@ -31,6 +31,7 @@ export default async function ClinicPage({ params }: PageProps<"/admin/clinics/[
 
   return (
     <AdminPage title={clinic.name} back={{ href: "/admin/clinics", label: t("title") }} intro={`${clinic.city}, ${clinic.subdivision ?? clinic.country}`} action={<div className="flex items-center gap-3"><Status value={clinic.status} /><ClinicStatusButton clinic={clinic} /></div>}>
+      {clinic.paused_reason && <Banner tone="warning">{t("paused_note", { reason: clinic.paused_reason })}</Banner>}
       {sub.past_due_since && billing === "past_due" && <Banner tone="warning">{t.rich("past_due_note", { date: () => <strong key="d" className="font-semibold"><When at={readOnlyFrom(sub.past_due_since ?? "")} tz={tz} /></strong> })}</Banner>}
       {sub.past_due_since && billing === "read_only" && <Banner tone="danger">{t.rich("read_only_note", { date: () => <strong key="d" className="font-semibold"><When at={readOnlyFrom(sub.past_due_since ?? "")} tz={tz} /></strong> })}</Banner>}
       {stripe.needs && <Banner tone="warning">{t("stripe_needs", { item: stripe.needs })}</Banner>}

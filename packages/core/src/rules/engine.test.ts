@@ -179,6 +179,16 @@ describe("versions", () => {
     ];
     expect(["2027-02-01", "2027-03-01", "2027-04-01"].map((at) => days(rules, at))).toEqual([30, 30, 10]);
   });
+  test("a waiting change that is withdrawn never takes effect, and the state follows its country again", () => {
+    const law = (r: Rule[], at: string) => findRule(r, region("GB-SCT"), "remote_rx_allowed", at)?.value ?? null;
+    const waiting = row("GB-SCT", "remote_rx_allowed", false, { effective_from: "2027-02-01" });
+    const gone = { ...waiting, id: "gone", version: 2, replaces: waiting.id, withdrawn: true };
+    const rules = [row("GB", "remote_rx_allowed", true), waiting];
+    expect(law(rules, "2027-02-01")).toBe(false);
+    expect(law([...rules, gone], "2027-02-01")).toBe(true);
+    // The same day can be used again later.
+    expect(law([...rules, gone, { ...waiting, id: "again", version: 3 }], "2027-02-01")).toBe(false);
+  });
   test("after a state's stricter rule ends, the country's looser rule does not take over", () => {
     const rules = [row("GB", "remote_rx_allowed", true), row("GB-SCT", "remote_rx_allowed", false, { effective_from: "2027-01-05", effective_to: "2027-02-01" })];
     const scotland = (at: string) => findRule(rules, region("GB-SCT"), "remote_rx_allowed", at)?.value ?? null;

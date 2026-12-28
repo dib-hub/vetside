@@ -14,10 +14,14 @@ import { useNow } from "@/components/shared/use-now";
 import type { PetLook, VisitRow } from "@/lib/owner/queries";
 import { canJoin, leadVisit, MINUTE } from "@repo/core/owner/logic";
 import Link from "next/link";
+import { canPay } from "./agenda";
 import { NoticeLink } from "./notifications";
 
 /** Names from the data, such as "Video visit", in the middle of a sentence. */
 const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+
+/** A visit of a pet that has died stays in the list until it is cancelled, but nobody joins it. */
+const joinable = (v: VisitRow, now: number) => !v.pet.deceased_at && canJoin(v, now);
 
 type Notice = { id: string; href: string; text: string };
 
@@ -48,7 +52,7 @@ export function Week({ days, serverNow, tz, notice, pet }: { days: { key: string
               </h3>
               <div className="grid gap-8 xl:mt-6">{d.visits.map((v) => <DayVisit key={v.id} visit={v} tz={tz} near={d === busy[0]} crowded={crowded} serverNow={serverNow} />)}</div>
             </div>
-            {d.visits.filter((v) => v.status === "pending_payment").map((v) => <PayFoot key={v.id} visit={v} named={d.visits.length > 1} />)}
+            {d.visits.filter(canPay).map((v) => <PayFoot key={v.id} visit={v} named={d.visits.length > 1} />)}
           </section>
         ) : (
           <FoldedDay key={d.key} short={name(d.key, "short")} number={number(d.key)} open={d.key === unfolded} onPress={() => setUnfolded(d.key === unfolded ? null : d.key)} />
@@ -81,10 +85,10 @@ function Today({ visits, serverNow, tz, notice, pet, photo }: { visits: VisitRow
               <h3 className="mt-4 max-w-80 font-display text-xl text-balance xl:mt-8 xl:text-[1.75rem] xl:leading-9">{t("visit", { pet: visit.pet_name, service: lower(visit.service_name), vet: visit.vet_name })}</h3>
               <p className="text-inverse-foreground/80">{visit.clinic.name}</p>
                 <div className="my-6 flex w-full flex-wrap items-center gap-x-6 gap-y-2 xl:my-8">
-                {canJoin(visit, now) && <LinkButton variant="light" href={`/app/visits/${visit.id}/room`} className="max-md:w-full"><Video aria-hidden strokeWidth={1.5} />{t("join")}</LinkButton>}
+                {joinable(visit, now) && <LinkButton variant="light" href={`/app/visits/${visit.id}/room`} className="max-md:w-full"><Video aria-hidden strokeWidth={1.5} />{t("join")}</LinkButton>}
                 <Link href={`/app/visits/${visit.id}`} className={bannerLink}>{t("see_visit")}</Link>
               </div>
-              {others.map((v) => <p key={v.id} className="mb-6"><Link href={`/app/visits/${v.id}`} className={bannerLink}><When at={v.starts_at} tz={tz} as="zoned" />&nbsp;{t("visit", { pet: v.pet_name, service: lower(v.service_name), vet: v.vet_name })}</Link><ClinicTime at={v.starts_at} tz={tz} clinicTz={v.clinic.timezone} />{canJoin(v, now) && <LinkButton variant="inverse" href={`/app/visits/${v.id}/room`} className="mt-2">{t("join")}</LinkButton>}</p>)}
+              {others.map((v) => <p key={v.id} className="mb-6"><Link href={`/app/visits/${v.id}`} className={bannerLink}><When at={v.starts_at} tz={tz} as="zoned" />&nbsp;{t("visit", { pet: v.pet_name, service: lower(v.service_name), vet: v.vet_name })}</Link><ClinicTime at={v.starts_at} tz={tz} clinicTz={v.clinic.timezone} />{joinable(v, now) && <LinkButton variant="inverse" href={`/app/visits/${v.id}/room`} className="mt-2">{t("join")}</LinkButton>}</p>)}
             </>
           ) : (
             <>
@@ -100,7 +104,7 @@ function Today({ visits, serverNow, tz, notice, pet, photo }: { visits: VisitRow
             </div>
           )}
         </div>
-        {visits.filter((v) => v.status === "pending_payment").map((v) => <PayFoot key={v.id} visit={v} named={visits.length > 1} />)}
+        {visits.filter(canPay).map((v) => <PayFoot key={v.id} visit={v} named={visits.length > 1} />)}
       </div>
       {photo && <PetPicture big pet={visit?.pet ?? pet} className="rounded-none max-xl:order-first max-xl:h-36" />}
     </section>
@@ -110,7 +114,7 @@ function Today({ visits, serverNow, tz, notice, pet, photo }: { visits: VisitRow
 function DayVisit({ visit: v, tz, near, crowded, serverNow }: { visit: VisitRow; tz: string; near: boolean; crowded: boolean; serverNow: number }) {
   const t = useTranslations("owner.week");
   // A visit just after midnight can be joined the evening before.
-  const joinable = canJoin(v, useNow(serverNow, 5000));
+  const open = joinable(v, useNow(serverNow, 5000));
   return (
     <div className="min-w-0">
       <p className={cn("font-display text-xl", near && "text-[1.75rem] leading-9")}><When at={v.starts_at} tz={tz} as="zoned" /></p>
@@ -118,7 +122,7 @@ function DayVisit({ visit: v, tz, near, crowded, serverNow }: { visit: VisitRow;
       <p className={cn("mt-4 mb-3 flex items-center gap-3 text-lg leading-6 font-semibold xl:mt-6", crowded && "xl:flex-col xl:items-start")}><PetPicture pet={v.pet} /><span className="min-w-0 wrap-anywhere">{t("pet_service", { pet: v.pet_name, service: lower(v.service_name) })}</span></p>
       <p>{v.vet_name}</p>
       <p className="text-muted-foreground">{v.clinic.name}</p>
-      {joinable && <LinkButton variant="outline" href={`/app/visits/${v.id}/room`} className="my-2">{t("join")}</LinkButton>}
+      {open && <LinkButton variant="outline" href={`/app/visits/${v.id}/room`} className="my-2">{t("join")}</LinkButton>}
       <Link href={`/app/visits/${v.id}`} className={textLink}>{t("see_visit")}<span className="sr-only"> {t("pet_service", { pet: v.pet_name, service: lower(v.service_name) })}</span></Link>
     </div>
   );
@@ -127,14 +131,15 @@ function DayVisit({ visit: v, tz, near, crowded, serverNow }: { visit: VisitRow;
 /** `named` says whose visit it is, when the day has more than one. */
 function PayFoot({ visit: v, named }: { visit: VisitRow; named: boolean }) {
   const t = useTranslations("owner.week");
+  const cardOnly = v.clinic.collect_at === "after_visit";
   return (
     <div className="mt-auto flex min-h-26 flex-wrap items-center justify-between gap-3 bg-warning px-6 py-4 text-foreground">
       <p>
         {named && <span className="block font-semibold">{v.pet_name}</span>}
-        <span className="block font-display text-[1.75rem] leading-8"><Money cents={v.price_cents} currency={v.currency} /></span>
-        <span className="flex items-center gap-1 text-sm font-semibold text-warning-foreground"><Clock aria-hidden className="size-4" strokeWidth={1.5} />{t("payment_due")}</span>
+        {!cardOnly && <span className="block font-display text-[1.75rem] leading-8"><Money cents={v.price_cents} currency={v.currency} /></span>}
+        <span className="flex items-center gap-1 text-sm font-semibold text-warning-foreground"><Clock aria-hidden className="size-4" strokeWidth={1.5} />{t(cardOnly ? "card_needed" : "payment_due")}</span>
       </p>
-      <LinkButton variant="outline" href={`/app/visits/${v.id}`}>{t("pay")}<span className="sr-only"> {t("pet_service", { pet: v.pet_name, service: lower(v.service_name) })}</span></LinkButton>
+      <LinkButton variant="outline" href={`/app/visits/${v.id}`}>{t(cardOnly ? "save_card" : "pay")}<span className="sr-only"> {t("pet_service", { pet: v.pet_name, service: lower(v.service_name) })}</span></LinkButton>
     </div>
   );
 }

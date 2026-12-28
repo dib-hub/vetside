@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { dayKey } from "@repo/core/owner/logic";
 import type { Rule } from "@repo/core/rules/keys";
-import { isOpen } from "./logic";
+import { isOpen, moveRuns } from "./logic";
 import { openAdminStore } from "./sample";
 import type { Admin, AdminClinic, BreakGlass, Overview, RedFlagList, SystemHealth, Template } from "./types";
 
@@ -40,8 +40,9 @@ export const getTemplates = async (): Promise<Template[]> => (await openAdminSto
 export const getBreakGlass = async (): Promise<BreakGlass[]> => (await openAdminStore()).breakGlass;
 
 export async function getSystem(): Promise<SystemHealth> {
-  const { cron, webhooks, ai, usage } = await openAdminStore();
-  return { cron, webhooks, ai, usage };
+  const { cron, webhooks, ai, usage, seeded_at } = await openAdminStore();
+  // No job really runs yet, so the sample runs keep the age they started with.
+  return { cron: moveRuns(cron, Date.now() - seeded_at), webhooks, ai, usage };
 }
 
 /** The admin, and their open break-glass access for the banner. */

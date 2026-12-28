@@ -8,15 +8,21 @@ import { LinkButton } from "@/components/shared/link-button";
 import { Money } from "@/components/shared/money";
 import { Panel } from "@/components/shared/panel";
 import { Section } from "@/components/shared/section";
-import { Day, VisitTime } from "@/components/shared/time";
+import { Day, VisitTime, When } from "@/components/shared/time";
+import { InstallPrompt } from "@/components/owner/install-prompt";
+import { ClinicClosed } from "@/components/owner/clinic-closed";
 import { MessageClinic } from "@/components/owner/message-clinic";
 import { PlanList } from "@/components/owner/plan-list";
 import { PetPicture } from "@/components/shared/pet-picture";
 import { Stamp } from "@/components/shared/stamp";
 import { Status } from "@/components/shared/status";
+import { visitStatus } from "@/components/owner/agenda";
+import { AddToCalendar } from "@/components/owner/add-to-calendar";
+import { YourAnswers } from "@/components/owner/your-answers";
 import { ChangeVisit, Countdown, JoinButton, PayOwed, PayVisit, RateVisit, VisitChecklist } from "@/components/owner/visit-actions";
-import { isUpcoming } from "@repo/core/owner/logic";
-import { getOwner, getPayments, getVisit } from "@/lib/owner/queries";
+import { canAnswer, isUpcoming } from "@repo/core/owner/logic";
+import { VisitEnded } from "@/components/owner/visit-ended";
+import { getAnswers, getLinkedClinics, getOwner, getPayments, getReminders, getVisit } from "@/lib/owner/queries";
 
 export async function generateMetadata({ params }: PageProps<"/app/visits/[id]">): Promise<Metadata> {
   return { title: (await getVisit((await params).id))?.service_name ?? (await getTranslations("shared.common"))("not_found_title") };
@@ -24,16 +30,23 @@ export async function generateMetadata({ params }: PageProps<"/app/visits/[id]">
 
 export default async function VisitPage({ params }: PageProps<"/app/visits/[id]">) {
   const { now, profile } = await getOwner();
-  const [visit, { payments }, t, f] = await Promise.all([getVisit((await params).id), getPayments(), getTranslations("owner.visits"), getFormatter()]);
+  const { id } = await params;
+  const [visit, { payments, cards }, check, reminders, linked, t, f] = await Promise.all([getVisit(id), getPayments(), getAnswers(id), getReminders(), getLinkedClinics(), getTranslations("owner.visits"), getFormatter()]);
   if (!visit) notFound();
   const { clinic, summary } = visit;
   const upcoming = isUpcoming(visit, now);
   const owed = visit.status === "completed" && payments.find((p) => p.visit_id === visit.id && p.status === "failed");
-  const live = upcoming && visit.status !== "pending_payment";
+  const passedAway = Boolean(visit.pet.deceased_at);
+  const live = upcoming && visit.status !== "pending_payment" && !passedAway;
+  const answerable = canAnswer(visit, now) && !passedAway;
+  const nextCheck = reminders.find((r) => r.visit_id === id);
+  const nextBooking = nextCheck?.booking;
+  const paid = payments.filter((p) => p.kind === "charge" && p.status === "paid");
+  const firstPaid = visit.status === "booked" && paid.length === 1 && paid[0].visit_id === visit.id;
   const tz = profile.timezone;
 
   return (
-    <Page title={t("row", { service: visit.service_name, pet: visit.pet_name })} back={{ href: "/app/visits", label: t("title") }} action={<Status value={visit.status} />}>
+    <Page title={t("row", { service: visit.service_name, pet: visit.pet_name })} back={{ href: "/app/visits", label: t("title") }} action={<Status value={visitStatus(visit)} />}>
       <div className={cn("grid overflow-hidden rounded-3xl", visit.pet.photo_path && "md:grid-cols-[minmax(0,2fr)_minmax(0,5fr)]", live && "text-inverse-foreground")}>
         {visit.pet.photo_path && <PetPicture big pet={visit.pet} className="min-h-36 rounded-none md:min-h-72" />}
         <div className={cn("grid content-center justify-items-start gap-4 p-6 md:px-12 md:py-8", live ? "bg-inverse" : "bg-card")}>
@@ -48,11 +61,16 @@ export default async function VisitPage({ params }: PageProps<"/app/visits/[id]"
       </div>
       <Columns lead>
         <Column>
-          {visit.status === "pending_payment" && upcoming && <PayVisit visit={visit} serverNow={now} />}
+          {upcoming && clinic.status !== "active" && <ClinicClosed clinic={clinic} booked={live} />}
+          {visit.status === "pending_payment" && upcoming && clinic.status === "active" && <PayVisit visit={visit} card={cards.find((c) => c.clinic_id === clinic.id)} checkId={check?.id} serverNow={now} />}
 
           {owed && <PayOwed visit={visit} amountCents={owed.amount_cents} currency={owed.currency} />}
 
-          {live && <VisitChecklist visit={visit} />}
+          {!upcoming && visit.status !== "completed" && <VisitEnded visit={visit} checkId={check?.id} payments={payments.filter((p) => p.visit_id === visit.id)} canBook={!visit.pet.deceased_at && linked.some((c) => c.id === clinic.id)} />}
+
+          {live && answerable && <VisitChecklist visit={visit} clinic={clinic.name} check={check && { question: check.question, photos: check.attachments.length }} />}
+
+          {firstPaid && <InstallPrompt />}
 
           {summary && (
             <>
@@ -79,13 +97,20 @@ export default async function VisitPage({ params }: PageProps<"/app/visits/[id]"
             </>
           )}
           {visit.status === "completed" && !summary && <Panel className="text-muted-foreground">{t("summary_soon")}</Panel>}
+
+          {check && <YourAnswers check={check} change={answerable && !check.question ? `/app/check?visit=${id}` : null} />}
         </Column>
 
         <Column>
-          {summary?.next_check && (
+          {summary?.next_check && !passedAway && (
             <Panel className="flex flex-wrap items-center justify-between gap-3">
               <p>{t.rich("next_check", { date: () => <strong key="d" className="font-semibold"><Day date={summary.next_check ?? ""} /></strong> })}</p>
-              <LinkButton href={`/app/book?pet=${visit.pet_id}&clinic=${clinic.id}`}>{t("book")}</LinkButton>
+              {nextCheck?.status === "done" ? <Status value="done" /> : nextBooking ? (
+                <>
+                  <p>{t.rich("next_booked", { date: () => <When key="d" at={nextBooking.starts_at} tz={tz} /> })}</p>
+                  <LinkButton variant="outline" href={`/app/visits/${nextBooking.id}`}>{t("see")}</LinkButton>
+                </>
+              ) : <LinkButton href={`/app/book?pet=${visit.pet_id}&clinic=${clinic.id}${nextCheck ? `&reminder=${nextCheck.id}` : ""}`}>{t("book")}</LinkButton>}
             </Panel>
           )}
 
@@ -99,6 +124,7 @@ export default async function VisitPage({ params }: PageProps<"/app/visits/[id]"
           <Section title={t("help")}>
             <div className="flex flex-wrap gap-2">
               <MessageClinic petId={visit.pet_id} clinicId={clinic.id} topic={visit.service_name} visitId={visit.id} label={t("message")} />
+              {live && visit.status === "booked" && <AddToCalendar visit={visit} pet={visit.pet_name} clinic={clinic} now={now} />}
               {visit.receipt_url && <LinkButton variant="outline" href={visit.receipt_url} target="_blank" rel="noreferrer">{t.rich("receipt", { amount: () => <Money key="m" cents={visit.price_cents} currency={visit.currency} /> })}</LinkButton>}
             </div>
             {upcoming && <ChangeVisit visit={visit} clinic={clinic} tz={tz} serverNow={now} />}

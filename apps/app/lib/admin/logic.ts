@@ -1,7 +1,7 @@
 import { DAY, MINUTE } from "@repo/core/owner/logic";
 import { isStale, notReplaced } from "@repo/core/rules/engine";
 import type { Region, Rule, RuleKey } from "@repo/core/rules/keys";
-import { CRON_MINUTES, TEMPLATES, type AdminClinic, type BreakGlass, type CronJob, type CronRun, type TemplateKind } from "./types";
+import { CRON_JOBS, CRON_MINUTES, TEMPLATES, type AdminClinic, type BreakGlass, type CronJob, type CronRun, type SystemHealth, type TemplateKind } from "./types";
 
 // Free limits from the spec (page 5).
 export const LIMITS = { video_minutes: 10_000, emails_day: 100, emails_month: 3_000 };
@@ -27,6 +27,16 @@ export function cronState(job: CronJob, run: CronRun | null, now: number): "ok" 
   return now - Date.parse(run.last_run_at) > (every + Math.max(5, every / 10)) * MINUTE ? "late" : "ok";
 }
 
+/** The same runs, `ms` later. */
+export function moveRuns(cron: SystemHealth["cron"], ms: number) {
+  const moved = structuredClone(cron);
+  for (const job of CRON_JOBS) {
+    const run = moved[job];
+    if (run) run.last_run_at = new Date(Date.parse(run.last_run_at) + ms).toISOString();
+  }
+  return moved;
+}
+
 export const isOpen = (s: Pick<BreakGlass, "expires_at">, now: number) => Date.parse(s.expires_at) > now;
 
 /** How trustworthy a rule is today. */
@@ -45,16 +55,20 @@ export const waitingRule = (rules: Rule[], region: Region, key: RuleKey, today: 
 
 export const blanksFor = (kind: TemplateKind) => TEMPLATES[kind].blanks.map((b) => b.replace("!", ""));
 
+const BLANK = /\{\{\s*(\w+)\s*\}\}/g;
+
+/** Puts the given values in. Blanks without a value stay as they are. */
+export const fillBlanks = (text: string, values: Record<string, string>) => text.replace(BLANK, (blank, name) => values[name] ?? blank);
+
 /** Blanks look like {{pet_name}}. Finds ones this email cannot fill, ones it must have, and half-typed brackets. */
 export function templateProblems(kind: TemplateKind, subject: string, body: string) {
   const text = `${subject}\n${body}`;
-  const blank = /\{\{\s*(\w+)\s*\}\}/g;
-  const found = (t: string) => [...t.matchAll(blank)].map((m) => m[1]);
+  const found = (t: string) => [...t.matchAll(BLANK)].map((m) => m[1]);
   const allowed = blanksFor(kind);
   return {
     unknown: [...new Set(found(text).filter((b) => !allowed.includes(b)))],
     missing: TEMPLATES[kind].blanks.filter((b) => b.endsWith("!")).map((b) => b.slice(0, -1)).filter((b) => !found(body).includes(b)),
-    broken: /[{}]/.test(text.replace(blank, "")),
+    broken: /[{}]/.test(text.replace(BLANK, "")),
   };
 }
 

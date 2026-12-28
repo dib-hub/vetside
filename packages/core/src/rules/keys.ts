@@ -32,6 +32,8 @@ export type Rule = {
   version: number;
   /** The waiting row this one was saved to replace. That row never takes effect. Not in the spec's table. */
   replaces: string | null;
+  /** Saved to take back a waiting rule. This row holds no answer of its own. Not in the spec's table. */
+  withdrawn?: boolean;
 };
 
 export type Region = { country: string; subdivision: string | null };

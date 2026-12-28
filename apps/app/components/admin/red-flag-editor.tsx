@@ -35,6 +35,7 @@ export function RedFlagEditor({ list, name }: { list: RedFlagList; name: string 
   const unsaved = !same(items, base.items);
   const { added, removed } = changes(live, items);
   const differs = added.length + removed.length > 0;
+  const needsOne = list.species === "all" && !items.length;
   useUnsavedWarning(unsaved, t("leave_unsaved"));
 
   return (
@@ -58,21 +59,21 @@ export function RedFlagEditor({ list, name }: { list: RedFlagList; name: string 
         <ActionError error={error} />
         <div className="flex flex-wrap items-center gap-2 border-t pt-4">
           {/* A new key for every change, so a vet's name can never carry over to a different list. */}
-          <Publish key={items.join("\n")} list={list} name={name} items={items} live={live} base={base.saved_at} disabled={!differs || !items.length} />
+          <Publish key={items.join("\n")} list={list} name={name} items={items} live={live} base={base.saved_at} disabled={!differs || needsOne} />
           <Button variant="outline" disabled={!unsaved} onClick={() => run(() => saveRedFlagDraft(list.species, items, base.saved_at), ({ saved_at }) => setBase({ items, saved_at }), t("draft_saved"))}>{pending ? t("saving") : t("save_draft")}</Button>
           {base.saved_at && (
             <ConfirmButton
               variant="ghost"
               label={t("discard")}
               title={t("discard_title")}
-              body={t(live.length ? "discard_body" : "discard_body_empty")}
+              body={t(list.versions.length ? "discard_body" : "discard_body_empty")}
               confirm={t("discard")}
               action={() => discardRedFlagDraft(list.species, base.saved_at)}
               onDone={() => { setRows(toRows(live)); setBase({ items: live, saved_at: null }); }}
             />
           )}
         </div>
-        <p role="status" className="text-sm text-muted-foreground">{unsaved ? t("unsaved") : !differs ? t("no_changes") : t("draft_saved")}</p>
+        <p role="status" className="text-sm text-muted-foreground">{needsOne && `${t("needs_one")} `}{unsaved ? t("unsaved") : !differs ? t("no_changes") : t("draft_saved")}</p>
       </fieldset>
     </Panel>
   );

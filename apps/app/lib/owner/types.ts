@@ -1,6 +1,7 @@
 import type { Locale, RecordItemKind, Species, Status, VisitMode } from "@repo/core";
-import type { AMOUNTS, CONSENT_KINDS, notifySchema, PROBLEMS, SHARE_SCOPES, SINCE } from "@repo/core/owner/schemas";
+import type { checkInSchema, CONSENT_KINDS, DECLINE_REASONS, notifySchema, SHARE_SCOPES } from "@repo/core/owner/schemas";
 import type { z } from "zod";
+import type { ClinicStatus } from "@/lib/admin/types";
 
 // Field names match the spec's tables (page 3), so real rows fit. "Not in spec" marks what those tables lack.
 
@@ -25,6 +26,8 @@ export type Viewer = {
   role: Role;
   household_name: string;
   onboarding_step: number; // 1 to 5, then 6 when finished. Not in spec.
+  access_until: string | null; // a sitter's own household_members.expires_at
+  deletion_requested_at: string | null; // set while the account is closed
   unread: number;
   now: number;
 };
@@ -55,7 +58,7 @@ export type RecordItem = {
   record_id: string | null;
   pet_id: string;
   kind: RecordItemKind;
-  data: { name: string; value?: string; unit?: string; dose?: string; frequency?: string };
+  data: { name: string; value?: string; unit?: string; dose?: string; frequency?: string; ended_on?: string }; // ended_on: the day a medicine was stopped
   date: string;
   source: "upload" | "clinic" | "owner";
   source_page: number | null;
@@ -73,6 +76,7 @@ export type TimelineEvent = {
   source: RecordItem["source"];
   confirmed: boolean;
   href: string | null;
+  item: RecordItem | null; // null for a visit
 };
 
 export type Reminder = {
@@ -83,12 +87,14 @@ export type Reminder = {
   due_at: string;
   status: "due" | "done";
   snoozed_until: string | null; // not in spec
+  visit_id: string | null; // the visit whose plan it came from. Not in spec.
 };
 
 export type Service = { id: string; name: string; mode: VisitMode; duration_min: number; price_cents: number; currency: string };
 
 export type Clinic = {
   id: string;
+  status: ClinicStatus; // owners can book only while it is active
   name: string;
   city: string;
   subdivision: string;
@@ -125,8 +131,7 @@ export type Visit = {
   price_cents: number;
   currency: string;
   reason: string;
-  intake_done: boolean;
-  photos: number;
+  reminder_id: string | null; // the reminder it was booked from. Not in spec.
   // Filled in only after a vet approves and sends it.
   summary: { headline: string; found: string; watch_for: string[]; next_check: string | null; approved_at: string } | null;
   plan: PlanItem[];
@@ -145,6 +150,7 @@ export type Estimate = {
   currency: string;
   status: Exclude<Status<"estimate">, "draft">;
   payment_plan_links: { label: string; url: string }[];
+  declined_reason: (typeof DECLINE_REASONS)[number] | null;
   created_at: string;
 };
 
@@ -153,6 +159,7 @@ export type Payment = {
   pet_id: string;
   clinic_id: string;
   visit_id: string | null;
+  estimate_id: string | null;
   kind: "charge" | "deposit" | "refund";
   description: string;
   amount_cents: number;
@@ -164,11 +171,19 @@ export type Payment = {
 
 export type SavedCard = { id: string; clinic_id: string; brand: string; last4: string };
 export type Message = { id: string; from: "owner" | "clinic"; sender_name: string; body: string; photos: string[]; created_at: string };
-export type Thread = { id: string; clinic_id: string; pet_id: string; visit_id: string | null; topic: string; messages: Message[] };
+export type Thread = {
+  id: string;
+  clinic_id: string;
+  pet_id: string;
+  visit_id: string | null;
+  estimate_id: string | null; // not in spec
+  topic: string;
+  messages: Message[];
+};
 
 export type Notification = {
   id: string;
-  kind: "visit_summary" | "record_ready" | "estimate" | "message" | "visit" | "visit_tomorrow" | "visit_soon" | "reminder" | "receipt" | "payment_failed";
+  kind: "visit_summary" | "record_ready" | "record_failed" | "estimate" | "message" | "visit" | "visit_tomorrow" | "visit_soon" | "reminder" | "receipt" | "payment_failed" | "more_info";
   /** What the message is about: a pet, a clinic, a file or a service. The page builds the sentence, so it can be translated. */
   payload: { name: string };
   href: string;
@@ -179,19 +194,23 @@ export type Notification = {
 export type ShareScope = (typeof SHARE_SCOPES)[number];
 export type ShareLink = { id: string; pet_id: string; scope: ShareScope; expires_at: string; revoked_at: string | null; views: number };
 
-export type Member = { id: string; name: string; email: string; role: Role; expires_at: string | null; pending: boolean; is_you: boolean };
+export type Member = { id: string; name: string; email: string; role: Role; expires_at: string | null; pending: boolean; invited_at: string | null; is_you: boolean }; // pending and invited_at: not in spec
+export type ClinicInvite = { id: string; name: string; email: string; sent_at: string }; // not in spec
 
 export type NotifyMatrix = z.infer<typeof notifySchema>;
-export type ConsentKind = (typeof CONSENT_KINDS)[number];
+export type OnboardingConsent = (typeof CONSENT_KINDS)[number];
+export type ConsentKind = OnboardingConsent | "booking"; // "booking" is given with each booking
 
 export type AccountSettings = {
   notify: NotifyMatrix; // not in spec
   sessions: { id: string; device: string; last_active: string; current: boolean }[];
   two_factor: boolean;
   google_linked: boolean;
-  consents: { id: string; kind: ConsentKind; clinic_id: string | null; clinic_name: string | null; granted_at: string; revoked_at: string | null }[];
+  pending_email: string | null; // waiting for the owner to open the link sent there
+  consents: { id: string; kind: ConsentKind; clinic_id: string | null; clinic_name: string | null; text_version: string; granted_at: string; revoked_at: string | null; visit_id?: string }[]; // visit_id: not in spec
   deletion_requested_at: string | null;
 };
 
 export type RedFlag = { id: string; text: string };
-export type CheckIn = { id: string; pet_id: string; problem: (typeof PROBLEMS)[number]; details: string; since: (typeof SINCE)[number]; eating: (typeof AMOUNTS)[number]; photos: number };
+/** The answers of one symptom check. With a `visit_id` they are that visit's intake, and `question` is what the clinic still wants to know (intake status needs_info). */
+export type CheckIn = z.output<typeof checkInSchema> & { id: string; question: string | null };

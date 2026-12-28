@@ -14,6 +14,7 @@ export function PhotoPicker({ label, hint, video = false, value, onChange }: { l
   const t = useTranslations("shared.common");
   const id = useId();
   const [failed, setFailed] = useState<string[]>([]);
+  const [leftOut, setLeftOut] = useState(0);
   return (
     <div className="grid gap-2">
       <label htmlFor={id} className="text-sm font-medium">{label}</label>
@@ -23,7 +24,8 @@ export function PhotoPicker({ label, hint, video = false, value, onChange }: { l
         accept={`image/jpeg,image/png,image/webp${video ? ",video/*" : ""}`}
         aria-describedby={`${id}-hint`}
         onChange={async (e) => {
-          const files = [...(e.target.files ?? [])].slice(0, MAX_MESSAGE_PHOTOS - value.length);
+          const chosen = [...(e.target.files ?? [])];
+          const files = chosen.slice(0, MAX_MESSAGE_PHOTOS - value.length);
           e.target.value = "";
           const added: PickedFile[] = [];
           const unreadable: string[] = [];
@@ -35,11 +37,12 @@ export function PhotoPicker({ label, hint, video = false, value, onChange }: { l
             }
           }
           setFailed(unreadable);
+          setLeftOut(chosen.length - files.length);
           onChange([...value, ...added]);
         }}
       />
       <p id={`${id}-hint`} className="text-sm text-muted-foreground">{hint}</p>
-      <div role="alert">{failed.map((file) => <Problem key={file}>{t("photo_failed", { file })}</Problem>)}</div>
+      <div role="alert">{failed.map((file) => <Problem key={file}>{t("photo_failed", { file })}</Problem>)}{leftOut > 0 && value.length > 0 && <Problem>{t("photos_left_out", { count: leftOut, max: MAX_MESSAGE_PHOTOS })}</Problem>}</div>
       {value.length > 0 && (
         <ul className="flex flex-wrap gap-2">
           {value.map((p, i) => (
