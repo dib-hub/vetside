@@ -6,7 +6,7 @@ import { StatusBadge, VISIT_TONE } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { SheetClose } from "@/components/ui/sheet";
 import type { Clinic, Service, Visit } from "@/lib/clinic/data";
-import { canMarkNoShow } from "@/lib/clinic/schedule";
+import { canCancel, canMarkNoShow } from "@/lib/clinic/schedule";
 import type { Option } from "../filter";
 import { EndVisitButton } from "../end-visit-button";
 import { VisitFacts } from "../visit-facts";
@@ -32,7 +32,8 @@ export function VisitDetails({
   onEnd: (status: "cancelled" | "no_show") => void;
 }) {
   const t = useTranslations();
-  const canChange = canManage && visit.status === "booked";
+  const isMovable = canManage && visit.status === "booked";
+  const isCancellable = canManage && canCancel(visit);
   const isLate = canNoShow && canMarkNoShow(visit, clinic.now);
 
   return (
@@ -51,15 +52,13 @@ export function VisitDetails({
           </SheetClose>
         ))}
       </div>
-      {(canChange || isLate) && (
+      {(isCancellable || isLate) && (
         <div className="flex flex-wrap gap-3">
-          {canChange && <Button onClick={onMove}>{t("calendar.visit.move")}</Button>}
-          {canChange && (
-            <EndVisitButton visit={visit} as="cancelled" services={services} clinic={clinic} onConfirm={() => onEnd("cancelled")} />
+          {isMovable && <Button onClick={onMove}>{t("calendar.visit.move")}</Button>}
+          {isCancellable && (
+            <EndVisitButton visit={visit} as="cancelled" clinic={clinic} onConfirm={() => onEnd("cancelled")} />
           )}
-          {isLate && (
-            <EndVisitButton visit={visit} as="no_show" services={services} clinic={clinic} onConfirm={() => onEnd("no_show")} />
-          )}
+          {isLate && <EndVisitButton visit={visit} as="no_show" clinic={clinic} onConfirm={() => onEnd("no_show")} />}
         </div>
       )}
     </>

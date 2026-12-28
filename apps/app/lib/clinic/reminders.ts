@@ -1,5 +1,5 @@
 import type { Patient, Protocol, RecordItem, Reminder, Visit } from "./data";
-import { addDays, addMonths, dateInZone, momentInZone, monthsBetween } from "./dates";
+import { addDays, addMonths, dateInZone, daysBetween, momentInZone, monthsBetween } from "./dates";
 import { splitRecord } from "./patient-record";
 
 export const TRIGGERS = ["after_vaccine", "after_visit", "every_days", "at_age"] as const;
@@ -34,6 +34,8 @@ export type Send = {
 
 /** Pets that may get reminders: alive, with what is confirmed in their record and the visits that took place. */
 export function reminderPets(patients: Patient[], records: RecordItem[], visits: Visit[], timeZone: string): ReminderPet[] {
+  const recordsOf = Map.groupBy(records, ({ patientId }) => patientId);
+  const visitsOf = Map.groupBy(visits, ({ patientId }) => patientId);
   return patients
     .filter(({ deceasedOn }) => deceasedOn === null)
     .map(({ id, name, species, bornOn, owner }) => ({
@@ -43,18 +45,18 @@ export function reminderPets(patients: Patient[], records: RecordItem[], visits:
       bornOn,
       ownerName: owner.fullName,
       timeZone: owner.timezone,
-      vaccines: splitRecord(records.filter(({ patientId }) => patientId === id), "")
+      vaccines: splitRecord(recordsOf.get(id) ?? [], "")
         .timeline.filter(({ kind }) => kind === "vaccine")
         .map(({ name, date }) => ({ name, date })),
-      visits: visits
-        .filter(({ patientId, status }) => patientId === id && status === "completed")
+      visits: (visitsOf.get(id) ?? [])
+        .filter(({ status }) => status === "completed")
         .map(({ serviceId, startsAt }) => ({ serviceId, date: dateInZone(startsAt, timeZone) })),
     }));
 }
 
 const latest = (items: { date: string }[]) => items.map(({ date }) => date).sort().at(-1);
 
-function dueDates(trigger: Audience["trigger"], pet: ReminderPet, startsOn: string, until: string): string[] {
+function dueDates(trigger: Audience["trigger"], pet: ReminderPet, startsOn: string, from: string, until: string): string[] {
   switch (trigger.kind) {
     case "after_vaccine":
     case "after_visit": {
@@ -70,7 +72,9 @@ function dueDates(trigger: Audience["trigger"], pet: ReminderPet, startsOn: stri
       return pet.bornOn ? [addMonths(pet.bornOn, trigger.months)] : [];
     case "every_days": {
       const dates = [];
-      for (let date = addDays(startsOn, trigger.days); date <= until; date = addDays(date, trigger.days)) dates.push(date);
+      // Skips the rounds that are over: a protocol that has run for years has hundreds.
+      const rounds = Math.max(1, Math.floor(daysBetween(startsOn, from) / trigger.days));
+      for (let date = addDays(startsOn, rounds * trigger.days); date <= until; date = addDays(date, trigger.days)) dates.push(date);
       return dates;
     }
   }
@@ -97,7 +101,7 @@ export function sendsBetween(audience: Audience, pets: ReminderPet[], after: str
     .flatMap((pet) => {
       const { id, name, ownerName, timeZone, bornOn } = pet;
       const startsOn = dateInZone(audience.countsFrom ?? after, timeZone);
-      return dueDates(audience.trigger, pet, startsOn, dateInZone(until, timeZone))
+      return dueDates(audience.trigger, pet, startsOn, dateInZone(after, timeZone), dateInZone(until, timeZone))
         .filter((date) => isRightAge(audience, bornOn, date))
         .map((date) => ({ patientId: id, petName: name, ownerName, timeZone, dueAt: momentInZone(date, SEND_AT, timeZone) }));
     })

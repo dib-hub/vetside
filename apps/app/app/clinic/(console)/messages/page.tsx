@@ -26,21 +26,21 @@ export default function MessagesPage() {
 }
 
 async function Messages() {
-  const [viewer, clinic, threads, visits, templates, staff, t] = await Promise.all([
+  const [viewer, clinic, threads, templates, staff, t] = await Promise.all([
     getStaff(),
     getClinic(),
     getThreads(),
-    getVisits(),
     getTemplates(),
     getStaffMembers(),
     getTranslations("console.screens"),
   ]);
+  const visits = await getVisits({ ids: threads.map(({ visitId }) => visitId) });
   return (
     <div className="flex flex-col gap-6">
       <ScreenHeader title={t("messages")} />
       <Inbox
         saved={can(viewer, "follow-ups.view") ? threads : threads.map((thread) => ({ ...thread, followUpId: null }))}
-        visits={visits.filter(({ id }) => threads.some(({ visitId }) => visitId === id))}
+        visits={visits}
         savedReplies={templates.filter(({ kind }) => kind === "saved_reply")}
         // Shown only while the clinic is closed.
         autoReply={isOpenAt(clinic, clinic.now) ? undefined : templates.find(({ kind }) => kind === "auto_reply")}

@@ -13,7 +13,7 @@ import { ownerSummarySchema } from "@/lib/clinic/setup-schemas";
 import { useFields } from "../setup/setup-form";
 import { useBlocker } from "./use-blocker";
 
-const LISTS = ["whatToDo", "watchFor", "nextSteps"] as const;
+export const LISTS = ["whatToDo", "watchFor", "nextSteps"] as const;
 
 /** A vet changes the draft, then approves and sends it in one step. */
 export function OwnerSummaryForm({

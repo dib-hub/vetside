@@ -7,7 +7,7 @@ import { dateInZone } from "@/lib/clinic/dates";
 import { estimateStatus, estimateTotal } from "@/lib/clinic/estimates";
 import { RowLink } from "../row-link";
 import { useTabList } from "../tab-data";
-import { useMoney } from "./use-money";
+import { useMoney } from "../use-money";
 
 /** The estimates of one pet, the newest first. Shows nothing when there are none. */
 export function EstimateList({

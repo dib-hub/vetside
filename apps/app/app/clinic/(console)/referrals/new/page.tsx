@@ -10,7 +10,7 @@ import { SectionSkeleton } from "@/components/clinic/section-skeleton";
 import { StaffOnly } from "@/components/clinic/staff-only";
 import { can } from "@/lib/auth/roles";
 import { getStaff } from "@/lib/auth/session";
-import { getClinic, getPatientRecord, getPatients, getReferralClinics, getVisits } from "@/lib/clinic/data";
+import { getClinic, getPatient, getPatientRecord, getReferralClinics, getVisit } from "@/lib/clinic/data";
 import { dateInZone } from "@/lib/clinic/dates";
 import { splitRecord } from "@/lib/clinic/patient-record";
 
@@ -34,20 +34,18 @@ export default function NewReferralPage({ searchParams }: Props) {
 }
 
 async function NewReferral({ searchParams }: Pick<Props, "searchParams">) {
-  const [{ visit: visitId, patient: patientId }, viewer, { now, timezone }, visits, patients, clinics, t] =
-    await Promise.all([
-      searchParams,
-      getStaff(),
-      getClinic(),
-      getVisits(),
-      getPatients(),
-      getReferralClinics(),
-      getTranslations(),
-    ]);
+  const query = await searchParams;
+  const [viewer, { now, timezone }, visit, clinics, t] = await Promise.all([
+    getStaff(),
+    getClinic(),
+    getVisit([query.visit].flat().at(0)),
+    getReferralClinics(),
+    getTranslations(),
+  ]);
   // The role fits, but nothing can be sent while the console is read only.
   if (!can(viewer, "referrals.manage")) redirect("/clinic/referrals");
-  const visit = visits.find(({ id }) => id === visitId);
-  const patient = patients.find(({ id, deceasedOn }) => id === (visit?.patientId ?? patientId) && !deceasedOn);
+  const found = await getPatient(visit?.patientId ?? [query.patient].flat().at(0));
+  const patient = found?.deceasedOn ? undefined : found;
   const record = patient && splitRecord(await getPatientRecord(patient.id), dateInZone(now, timezone));
 
   return (

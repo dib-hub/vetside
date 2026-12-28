@@ -564,7 +564,7 @@
         "VN": "VN, veterinary nurse"
       },
       "ownRole": "Another clinic admin has to change your role.",
-      "managedByAdmin": "Only a clinic admin can change roles and licenses.",
+      "managedByAdmin": "Only a clinic admin can change roles, credentials and licenses.",
       "licenses": "Licenses",
       "licensesAbout": "A vet can only give general advice to a pet in a region where they are not licensed.",
       "licenseItem": "License {number, number}",
@@ -1161,8 +1161,7 @@
     "refund": {
       "full": "If {owner} has paid, your cancellation rule gives back the full {price}.",
       "part": "If {owner} has paid, your cancellation rule gives back {refund} of {price}.",
-      "none": "If {owner} has paid, your cancellation rule gives back nothing of the {price}.",
-      "notPaid": "Nothing is refunded, because owners pay after the visit."
+      "none": "If {owner} has paid, your cancellation rule gives back nothing of the {price}."
     }
   },
   "availability": {
@@ -1294,6 +1293,7 @@
     "openRecord": "Open the full record",
     "openIntake": "Open the intake",
     "intakeNotApproved": "Shown here once a vet or nurse has approved it.",
+    "notShared": "The owner does not share this pet’s records with your clinic, so you see only the booking.",
     "onlyHere": {
       "title": "{pet}’s visit is only in this tab",
       "body": "You booked it in this demo, so there is nothing to open yet. Try a visit that was there from the start.",
@@ -1334,6 +1334,7 @@
       "allergies": "Allergies: {names}",
       "noAllergies": "No confirmed allergies on record. Ask the owner before you prescribe.",
       "unconfirmedAllergies": "Not confirmed by the owner: {names}",
+      "intakeAllergies": "In an intake that is not approved yet: {names}",
       "weight": "Weight on record: {weight}"
     },
     "rules": {
@@ -1375,7 +1376,7 @@
         "rx_allowed": "{region} allows prescribing after a video visit, within limits.",
         "no_rx_rule": "No checked rule allows prescribing by video in {region}, so the strictest answer counts.",
         "no_class_rule": "No checked rule says which medicines need an exam in person in {region}, so all three drug classes do.",
-        "not_checked": "The rules were not checked for this vet on this day, so the strictest answer counts."
+        "not_checked": "The rules were not checked for {vet} on this day, so the strictest answer counts."
       },
       "rulesUsed": "{count, plural, one {# rule used} other {# rules used}}",
       "open": "Choose stricter path",
@@ -1397,7 +1398,7 @@
       "recorded": "The exam in person is recorded.",
       "confirm": {
         "title": "Record an exam in person for {pet}?",
-        "body": "It counts from today for the vet-client-patient relationship, and you cannot take it back.",
+        "body": "It counts from {date} for the vet-client-patient relationship, and you cannot take it back.",
         "cancel": "Not now",
         "record": "Record exam"
       }
@@ -1410,7 +1411,7 @@
       "confirm": {
         "title": "Complete the visit with {pet}?",
         "body": "You can still change the notes and the plan until the owner summary is sent.",
-        "noExam": "No in-person exam is recorded for this visit, so the vet-client-patient relationship stays as it is.",
+        "noExam": "No in-person exam is recorded for this visit, so the vet-client-patient relationship stays as it is. You can still record one afterwards.",
         "cancel": "Not yet",
         "sent": "The owner summary is already approved, so the notes and the plan stay as they are.",
         "videoExam": "This also records a video exam for the vet-client-patient relationship."
@@ -1447,6 +1448,7 @@
         "send": "Approve and send"
       },
       "fromPlanHint": "The medicines and the next check come from the plan. To change them, change the plan.",
+      "missingSigns": "In the plan, but not in this summary",
       "sentNow": "The summary for {owner} is approved."
     },
     "nextSteps": {
@@ -1466,6 +1468,7 @@
     "none": "Nothing is paid for this visit yet.",
     "charge": "Payment",
     "payLink": "Pay link",
+    "linkClosed": "Closed with the visit",
     "refund": "Refund",
     "card": "{brand} ending in {last4}",
     "brands": {

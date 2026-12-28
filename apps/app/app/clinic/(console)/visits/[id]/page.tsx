@@ -15,19 +15,16 @@ import { can, mayOpen } from "@/lib/auth/roles";
 import { getStaff } from "@/lib/auth/session";
 import {
   getClinic,
-  getIntakes,
+  getPatient,
   getPatientRecord,
-  getPatients,
   getPayments,
-  getPlans,
-  getRuleDecisions,
   getRules,
   getServices,
   getStaffMembers,
   getVcprEvents,
   getVets,
-  getVisitNotes,
-  getVisits,
+  getVisit,
+  getVisitFile,
   type Patient,
   type Visit,
 } from "@/lib/clinic/data";
@@ -56,18 +53,15 @@ export default function VisitPage({ params }: Props) {
 }
 
 async function VisitScreen({ params }: Pick<Props, "params">) {
-  const [{ id }, viewer, clinic, services, vets, visits, patients] = await Promise.all([
-    params,
+  const { id } = await params;
+  const [viewer, clinic, services, vets, visit] = await Promise.all([
     getStaff(),
     getClinic(),
     getServices(),
     getVets(),
-    getVisits(),
-    getPatients(),
+    getVisit(id),
   ]);
-  const visit = visits.find((item) => item.id === id);
-  const patient = patients.find((item) => item.id === visit?.patientId);
-  if (!visit || !patient) {
+  if (!visit) {
     return (
       <TabVisit>
         <ConsoleNotFound />
@@ -76,8 +70,10 @@ async function VisitScreen({ params }: Pick<Props, "params">) {
   }
   // The same for money: other roles are sent nothing about it.
   const payment = mayOpen(viewer.role, "payments.manage") && <VisitPayment visit={visit} />;
+  // An owner who stopped sharing still has a booking and its payment.
+  const patient = await getPatient(visit.patientId);
   // Without this capability nothing clinical is read, so nothing clinical is sent.
-  if (can(viewer, "patients.clinical")) return <Workspace visit={visit} patient={patient} payment={payment} />;
+  if (patient && can(viewer, "patients.clinical")) return <Workspace visit={visit} patient={patient} payment={payment} />;
   return (
     <BookingOnly
       visit={visit}
@@ -85,24 +81,21 @@ async function VisitScreen({ params }: Pick<Props, "params">) {
       services={services}
       clinic={{ timezone: clinic.timezone, locations: clinic.locations }}
       payment={payment}
+      isShared={patient !== undefined}
     />
   );
 }
 
 async function VisitPayment({ visit }: { visit: Visit }) {
-  const [viewer, { now, timezone, settings }, services, payments, staff] = await Promise.all([
+  const [viewer, { now, timezone, settings }, payments, staff] = await Promise.all([
     getStaff(),
     getClinic(),
-    getServices(),
     getPayments(visit.id),
     getStaffMembers(),
   ]);
-  const service = services.find(({ id }) => id === visit.serviceId);
-  if (!service) return null;
   return (
     <PaymentPanel
       visit={visit}
-      service={service}
       payments={payments}
       staff={staff.map((member) => ({ id: member.id, name: member.fullName }))}
       viewerId={viewer.id}
@@ -121,34 +114,28 @@ async function Workspace({
   patient: Patient;
   payment: React.ReactNode;
 }) {
-  const [t, viewer, { now, timezone }, services, staff, intakes, notes, plans, decisions, rules, events, items] =
-    await Promise.all([
-      getTranslations(),
-      getStaff(),
-      getClinic(),
-      getServices(),
-      getStaffMembers(),
-      getIntakes(),
-      getVisitNotes(),
-      getPlans(),
-      getRuleDecisions(),
-      getRules(),
-      getVcprEvents(),
-      getPatientRecord(patient.id),
-    ]);
+  const [t, viewer, { now, timezone }, services, staff, file, rules, events, items] = await Promise.all([
+    getTranslations(),
+    getStaff(),
+    getClinic(),
+    getServices(),
+    getStaffMembers(),
+    getVisitFile(visit.id),
+    getRules(),
+    getVcprEvents(),
+    getPatientRecord(patient.id),
+  ]);
   const today = dateInZone(now, timezone);
   const record = splitRecord(items, today);
-  const ofVisit = <Part extends { visitId: string }>(parts: Part[]) => parts.find(({ visitId }) => visitId === visit.id) ?? null;
-  const decision = ofVisit(decisions);
   const patientHref = `/clinic/patients/${patient.id}`;
 
   return (
     <VisitWorkspace
       visit={visit}
-      file={{ intake: ofVisit(intakes), note: ofVisit(notes), plan: ofVisit(plans), decision }}
+      file={file}
       exams={events.filter(({ patientId }) => patientId === patient.id)}
       validity={vcprValidity(rules, patient.region, today)}
-      rules={rules.filter((rule) => decision?.ruleIds.includes(rule.id))}
+      rules={rules.filter((rule) => file.decision?.ruleIds.includes(rule.id))}
       region={patient.region}
       serviceName={services.find(({ id }) => id === visit.serviceId)?.name ?? ""}
       hasAiConsent={agreedToAi(patient)}

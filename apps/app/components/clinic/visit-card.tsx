@@ -14,12 +14,15 @@ export function VisitCard({
   visit,
   vetName,
   timeZone,
+  hasDay,
   onCheckIn,
   noShowButton,
 }: {
   visit: Visit;
   vetName: string;
   timeZone: string;
+  /** Says the day too, for a visit that was not today. */
+  hasDay: boolean;
   onCheckIn?: () => void;
   noShowButton?: React.ReactNode;
 }) {
@@ -31,7 +34,7 @@ export function VisitCard({
     <article className="flex flex-col gap-2 rounded-md border border-border bg-card p-3 text-sm text-card-foreground">
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <time dateTime={visit.startsAt} className="font-medium tabular-nums">
-          {startTime(visit, timeZone)}
+          {startTime(visit, timeZone, hasDay)}
         </time>
         <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
           <ModeIcon aria-hidden strokeWidth={1.5} className="size-4" />

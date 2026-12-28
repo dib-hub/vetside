@@ -155,6 +155,13 @@ test("a vet blocks and opens only their own time", async ({ page }) => {
   await panel(page).getByRole("button", { name: "Block time" }).click();
   await expect(panel(page).getByLabel("Until")).toHaveAccessibleDescription("Enter a start time and a later end time.");
   await panel(page).getByLabel("Until").fill("14:00");
+  // An emptied time must not take the screen down, also over several days.
+  await panel(page).getByLabel("Last day").fill("2027-01-15");
+  await panel(page).getByLabel("From").fill("");
+  await panel(page).getByRole("button", { name: "Block time" }).click();
+  await expect(panel(page).getByLabel("Until")).toHaveAccessibleDescription("Enter a start time and a later end time.");
+  await panel(page).getByLabel("From").fill("12:00");
+  await panel(page).getByLabel("Last day").fill("2027-01-14");
   await expect(panel(page).getByText("1 visit is already booked in this time. It stays booked until it is moved or canceled.")).toBeVisible();
   await panel(page).getByLabel("Reason").fill("Dentist");
   await panel(page).getByRole("button", { name: "Block time" }).click();
@@ -287,6 +294,24 @@ test("the week shows one vet, and its address can be shared", async ({ page }) =
   await expect(page.getByRole("heading", { name: "February 22 to February 28, 2027" })).toBeVisible();
   await page.goto("/clinic/calendar?date=9999-12-31&vet=nobody");
   await expect(page.getByRole("heading", { name: "Thursday, January 14, 2027" })).toBeVisible();
+});
+
+test("the calendar loads older visits when someone goes back to them", async ({ page }) => {
+  await signInAs(page, "vet");
+  await page.goto("/clinic/calendar");
+  await expect(visit(page, "Willow")).toBeVisible();
+  // Typing before the page's script has loaded does nothing, so first wait until the screen answers.
+  await expect(async () => {
+    await page.getByRole("button", { name: "Previous day" }).click();
+    await expect(page).toHaveURL(/date=/, { timeout: 500 });
+  }).toPass();
+  const loaded = page.waitForResponse((response) => response.url().includes("date=2026-11-04") && response.ok());
+  await page.getByLabel("Go to date").fill("2026-11-04");
+  await loaded;
+  await expect(page.getByRole("heading", { name: "Wednesday, November 4, 2026" })).toBeVisible();
+  await expect(page.getByText("No visits. Times are in PST.")).toBeVisible();
+  await page.getByRole("button", { name: "Today", exact: true }).click();
+  await expect(visit(page, "Willow")).toBeVisible();
 });
 
 test("only a vet marks a no-show, once the owner is 10 minutes late", async ({ page, context }) => {

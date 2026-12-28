@@ -8,11 +8,9 @@ import { OWNER_SUMMARY_TONE, StatusBadge } from "@/components/shared/status-badg
 import { Button } from "@/components/ui/button";
 import type { OwnerSummary as Summary, Plan, Visit, VisitNote } from "@/lib/clinic/data";
 import { ApprovalStamp } from "../approval-stamp";
-import { OwnerSummaryForm } from "./owner-summary-form";
+import { LISTS, OwnerSummaryForm } from "./owner-summary-form";
 import { MedicineList } from "./plan-view";
 import { useBlocker } from "./use-blocker";
-
-const LISTS = ["whatToDo", "watchFor", "nextSteps"] as const;
 
 /** What the owner gets after the visit. Only a vet drafts, changes and sends it. */
 export function OwnerSummary({
@@ -68,6 +66,9 @@ export function OwnerSummary({
     });
   }
 
+  // The draft got the signs of the plan once. One that was added since would never reach the owner.
+  const missingSigns = summary && status !== "sent" ? (plan?.watchFor ?? []).filter((sign) => !summary.watchFor.includes(sign)) : [];
+
   // Never copied into the draft, so the owner cannot get an older version of the plan.
   const fromPlan = (
     <div className="flex flex-col gap-2 text-sm">
@@ -77,6 +78,18 @@ export function OwnerSummary({
         <>
           <h3 className="mt-2 font-medium">{t("nextCheck")}</h3>
           <p>{format.dateTime(new Date(plan.nextCheckOn), { dateStyle: "long", timeZone: "UTC" })}</p>
+        </>
+      )}
+      {missingSigns.length > 0 && (
+        <>
+          <h3 className="mt-2 font-medium">{t("missingSigns")}</h3>
+          <ul className="list-disc pl-5 marker:text-primary">
+            {missingSigns.map((sign) => (
+              <li key={sign} className="wrap-break-word">
+                {sign}
+              </li>
+            ))}
+          </ul>
         </>
       )}
       {status !== "sent" && canApprove && <p className="text-muted-foreground">{t("fromPlanHint")}</p>}

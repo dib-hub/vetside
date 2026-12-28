@@ -1,11 +1,13 @@
-import type { Clinic, Payment, Service, Visit } from "./data";
-import { refundCents } from "./schedule";
+import type { Clinic, Payment, Visit } from "./data";
+import { canCancel, refundCents } from "./schedule";
+
+/** Nobody pays for a visit that does not happen, so its open pay link is closed. */
+export const isOff = ({ status }: Pick<Visit, "status">): boolean => ["cancelled", "no_show", "expired"].includes(status);
 
 /** Where the money for one visit stands. Only what Stripe has confirmed counts as paid or refunded. */
 export function paymentTotals(
   payments: Pick<Payment, "kind" | "status" | "amountCents">[],
-  { status }: Pick<Visit, "status">,
-  priceCents: number,
+  visit: Pick<Visit, "status" | "priceCents">,
 ) {
   const sum = (kind: Payment["kind"], state: Payment["status"]) =>
     payments
@@ -13,9 +15,8 @@ export function paymentTotals(
       .reduce((total, { amountCents }) => total + amountCents, 0);
   const paidCents = sum("charge", "paid");
   const refundedCents = sum("refund", "paid");
-  // Nobody owes money for a visit that does not happen, and a refund is not asked back.
-  const isOff = ["cancelled", "no_show", "expired"].includes(status);
-  const leftToPayCents = isOff ? 0 : Math.max(0, priceCents - paidCents);
+  // A refund is not asked back.
+  const leftToPayCents = isOff(visit) ? 0 : Math.max(0, visit.priceCents - paidCents);
   return {
     paidCents,
     refundedCents,
@@ -32,13 +33,31 @@ export function paymentTotals(
  * shortcut: takes a cancelled visit as cancelled now, use the saved time when visits have one.
  */
 export function ruleRefundCents(
-  visit: Pick<Visit, "status" | "startsAt">,
-  service: Pick<Service, "priceCents" | "depositCents">,
+  visit: Pick<Visit, "status" | "startsAt" | "priceCents" | "depositCents">,
   settings: Pick<Clinic["settings"], "cancellationCutoffHours" | "lateCancelRefund">,
   refundableCents: number,
   now: string,
 ): number | null {
-  if (!["booked", "cancelled", "no_show"].includes(visit.status)) return null;
-  const keptCents = service.priceCents - refundCents(service, settings, visit.startsAt, now);
+  if (!canCancel(visit) && !["cancelled", "no_show"].includes(visit.status)) return null;
+  const keptCents = visit.priceCents - refundCents(visit, settings, now);
   return Math.max(0, refundableCents - keptCents);
+}
+
+/** One refund for each payment it gives back from, the newest payment first, because Stripe refunds them one by one. */
+export function splitRefund(
+  payments: Pick<Payment, "id" | "kind" | "status" | "amountCents" | "card" | "chargeId">[],
+  amountCents: number,
+) {
+  let leftCents = amountCents;
+  return payments
+    .filter(({ kind, status }) => kind === "charge" && status === "paid")
+    .toReversed()
+    .flatMap(({ id, card, amountCents: chargedCents }) => {
+      const givenCents = payments
+        .filter(({ kind, status, chargeId }) => kind === "refund" && status !== "failed" && chargeId === id)
+        .reduce((total, refund) => total + refund.amountCents, 0);
+      const partCents = Math.min(leftCents, chargedCents - givenCents);
+      leftCents -= partCents;
+      return partCents > 0 ? { chargeId: id, card, amountCents: partCents } : [];
+    });
 }

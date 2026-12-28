@@ -7,7 +7,7 @@ import { AlertDialog, AlertDialogContent, AlertDialogTrigger } from "@/component
 import { Button } from "@/components/ui/button";
 import type { VcprEvent } from "@/lib/clinic/data";
 import type { RegionCode } from "@/lib/clinic/regions";
-import { type VcprValidity, vcprStatus } from "@/lib/clinic/vcpr";
+import { lastExam, type VcprValidity, vcprStatus } from "@/lib/clinic/vcpr";
 
 /** Whether the vet-client-patient relationship is in force, which most rules depend on. */
 export function VcprCard({
@@ -16,6 +16,7 @@ export function VcprCard({
   region,
   today,
   petName,
+  visitDate = today,
   onRecordExam,
 }: {
   events: VcprEvent[];
@@ -24,6 +25,8 @@ export function VcprCard({
   region: RegionCode;
   today: string;
   petName: string;
+  /** The day an exam that is recorded here took place. */
+  visitDate?: string;
   /** Left out when there is no exam to record. */
   onRecordExam?: () => void;
 }) {
@@ -36,16 +39,10 @@ export function VcprCard({
   const [wasRecorded, setWasRecorded] = useState(false);
   const day = (date: string) => format.dateTime(new Date(date), { dateStyle: "medium", timeZone: "UTC" });
   const { status, validUntil } = vcprStatus(events, validity, today);
-  const last = (kind: VcprEvent["kind"]) =>
-    events
-      .filter((event) => event.kind === kind)
-      .map(({ occurredOn }) => occurredOn)
-      .sort()
-      .at(-1);
 
   const facts = [
-    { key: "inPerson", date: last("in_person_exam") },
-    { key: "video", date: last("video_exam") },
+    { key: "inPerson", date: lastExam(events, "in_person_exam") },
+    { key: "video", date: lastExam(events, "video_exam") },
     ...(validUntil ? [{ key: "validUntil" as const, date: validUntil }] : []),
   ] as const;
 
@@ -81,7 +78,7 @@ export function VcprCard({
         )}
         <AlertDialogContent
           title={t("confirm.title", { pet: petName })}
-          body={t("confirm.body")}
+          body={t("confirm.body", { date: day(visitDate) })}
           cancelLabel={t("confirm.cancel")}
           confirm={
             <Button

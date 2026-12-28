@@ -13,7 +13,7 @@ import { StateMessage } from "@/components/shared/state-message";
 import { Button } from "@/components/ui/button";
 import { can } from "@/lib/auth/roles";
 import { getStaff } from "@/lib/auth/session";
-import { getClinic, getEstimates, getPatients, getServices, getVisits } from "@/lib/clinic/data";
+import { getClinic, getEstimates, getPatient, getServices, getVisit } from "@/lib/clinic/data";
 
 type Props = PageProps<"/clinic/estimates/new">;
 
@@ -33,18 +33,16 @@ export default function NewEstimatePage({ searchParams }: Props) {
 }
 
 async function Builder({ searchParams }: Pick<Props, "searchParams">) {
-  const [query, viewer, { now, timezone, settings }, visits, patients, estimates, services, t] = await Promise.all([
-    searchParams,
+  const query = await searchParams;
+  const [viewer, { now, timezone, settings }, visit, estimates, services, t] = await Promise.all([
     getStaff(),
     getClinic(),
-    getVisits(),
-    getPatients(),
+    getVisit([query.visit].flat().at(0)),
     getEstimates(),
     getServices(),
     getTranslations("estimates"),
   ]);
-  const visit = visits.find(({ id }) => id === query.visit);
-  const patient = patients.find(({ id }) => id === (visit ? visit.patientId : query.patient));
+  const patient = await getPatient(visit?.patientId ?? [query.patient].flat().at(0));
   if (!patient) {
     return (
       <StateMessage icon={PawPrintIcon} title={t("noPatient.title")} body={t("noPatient.body")}>

@@ -12,13 +12,13 @@ import {
   getClinic,
   getFollowUps,
   getReportData,
-  getServices,
   getThreads,
   getTodayVisits,
   getVisits,
   getVets,
 } from "@/lib/clinic/data";
 import { dateInZone } from "@/lib/clinic/dates";
+import { unreadIn } from "@/lib/clinic/messages";
 import { buildReport, presetRange, type Share } from "@/lib/clinic/reports";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -37,18 +37,17 @@ export default function TodayPage() {
 }
 
 async function Today() {
-  const [t, format, viewer, clinic, services, vets, visits, followUps, allVisits, threads] = await Promise.all([
+  const [t, format, viewer, clinic, vets, visits, followUps, threads] = await Promise.all([
     getTranslations(),
     getFormatter(),
     getStaff(),
     getClinic(),
-    getServices(),
     getVets(),
     getTodayVisits(),
     getFollowUps(),
-    getVisits(),
     getThreads(),
   ]);
+  const followUpVisits = await getVisits({ ids: followUps.map(({ visitId }) => visitId) });
 
   const today = dateInZone(clinic.now, clinic.timezone);
 
@@ -72,8 +71,8 @@ async function Today() {
       <TodayCounters
         visits={visits}
         followUps={can(viewer, "follow-ups.view") ? followUps : undefined}
-        followUpVisits={allVisits.filter(({ id }) => followUps.some(({ visitId }) => visitId === id))}
-        threads={can(viewer, "messages.view") ? threads : []}
+        followUpVisits={followUpVisits}
+        threads={can(viewer, "messages.view") ? threads.filter((thread) => unreadIn(thread) > 0) : []}
         today={today}
         canApproveIntake={can(viewer, "intake.approve")}
         canApproveSummaries={can(viewer, "owner_summaries.approve")}
@@ -82,7 +81,6 @@ async function Today() {
       <TodayBoard
         visits={visits}
         vets={vets}
-        services={services}
         clinic={{ now: clinic.now, timezone: clinic.timezone, locations: clinic.locations, settings: clinic.settings }}
         canCheckIn={can(viewer, "visits.check_in")}
         canNoShow={can(viewer, "visits.no_show")}

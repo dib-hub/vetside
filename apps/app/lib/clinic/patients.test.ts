@@ -51,6 +51,9 @@ test("an age counts whole months only", () => {
   expect(monthsBetween("2026-01-14", TODAY)).toBe(12);
   expect(monthsBetween("2026-01-15", TODAY)).toBe(11);
   expect(monthsBetween("2027-01-14", TODAY)).toBe(0);
+  // A shorter month has no 31st, so its last day counts.
+  expect(monthsBetween("2026-08-31", "2027-02-27")).toBe(5);
+  expect(monthsBetween("2026-08-31", "2027-02-28")).toBe(6);
 });
 
 test("a state rule wins over the country, and an unknown or old rule counts as unverified", async () => {

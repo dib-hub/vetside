@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import type { Clinic, Estimate, FollowUp, Template, Visit } from "@/lib/clinic/data";
 import { addDays, dateInZone } from "@/lib/clinic/dates";
 import { careWonBack, dueFollowUps, isOpen } from "@/lib/clinic/follow-ups";
-import { useMoney } from "../estimates/use-money";
+import { useMoney } from "../use-money";
 import { Filter, type Option, useUrlFilters } from "../filter";
 import { useVisits } from "../schedule-context";
 import { useTabList } from "../tab-data";

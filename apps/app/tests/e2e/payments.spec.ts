@@ -9,6 +9,8 @@ const ROCKET = visitId(7);
 const PEARL = visitId(8);
 const PEPPER = visitId(10);
 const WILLOW = visitId(13);
+const SAFFRON = visitId(15);
+const GUS = visitId(117);
 const payment = (page: Page) => page.getByRole("region", { name: "Payment", exact: true });
 /** One line of the totals, for example "Paid $25.00". */
 const total = (page: Page, name: string) =>
@@ -124,6 +126,46 @@ test("cancelling a visit starts the refund of the clinic's own rule", async ({ p
   // The clinic can still give back the deposit it kept.
   const refund = await openWith(page, "Refund", "dialog");
   await expect(refund).toContainText("At most $20.00.");
+});
+
+test("a refund goes back to each card the owner paid with", async ({ page }) => {
+  await signInAs(page, "front_desk");
+  await page.goto(`/clinic/visits/${GUS}`);
+  const panel = await openWith(page, "Refund", "dialog");
+  await panel.getByRole("radio", { name: "Everything that is left, $95.00" }).check();
+  await panel.getByLabel("Reason").fill("The owner moved away.");
+  await panel.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Refund" }).click();
+  await expect(payment(page).getByRole("status")).toHaveText("The refund of $95.00 is waiting for confirmation.");
+  const refunds = payment(page).getByRole("listitem").filter({ hasText: "The owner moved away." });
+  await expect(refunds).toHaveCount(2);
+  await expect(refunds.nth(0)).toContainText("Refund$70.00Visa ending in 8260");
+  await expect(refunds.nth(1)).toContainText("Refund$25.00Mastercard ending in 5556");
+  await expect(payment(page).getByRole("button", { name: "Refund" })).toHaveCount(0);
+});
+
+test("cancelling a visit closes its open pay link, also after check-in", async ({ page }) => {
+  await signInAs(page, "front_desk");
+  await page.goto("/clinic");
+  await page.getByRole("button", { name: "Check in Saffron" }).click();
+  await page.getByRole("link", { name: "Saffron" }).click();
+  const question = await openWith(page, "Send pay link for $70.00", "alertdialog");
+  await question.getByRole("button", { name: "Send pay link" }).click();
+  await expect(payment(page)).toContainText("Waiting for confirmation");
+  await expect(page).toHaveURL(new RegExp(SAFFRON));
+
+  await page.getByRole("link", { name: "Calendar" }).first().click();
+  await page.getByRole("main").getByRole("button", { name: /^Saffron/ }).click();
+  const panel = page.getByRole("dialog");
+  await expect(panel.getByRole("button", { name: "Move visit" })).toHaveCount(0);
+  await panel.getByRole("button", { name: "Cancel visit Saffron" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Cancel visit" }).click();
+  await expect(page.getByText("Saffron’s visit is canceled, and the time is free again.")).toBeVisible();
+
+  await page.goBack();
+  await expect(payment(page).getByRole("listitem").filter({ hasText: "Pay link" })).toContainText("Closed with the visit");
+  await expect(payment(page)).not.toContainText("Waiting for confirmation");
+  await expect(payment(page).getByRole("button", { name: /Send pay link/ })).toHaveCount(0);
 });
 
 test("only roles that manage payments get anything about money", async ({ page }) => {

@@ -12,7 +12,7 @@ import { estimateTotal } from "@/lib/clinic/estimates";
 import { isOpen } from "@/lib/clinic/follow-ups";
 import { formatPhone } from "@/lib/clinic/phone";
 import { takesTime } from "@/lib/clinic/schedule";
-import { useMoney } from "../estimates/use-money";
+import { useMoney } from "../use-money";
 import type { Option } from "../filter";
 import { SidePanel } from "../side-panel";
 import { type FollowUpItem, NextStep } from "./follow-up-card";

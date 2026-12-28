@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import type { AuditEntry, AuditValues } from "@/lib/clinic/data";
 import { dateInZone } from "@/lib/clinic/dates";
 import { Filter, type Option, useTypedFilter, useUrlFilters } from "./filter";
+import { useMoney } from "./use-money";
 
 const ENTITIES = ["clinic", "service", "staff", "visit", "intake", "owner_summary", "payment"] as const;
 const PERSON_FILTER_ID = "filter-person";
@@ -173,8 +174,9 @@ function Changes({
 function useReadableValues(values: AuditValues | null, currency: string) {
   const t = useTranslations();
   const format = useFormatter();
+  const inCurrency = useMoney();
   if (!values) return [];
-  const money = (cents?: number) => cents !== undefined && format.number(cents / 100, { style: "currency", currency });
+  const money = (cents?: number) => cents !== undefined && inCurrency(cents, currency);
   const { status, role, priceCents, depositCents, amountCents, durationMin, cancellationCutoffHours, licenseExpiresOn } =
     values;
   const all = [

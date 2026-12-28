@@ -5,7 +5,6 @@ export const MAX_PHOTOS = 5;
 export const MAX_MESSAGE = 2000;
 
 export const THREAD_FILTERS = ["mine", "unassigned", "unread"] as const;
-export type ThreadFilter = (typeof THREAD_FILTERS)[number];
 
 /** Messages from the owner that came in after someone on the team last opened the thread. */
 export const unreadIn = ({ messages, readAt }: Thread) =>

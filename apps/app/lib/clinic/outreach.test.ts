@@ -68,6 +68,8 @@ test("a repeated reminder counts from its first approval and comes back within t
   const trigger = { kind: "every_days", days: 14 } as const;
   expect(dates({ trigger })).toEqual(["2027-02-15T17:00:00.000Z", "2027-03-01T17:00:00.000Z"]);
   expect(dates({ trigger, countsFrom: "2027-01-20T18:00:00Z" })).toEqual(["2027-02-03T17:00:00.000Z", "2027-02-17T17:00:00.000Z", "2027-03-03T17:00:00.000Z"]);
+  // One that has run for years keeps its rhythm: this one began exactly 78 fortnights before the one above.
+  expect(dates({ trigger, countsFrom: "2024-01-24T18:00:00Z" })).toEqual(["2027-02-03T17:00:00.000Z", "2027-02-17T17:00:00.000Z", "2027-03-03T17:00:00.000Z"]);
   const saved = { trigger, countsFrom: "2027-01-20T18:00:00Z" };
   expect(keptCount(saved, { kind: "every_days", days: 14 })).toBe(saved.countsFrom);
   expect(keptCount(saved, { kind: "every_days", days: 15 })).toBeNull();
@@ -76,8 +78,9 @@ test("a repeated reminder counts from its first approval and comes back within t
 
 test("only the right species and age get a reminder", () => {
   expect(dates({ species: ["cat"] })).toEqual([]);
-  expect(dates({ minAgeMonths: 5, maxAgeMonths: 5 })).toHaveLength(1);
-  expect(dates({ minAgeMonths: 6 })).toEqual([]);
+  // Born on the 31st, the pet is 6 months old on the last day of February.
+  expect(dates({ minAgeMonths: 6, maxAgeMonths: 6 })).toHaveLength(1);
+  expect(dates({ maxAgeMonths: 5 })).toEqual([]);
   expect(dates({ trigger: { kind: "every_days", days: 20 }, maxAgeMonths: 12 }, { bornOn: null })).toEqual([]);
 });
 

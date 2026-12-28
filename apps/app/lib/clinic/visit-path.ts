@@ -15,7 +15,7 @@ export const stricterPaths = (decision: RuleDecision) => VISIT_PATHS.slice(VISIT
 
 /**
  * The decision that holds for a visit now. It was made for one vet on one day, so a video visit that moved since,
- * or never had one, gets the strictest path until the rules are checked again.
+ * that another vet does, or that never had one, gets the strictest path until the rules are checked again.
  */
 export function decisionInForce(
   visit: Pick<Visit, "id" | "mode" | "vetId" | "startsAt">,

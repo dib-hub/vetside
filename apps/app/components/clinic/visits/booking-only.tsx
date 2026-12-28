@@ -8,13 +8,14 @@ import { useVisit } from "../schedule-context";
 import { ScreenHeader } from "../screen-header";
 import { VisitFacts } from "../visit-facts";
 
-/** The visit for roles without medical records. The page sends them nothing clinical. */
+/** The visit without anything clinical: for roles without medical records, and for a pet whose records are not shared. */
 export function BookingOnly({
   visit: saved,
   vets,
   services,
   clinic,
   payment,
+  isShared,
 }: {
   visit: Visit;
   vets: Option[];
@@ -22,6 +23,8 @@ export function BookingOnly({
   clinic: Pick<Clinic, "timezone" | "locations">;
   /** Only for roles that manage payments. */
   payment?: React.ReactNode;
+  /** The owner shares the records with this clinic. */
+  isShared: boolean;
 }) {
   const t = useTranslations();
   const [visit] = useVisit(saved);
@@ -36,7 +39,7 @@ export function BookingOnly({
       </div>
       <VisitFacts visit={visit} vets={vets} services={services} clinic={clinic} />
       {payment}
-      <p className="text-sm text-muted-foreground">{t("patients.clinical.hidden")}</p>
+      <p className="text-sm text-muted-foreground">{t(isShared ? "patients.clinical.hidden" : "visit.notShared")}</p>
     </div>
   );
 }

@@ -1,11 +1,12 @@
 import { expect, type Page, test } from "@playwright/test";
-import { expectFitsAndIsAccessible, signInAs } from "./helpers";
+import { expectFitsAndIsAccessible, signInAs, signInAsReyes } from "./helpers";
 
 const visitId = (number: number) => `30000000-0000-4000-8000-${String(number).padStart(12, "0")}`;
 const JUNIPER = visitId(6);
 const ROCKET = visitId(7);
 const MOOSE = visitId(9);
 const WILLOW = visitId(13);
+const WHISKERS = visitId(135);
 const section = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
 
 /** Opens a visit and waits until typing in it is kept. */
@@ -58,6 +59,12 @@ test("a nurse changes and approves an intake, and Today counts one less", async 
   await expect(page.getByText("Jo Lindqvist, 10:35 AM")).toBeVisible();
   await expect(page.getByRole("button", { name: "Approve" })).toHaveCount(0);
 
+  // Saving without a change keeps the approval.
+  await page.getByRole("button", { name: "Edit" }).click();
+  await page.getByRole("button", { name: "Save summary" }).click();
+  await expect(page.getByRole("heading", { name: "Summary for the vet" })).toBeFocused();
+  await expect(page.getByText("Jo Lindqvist, 10:35 AM")).toBeVisible();
+
   // The owner can still call with news, and a changed summary needs a new approval.
   await page.getByRole("button", { name: "Edit" }).click();
   await page.getByLabel("Allergies").fill("Shellfish");
@@ -66,6 +73,10 @@ test("a nurse changes and approves an intake, and Today counts one less", async 
   await expect(page.getByLabel("Allergies")).toHaveValue("Shellfish");
   await page.getByRole("button", { name: "Save summary" }).click();
   await expect(page.getByText("Jo Lindqvist, 10:35 AM")).toHaveCount(0);
+  // Whoever writes the plan must see the allergy before anyone approves it.
+  await page.getByRole("link", { name: "Open visit" }).click();
+  await expect(section(page, "Plan")).toContainText("In an intake that is not approved yet: Shellfish");
+  await page.getByRole("link", { name: "Open the intake" }).click();
   await page.getByRole("button", { name: "Approve" }).click();
 
   await page.getByRole("link", { name: "Open visit" }).click();
@@ -162,6 +173,12 @@ test("a vet runs a visit in the clinic, from the exam to the summary the owner g
   await page.getByRole("button", { name: "Save plan" }).click();
   await expect(summary.getByText("Save your changes to the plan first.")).toHaveCount(0);
   await expect(summary).toContainText("January 28, 2027");
+  // A sign that comes later is not in the draft, so the vet is told.
+  await page.getByLabel("Watch for").fill("Bleeding\nLicking the paw\nSwelling");
+  await page.getByRole("button", { name: "Save plan" }).click();
+  await expect(summary.getByRole("heading", { name: "In the plan, but not in this summary" })).toBeVisible();
+  await expect(summary.getByRole("listitem").filter({ hasText: "Swelling" })).toBeVisible();
+  await expect(summary.getByRole("listitem").filter({ hasText: "Bleeding" })).toHaveCount(0);
   await summary.getByRole("button", { name: "Approve and send" }).click();
   await expect(summary.getByLabel("Headline")).toHaveAccessibleDescription("Enter a headline for the owner.");
   await summary.getByLabel("Headline").fill("Rocket’s cut is clean");
@@ -229,7 +246,7 @@ test("a plan cannot go past the limits, and a stricter path takes the prescripti
 });
 
 test("a vet without a license where the pet lives can only advise", async ({ page }) => {
-  await signInAs(page, "vet");
+  await signInAsReyes(page);
   await page.goto(`/clinic/visits/${visitId(126)}`);
   const rules = section(page, "What the rules allow");
   await expect(rules).toContainText("General advice only");
@@ -237,6 +254,62 @@ test("a vet without a license where the pet lives can only advise", async ({ pag
   await expect(section(page, "Plan").getByRole("button", { name: "Add medicine" })).toHaveCount(0);
   // The visit is next week.
   await expect(page.getByRole("button", { name: "Start visit" })).toHaveCount(0);
+});
+
+test("the rules follow the vet who does the visit, not the one it was booked with", async ({ page }) => {
+  await signInAsReyes(page);
+  await page.goto(`/clinic/visits/${WILLOW}`);
+  const rules = section(page, "What the rules allow").filter({ visible: true });
+  await expect(rules).toContainText("The rules were not checked for Dr. Marcus Reyes on this day");
+  await expect(rules).toContainText("Exam in the clinic needed");
+  await expect(section(page, "Plan").getByRole("button", { name: "Add medicine" })).toHaveCount(0);
+  await page.goto(`/clinic/visits/${WILLOW}/room`);
+  await expect(rules).toContainText("Exam in the clinic needed");
+  await expect(rules).not.toContainText("prescribe");
+});
+
+test("an exam can still be recorded once the visit is complete", async ({ page }) => {
+  await signInAsReyes(page);
+  await openVisit(page, ROCKET);
+  await page.getByRole("button", { name: "Complete visit" }).click();
+  await expect(page.getByRole("alertdialog")).toContainText("You can still record one afterwards.");
+  await page.getByRole("alertdialog").getByRole("button", { name: "Complete visit" }).click();
+  const vcpr = section(page, "Relationship (VCPR)");
+  await vcpr.getByRole("button", { name: "Record in-person exam" }).click();
+  await expect(page.getByRole("alertdialog")).toContainText("It counts from Jan 14, 2027");
+  await page.getByRole("alertdialog").getByRole("button", { name: "Record exam" }).click();
+  await expect(vcpr).toContainText("Jan 14, 2028");
+});
+
+test("a summary that was never sent stays on Today until it is", async ({ page }) => {
+  await signInAs(page, "vet");
+  await page.goto("/clinic");
+  await expect(page.getByRole("link", { name: "3 summaries to approve" })).toBeVisible();
+  const waiting = page.getByRole("region", { name: /^Needs approval/ });
+  await expect(waiting.getByRole("article").filter({ hasText: "Clover" })).toContainText("Wed, Jan 13, 10:30 AM PST");
+  await waiting.getByRole("link", { name: "Clover" }).click();
+  const summary = section(page, "Owner summary");
+  await summary.getByRole("button", { name: "Approve and send" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Approve and send" }).click();
+  await page.getByRole("link", { name: "Today" }).first().click();
+  await expect(page.getByRole("link", { name: "2 summaries to approve" })).toBeVisible();
+  await expect(waiting.getByRole("link", { name: "Clover" })).toHaveCount(0);
+});
+
+test("a visit opens without the record when the owner no longer shares it", async ({ page }) => {
+  for (const role of ["vet", "front_desk"] as const) {
+    await signInAs(page, role);
+    await page.goto(`/clinic/visits/${WHISKERS}`);
+    await expect(page.getByRole("heading", { name: "Whiskers’s visit" })).toBeVisible();
+    await expect(page.getByText("The owner does not share this pet’s records with your clinic")).toBeVisible();
+    await expect(page.getByLabel("Your notes")).toHaveCount(0);
+  }
+  await expect(section(page, "Payment")).toContainText("Visa ending in 6641");
+  await expect(page.getByRole("button", { name: "Refund" })).toBeVisible();
+  for (const width of [1280, 375]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expectFitsAndIsAccessible(page, width);
+  }
 });
 
 test("a visit that moves to another vet loses its decision", async ({ page }) => {
@@ -252,7 +325,7 @@ test("a visit that moves to another vet loses its decision", async ({ page }) =>
   await expect(panel).toHaveCount(0);
   await page.getByRole("main").getByRole("button", { name: /^Willow/ }).first().click();
   await panel.getByRole("link", { name: "Open visit" }).click();
-  await expect(section(page, "What the rules allow")).toContainText("The rules were not checked for this vet on this day");
+  await expect(section(page, "What the rules allow")).toContainText("The rules were not checked for Dr. Marcus Reyes on this day");
   await expect(section(page, "What the rules allow")).toContainText("Exam in the clinic needed");
 });
 

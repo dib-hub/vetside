@@ -7,6 +7,7 @@ import { ScreenHeader } from "@/components/clinic/screen-header";
 import { SectionSkeleton } from "@/components/clinic/section-skeleton";
 import { PublishStep } from "@/components/clinic/setup/publish-step";
 import { SetupSection } from "@/components/clinic/setup/setup-section";
+import { StaffOnly } from "@/components/clinic/staff-only";
 import { getStaff } from "@/lib/auth/session";
 import { SETUP_STEPS, setupSteps } from "@/lib/clinic/setup";
 
@@ -25,7 +26,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default function OnboardingStepPage({ params }: Props) {
   return (
     <Suspense fallback={<SectionSkeleton />}>
-      <Step params={params} />
+      {/* The layout has the same check, but a page is sent even when its layout does not show it. */}
+      <StaffOnly capability="settings.manage" screen="onboarding">
+        <Step params={params} />
+      </StaffOnly>
     </Suspense>
   );
 }

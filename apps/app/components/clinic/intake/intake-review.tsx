@@ -74,7 +74,14 @@ export function IntakeReview({
     setDone(next);
   }
 
+  function closeForm() {
+    setIsEditing(false);
+    setTimeout(() => heading.current?.focus());
+  }
+
   function save(draft: Omit<Summary, "writtenBy" | "isEdited">, hasChanges: boolean) {
+    // Nothing changed, so an approval still holds.
+    if (summary && !hasChanges) return closeForm();
     const writtenBy = summary?.writtenBy ?? "staff";
     const isEdited = writtenBy === "ai" && (hasChanges || Boolean(summary?.isEdited));
     // A changed summary needs a new approval, and one that waits for the owner still does.
@@ -149,10 +156,7 @@ export function IntakeReview({
                 start={summary ?? blank(intake.answers)}
                 records={timeline}
                 onSave={save}
-                onCancel={() => {
-                  setIsEditing(false);
-                  setTimeout(() => heading.current?.focus());
-                }}
+                onCancel={closeForm}
               />
             ) : (
               <>

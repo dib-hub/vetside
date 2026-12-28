@@ -54,14 +54,21 @@ export function StaffProfileForm({
             </dd>
           </dl>
         )}
-        <SelectField label={t("setup.staff.credentials")} {...field("credentials")}>
-          <option value="">{t("setup.staff.noCredentials")}</option>
-          {CREDENTIALS.map((option) => (
-            <option key={option} value={option}>
-              {t(`setup.staff.credentialNames.${option}`)}
-            </option>
-          ))}
-        </SelectField>
+        {canManage ? (
+          <SelectField label={t("setup.staff.credentials")} {...field("credentials")}>
+            <option value="">{t("setup.staff.noCredentials")}</option>
+            {CREDENTIALS.map((option) => (
+              <option key={option} value={option}>
+                {t(`setup.staff.credentialNames.${option}`)}
+              </option>
+            ))}
+          </SelectField>
+        ) : (
+          <dl className="flex flex-col gap-2">
+            <dt className="text-sm font-medium">{t("setup.staff.credentials")}</dt>
+            <dd>{t(credentials ? `setup.staff.credentialNames.${credentials}` : "setup.staff.noCredentials")}</dd>
+          </dl>
+        )}
       </div>
 
       {canManage ? (

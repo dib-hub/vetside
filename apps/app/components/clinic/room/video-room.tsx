@@ -76,9 +76,10 @@ export function VideoRoom({
     return isOpen ? t("room.notJoined", { owner }) : t("room.opensBefore", { owner, count: OPENS_BEFORE_MIN });
   }
 
-  const decision = decisionInForce(visit, savedVisit, savedDecision, timezone);
+  // The rules look at the license of the vet who takes the call, who is not always the one that was booked.
+  const decision = decisionInForce({ ...visit, vetId: canRun ? viewerId : visit.vetId }, savedVisit, savedDecision, timezone);
   const limits = prescribingLimits(decision);
-  const approvedIntake = visit.intakeStatus === "approved" ? (intake?.summary ?? null) : null;
+  const isIntakeApproved = visit.intakeStatus === "approved";
   const phones = [
     { key: "owner", number: ownerPhone, label: t("room.call", { owner }) },
     { key: "clinic", number: phone, label: t("room.callClinic") },
@@ -146,7 +147,7 @@ export function VideoRoom({
         </section>
 
         <div className="flex min-w-0 flex-col gap-8">
-          <SafetyFacts safety={safety} approvedIntake={approvedIntake} />
+          <SafetyFacts safety={safety} intakeAllergies={intake?.summary?.allergies ?? []} isIntakeApproved={isIntakeApproved} />
           {decision && (
             <section aria-labelledby="rules-title" className="text-sm">
               <h2 id="rules-title" className="mb-1 font-display text-xl">
@@ -180,7 +181,11 @@ export function VideoRoom({
               {t("console.screens.intake")}
             </h2>
             <StatusBadge tone={INTAKE_TONE[visit.intakeStatus]}>{t(`status.intake.${visit.intakeStatus}`)}</StatusBadge>
-            {approvedIntake ? <IntakeSummary summary={approvedIntake} /> : <p className="text-sm">{t("visit.intakeNotApproved")}</p>}
+            {isIntakeApproved && intake?.summary ? (
+              <IntakeSummary summary={intake.summary} />
+            ) : (
+              <p className="text-sm">{t("visit.intakeNotApproved")}</p>
+            )}
           </section>
         </div>
       </div>

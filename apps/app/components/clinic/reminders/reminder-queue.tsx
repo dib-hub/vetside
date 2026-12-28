@@ -61,14 +61,11 @@ export function ReminderQueue({
     finish(t("wasSkipped", { pet: petName }));
   }
 
+  // Without what was skipped or sent, so it says which skipped ones can still go out.
+  const allSends = show === "skipped" ? reminderQueue(protocols, pets, [], clinic.now) : [];
   /** False when its protocol was paused or now sends on another day. */
   const comesBack = (reminder: Reminder) =>
-    reminderQueue(
-      protocols,
-      pets,
-      reminders.map((item) => (item === reminder ? { ...item, status: "queued" } : item)),
-      clinic.now,
-    ).some(
+    allSends.some(
       ({ protocolId, patientId, dueAt }) =>
         protocolId === reminder.protocolId && patientId === reminder.patientId && dueAt === reminder.dueAt,
     );

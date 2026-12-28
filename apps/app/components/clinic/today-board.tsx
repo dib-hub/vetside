@@ -5,8 +5,8 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { StateMessage } from "@/components/shared/state-message";
 import { Button } from "@/components/ui/button";
-import { BOARD_COLUMNS, boardColumn } from "@/lib/clinic/board";
-import type { Clinic, Service, Visit } from "@/lib/clinic/data";
+import { BOARD_COLUMNS, boardColumn, isForToday } from "@/lib/clinic/board";
+import type { Clinic, Visit } from "@/lib/clinic/data";
 import { dateInZone } from "@/lib/clinic/dates";
 import { canMarkNoShow } from "@/lib/clinic/schedule";
 import { EndVisitButton } from "./end-visit-button";
@@ -19,14 +19,12 @@ const VET_FILTER_ID = "filter-vet";
 export function TodayBoard({
   visits: savedVisits,
   vets,
-  services,
   clinic,
   canCheckIn,
   canNoShow,
 }: {
   visits: Visit[];
   vets: Option[];
-  services: Service[];
   clinic: Pick<Clinic, "now" | "timezone" | "locations" | "settings">;
   canCheckIn: boolean;
   canNoShow: boolean;
@@ -53,9 +51,7 @@ export function TodayBoard({
   const isFiltered = Boolean(vetId || locationId);
 
   const today = dateInZone(now, timezone);
-  const boardVisits = visits.filter(
-    (visit) => dateInZone(visit.startsAt, timezone) === today && boardColumn(visit) !== null,
-  );
+  const boardVisits = visits.filter((visit) => isForToday(visit, today, timezone) && boardColumn(visit) !== null);
   const shown = boardVisits.filter(
     (visit) => (!vetId || visit.vetId === vetId) && (!locationId || visit.locationId === locationId),
   );
@@ -136,6 +132,7 @@ export function TodayBoard({
                           visit={visit}
                           vetName={vets.find((vet) => vet.id === visit.vetId)?.name ?? ""}
                           timeZone={timezone}
+                          hasDay={dateInZone(visit.startsAt, timezone) !== today}
                           onCheckIn={
                             canCheckIn && visit.status === "booked" && visit.mode === "in_person"
                               ? () => setStatus(visit, "checked_in")
@@ -147,7 +144,6 @@ export function TodayBoard({
                               <EndVisitButton
                                 visit={visit}
                                 as="no_show"
-                                services={services}
                                 clinic={clinic}
                                 onConfirm={() => setStatus(visit, "no_show")}
                               />

@@ -176,15 +176,15 @@ test("the dummy intakes, notes and plans match their visits", async () => {
   for (const visit of visits) {
     const label = `${visit.pet.name} at ${visit.startsAt}`;
     const patient = patients.find(({ id }) => id === visit.patientId);
-    if (!patient) throw new Error(`${label} has no patient`);
     const intake = intakes.find(({ visitId }) => visitId === visit.id);
     const summary = intake?.summary;
     expect(Boolean(intake), label).toBe(visit.intakeStatus !== "not_started");
     expect(intake?.approvedAt != null, label).toBe(visit.intakeStatus === "approved");
     if (visit.intakeStatus === "submitted") expect(summary, label).toBeNull();
     if (["summary_ready", "approved"].includes(visit.intakeStatus)) expect(summary, label).toBeTruthy();
-    if (summary?.writtenBy === "ai") expect(agreedToAi(patient), label).toBe(true);
     if (summary) {
+      if (!patient) throw new Error(`${label} has an intake but no patient`);
+      if (summary.writtenBy === "ai") expect(agreedToAi(patient), label).toBe(true);
       // An unconfirmed entry must never be shown as a fact.
       const { timeline } = splitRecord(await getPatientRecord(patient.id), dateInZone(now, timezone));
       expect(timeline.map(({ id }) => id), label).toEqual(expect.arrayContaining(summary.relevantItemIds));

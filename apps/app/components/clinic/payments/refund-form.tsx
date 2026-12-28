@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { ChoiceField, FieldGroup, TextareaField, TextField } from "@/components/shared/form-fields";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { fromCents } from "@/lib/clinic/money";
 import { refundSchemaFor } from "@/lib/clinic/setup-schemas";
 import { useFields } from "../setup/setup-form";
+import { useMoney } from "../use-money";
 
 /** Asks how much to give back and why. Starts from what the clinic's own rule gives back. */
 export function RefundForm({
@@ -29,8 +30,8 @@ export function RefundForm({
   onRefund: (amountCents: number, reason: string) => void;
 }) {
   const t = useTranslations("payments.give");
-  const format = useFormatter();
-  const money = (cents: number) => format.number(cents / 100, { style: "currency", currency });
+  const inCurrency = useMoney();
+  const money = (cents: number) => inCurrency(cents, currency);
   const isFullByRule = ruleCents === null || ruleCents === leftCents;
   const form = useForm({
     resolver: zodResolver(refundSchemaFor(leftCents)),

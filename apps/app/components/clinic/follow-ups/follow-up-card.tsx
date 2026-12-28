@@ -5,7 +5,7 @@ import { dateInZone, daysBetween } from "@/lib/clinic/dates";
 import { estimateTotal } from "@/lib/clinic/estimates";
 import { isOpen } from "@/lib/clinic/follow-ups";
 import { takesTime } from "@/lib/clinic/schedule";
-import { useMoney } from "../estimates/use-money";
+import { useMoney } from "../use-money";
 import { useStartTime } from "../visit-time";
 
 /** A follow-up with the estimate it is about and the visit it is linked to. */

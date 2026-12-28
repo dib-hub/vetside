@@ -14,13 +14,11 @@ import { can } from "@/lib/auth/roles";
 import { getStaff } from "@/lib/auth/session";
 import {
   getClinic,
-  getIntakes,
+  getPatient,
   getPatientRecord,
-  getPatients,
-  getRuleDecisions,
   getStaffMembers,
-  getVisitNotes,
-  getVisits,
+  getVisit,
+  getVisitFile,
 } from "@/lib/clinic/data";
 import { dateInZone } from "@/lib/clinic/dates";
 import { splitRecord } from "@/lib/clinic/patient-record";
@@ -43,20 +41,17 @@ export default function RoomPage({ params }: Props) {
 }
 
 async function Room({ params }: Pick<Props, "params">) {
-  const [{ id }, t, viewer, clinic, visits, patients, staff, intakes, notes, decisions] = await Promise.all([
-    params,
+  const { id } = await params;
+  // The room does not show the plan, so it is not sent.
+  const [t, viewer, clinic, visit, staff, { intake, note, decision }] = await Promise.all([
     getTranslations(),
     getStaff(),
     getClinic(),
-    getVisits(),
-    getPatients(),
+    getVisit(id),
     getStaffMembers(),
-    getIntakes(),
-    getVisitNotes(),
-    getRuleDecisions(),
+    getVisitFile(id),
   ]);
-  const visit = visits.find((item) => item.id === id);
-  const patient = patients.find((item) => item.id === visit?.patientId);
+  const patient = await getPatient(visit?.patientId);
   if (!visit || !patient) {
     return (
       <TabVisit>
@@ -75,12 +70,11 @@ async function Room({ params }: Pick<Props, "params">) {
   }
   const record = splitRecord(await getPatientRecord(patient.id), dateInZone(clinic.now, clinic.timezone));
   const names = (items: { name: string }[]) => items.map(({ name }) => name);
-  const ofVisit = <Part extends { visitId: string }>(parts: Part[]) => parts.find(({ visitId }) => visitId === id) ?? null;
 
   return (
     <VideoRoom
       visit={visit}
-      file={{ intake: ofVisit(intakes), note: ofVisit(notes), decision: ofVisit(decisions) }}
+      file={{ intake, note, decision }}
       safety={{
         allergies: names(record.allergies),
         unconfirmedAllergies: names(record.unconfirmed.filter(({ kind }) => kind === "allergy")),
