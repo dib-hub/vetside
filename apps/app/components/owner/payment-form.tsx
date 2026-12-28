@@ -7,7 +7,7 @@ import { Banner } from "@/components/shared/banner";
 import { Panel } from "@/components/shared/panel";
 import { ActionError } from "@/components/shared/problem";
 import { useRun } from "@/components/shared/use-run";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/shared/button";
 import type { SavedCard } from "@/lib/owner/types";
 import type { Result } from "@/lib/result";
 

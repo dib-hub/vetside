@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/shared/button";
 import { PageHeader } from "./page-header";
 
 export function ErrorPage({ error, retry }: { error: unknown; retry: () => void }) {

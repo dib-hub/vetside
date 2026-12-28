@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { cn } from "cn";
 import { Camera, FileUp } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/shared/button";
 import { uploadRecords } from "@/lib/actions/owner";
 import { MAX_FILE_BYTES, MAX_FILES, sniffFile } from "@repo/core/owner/logic";
 import { Panel } from "@/components/shared/panel";

@@ -11,7 +11,7 @@ import { ConfirmButton } from "@/components/shared/confirm-button";
 import { ActionError } from "@/components/shared/problem";
 import { bannerLink } from "@/components/shared/text-link";
 import { useRun } from "@/components/shared/use-run";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/shared/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import type { RecordItem } from "@/lib/owner/types";
 import { ItemForm } from "./record-review";

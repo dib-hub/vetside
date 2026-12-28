@@ -9,7 +9,7 @@ Clinic-connected virtual vet platform. One repo, two front ends. The full spec i
 | `packages/ui` | Design tokens shared by both apps (`tokens.css`). Shared components go here. | |
 | `packages/core` | Pure domain code with no I/O: statuses, the rules engine with its seed rows, and the owner app's Zod schemas and logic. A future mobile app reuses this. | |
 | `supabase/` | Migrations, seed and RLS tests. Not created yet: run `pnpm dlx supabase init` at the repo root. | |
-| `.claude/` | Claude Code setup: project instructions, rules, the `design-system` and `marketing-motion` skills, a UI reviewer agent. | |
+| `.claude/` | Claude Code setup: project instructions, rules, the `design-system` and `marketing-motion` skills, four third-party design skills, a UI reviewer agent. | |
 
 ## Run
 
@@ -22,11 +22,12 @@ pnpm lint
 pnpm typecheck
 pnpm test        # unit tests
 pnpm build
+pnpm test:e2e    # browser tests, builds the app first; first run: pnpm --filter @repo/app exec playwright install chromium
 ```
 
 Run one workspace: `pnpm --filter @repo/app dev`.
 
-Browser tests for the product: `pnpm --filter @repo/app test:e2e`. The first time, run `pnpm --filter @repo/app exec playwright install chromium`.
+The browser tests live in `apps/app/e2e` (owner app and admin, phone size) and `apps/app/tests/e2e` (clinic console, desktop size). Run one side with `pnpm test:e2e --project owner-admin` or `--project clinic`.
 
 Environment variables: copy `apps/app/.env.example` to `apps/app/.env.local`. Marketing needs none.
 
@@ -36,9 +37,9 @@ Look in these folders of `apps/app/components` before writing a new one:
 
 | Folder | What goes there |
 | --- | --- |
-| `ui/` | Basic controls: button, input, checkbox, dialog, tabs |
-| `shared/` | Everything more than one area uses: lists, tables, banners, form fields, statuses. One file per component |
-| `owner/`, `admin/` | Only what belongs to that area |
+| `ui/` | shadcn controls: input, checkbox, dialog, tabs, sheet, and the button and select of the clinic console |
+| `shared/` | Everything more than one area uses: lists, tables, banners, form fields, statuses, and the button and select of the owner app and admin. One file per component |
+| `owner/`, `admin/`, `clinic/` | Only what belongs to that area |
 
 When a second area needs a component, move it to `shared/`. Areas never import from each other.
 
@@ -55,7 +56,7 @@ Open one of these in development to see other situations:
 | `/demo/empty` | An owner with no pets, and a platform with no clinics |
 | `/demo/no-clinic`, `/demo/sitter`, `/demo/not-admin` | No linked clinic, a sitter, someone without the admin role |
 
-To connect the database, replace the bodies in `lib/owner` and `lib/admin` (`queries.ts` reads, `service.ts` writes) and `lib/auth/roles.ts`. Most pages and actions stay as they are. The payment, photo and upload ones change once Stripe and storage exist. Search for `shortcut:` to find everything that is still faked.
+To connect the database, replace the bodies in `lib/owner` and `lib/admin` (`queries.ts` reads, `service.ts` writes) and `lib/auth/callers.ts`. Most pages and actions stay as they are. The payment, photo and upload ones change once Stripe and storage exist. Search for `shortcut:` to find everything that is still faked.
 
 ## Rules
 

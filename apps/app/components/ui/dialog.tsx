@@ -5,7 +5,7 @@ import { cn } from "cn";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { Button } from "./button";
+import { Button } from "@/components/shared/button";
 
 export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;

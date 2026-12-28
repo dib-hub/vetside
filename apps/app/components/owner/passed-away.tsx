@@ -8,7 +8,7 @@ import { ConfirmButton } from "@/components/shared/confirm-button";
 import { aria, Field } from "@/components/shared/field";
 import { ActionError } from "@/components/shared/problem";
 import { useRun } from "@/components/shared/use-run";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/shared/button";
 import { Dialog, DialogContent, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import type { Pet } from "@/lib/owner/types";

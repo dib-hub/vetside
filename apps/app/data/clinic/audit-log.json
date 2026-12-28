@@ -1,0 +1,139 @@
+[
+  {
+    "id": "60000000-0000-4000-8000-000000000001",
+    "at": "2027-01-14T18:20:00Z",
+    "actorId": "20000000-0000-4000-8000-000000000005",
+    "action": "checked_in",
+    "entity": "visit",
+    "item": "Pearl",
+    "before": {
+      "status": "booked"
+    },
+    "after": {
+      "status": "checked_in"
+    }
+  },
+  {
+    "id": "60000000-0000-4000-8000-000000000002",
+    "at": "2027-01-14T17:52:00Z",
+    "actorId": "20000000-0000-4000-8000-000000000003",
+    "action": "sent",
+    "entity": "owner_summary",
+    "item": "Clover",
+    "before": {
+      "status": "approved"
+    },
+    "after": {
+      "status": "sent"
+    }
+  },
+  {
+    "id": "60000000-0000-4000-8000-000000000003",
+    "at": "2027-01-14T17:47:00Z",
+    "actorId": "20000000-0000-4000-8000-000000000003",
+    "action": "approved",
+    "entity": "owner_summary",
+    "item": "Clover",
+    "before": {
+      "status": "draft"
+    },
+    "after": {
+      "status": "approved"
+    }
+  },
+  {
+    "id": "60000000-0000-4000-8000-000000000004",
+    "at": "2027-01-14T16:15:00Z",
+    "actorId": "20000000-0000-4000-8000-000000000004",
+    "action": "approved",
+    "entity": "intake",
+    "item": "Pepper",
+    "before": {
+      "status": "summary_ready"
+    },
+    "after": {
+      "status": "approved"
+    }
+  },
+  {
+    "id": "60000000-0000-4000-8000-000000000005",
+    "at": "2027-01-13T22:40:00Z",
+    "actorId": "20000000-0000-4000-8000-000000000001",
+    "action": "invited",
+    "entity": "staff",
+    "item": "Riley Chen",
+    "before": null,
+    "after": {
+      "role": "nurse"
+    }
+  },
+  {
+    "id": "60000000-0000-4000-8000-000000000006",
+    "at": "2027-01-13T21:05:00Z",
+    "actorId": "20000000-0000-4000-8000-000000000001",
+    "action": "updated",
+    "entity": "service",
+    "item": "Video visit",
+    "before": {
+      "priceCents": 6000,
+      "depositCents": 1500
+    },
+    "after": {
+      "priceCents": 6500,
+      "depositCents": 2000
+    }
+  },
+  {
+    "id": "60000000-0000-4000-8000-000000000007",
+    "at": "2027-01-12T23:30:00Z",
+    "actorId": "20000000-0000-4000-8000-000000000005",
+    "action": "refunded",
+    "entity": "payment",
+    "item": "Mochi",
+    "before": null,
+    "after": {
+      "amountCents": 6500
+    }
+  },
+  {
+    "id": "60000000-0000-4000-8000-000000000008",
+    "at": "2027-01-12T19:10:00Z",
+    "actorId": "20000000-0000-4000-8000-000000000001",
+    "action": "updated",
+    "entity": "clinic",
+    "item": "Harbor Lane Veterinary",
+    "before": {
+      "cancellationCutoffHours": 12
+    },
+    "after": {
+      "cancellationCutoffHours": 24
+    }
+  },
+  {
+    "id": "60000000-0000-4000-8000-000000000009",
+    "at": "2027-01-11T18:00:00Z",
+    "actorId": "20000000-0000-4000-8000-000000000001",
+    "action": "created",
+    "entity": "service",
+    "item": "Follow-up video visit",
+    "before": null,
+    "after": {
+      "priceCents": 4500,
+      "durationMin": 15
+    }
+  },
+  {
+    "id": "60000000-0000-4000-8000-000000000010",
+    "at": "2027-01-08T17:25:00Z",
+    "actorId": "20000000-0000-4000-8000-000000000001",
+    "action": "updated",
+    "entity": "staff",
+    "item": "Jo Lindqvist",
+    "before": {
+      "licenseExpiresOn": "2026-11-30"
+    },
+    "after": {
+      "licenseExpiresOn": "2027-11-30"
+    }
+  }
+]

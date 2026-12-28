@@ -3,7 +3,7 @@
 import { useState } from "react";
 import QRCode from "qrcode";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/shared/button";
 import { Input } from "@/components/ui/input";
 import { createShareLink, revokeShareLink } from "@/lib/actions/owner";
 import { SHARE_SCOPES } from "@repo/core/owner/schemas";

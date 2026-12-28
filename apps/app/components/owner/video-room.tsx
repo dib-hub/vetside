@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Phone } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/shared/button";
 import { getJoinToken } from "@/lib/actions/owner";
 import { canJoin, isUpcoming, showPhone } from "@repo/core/owner/logic";
 import type { VisitRow } from "@/lib/owner/queries";

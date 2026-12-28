@@ -1,0 +1,32 @@
+[
+  {
+    "id": "b0000000-0000-4000-8000-000000000101",
+    "name": "Bay Animal Heart Clinic",
+    "specialty": "Heart",
+    "email": "hello@bayheart.example"
+  },
+  {
+    "id": "b0000000-0000-4000-8000-000000000102",
+    "name": "Golden Gate Veterinary Imaging",
+    "specialty": "Ultrasound, X-ray and CT",
+    "email": "referrals@ggimaging.example"
+  },
+  {
+    "id": "b0000000-0000-4000-8000-000000000103",
+    "name": "Pacific Animal Orthopedics",
+    "specialty": "Bones and joints",
+    "email": "front.desk@pacificortho.example"
+  },
+  {
+    "id": "b0000000-0000-4000-8000-000000000104",
+    "name": "East Bay Exotics",
+    "specialty": "Rabbits, birds and reptiles",
+    "email": "care@eastbayexotics.example"
+  },
+  {
+    "id": "b0000000-0000-4000-8000-000000000105",
+    "name": "Marin Internal Medicine for Animals",
+    "specialty": "Internal medicine",
+    "email": "referrals@marininternal.example"
+  }
+]

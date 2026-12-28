@@ -1,0 +1,540 @@
+[
+  {
+    "id": "c0000000-0000-4000-8000-000000000001",
+    "patientId": "70000000-0000-4000-8000-000000000003",
+    "petName": "Olive",
+    "ownerName": "Tom Becker",
+    "visitId": "30000000-0000-4000-8000-000000000003",
+    "createdById": "20000000-0000-4000-8000-000000000004",
+    "status": "draft",
+    "lines": [
+      {
+        "id": "c0000000-0000-4000-8000-000000100001",
+        "description": "Ear check with a scope, in the clinic",
+        "quantity": 1,
+        "priceCents": 6500
+      },
+      {
+        "id": "c0000000-0000-4000-8000-000000100002",
+        "description": "Ear swab under the microscope",
+        "quantity": 2,
+        "priceCents": 3800
+      }
+    ],
+    "depositCents": 0,
+    "currency": "USD",
+    "sentAt": null,
+    "answeredAt": null,
+    "declinedReason": null
+  },
+  {
+    "id": "c0000000-0000-4000-8000-000000000002",
+    "patientId": "70000000-0000-4000-8000-000000000001",
+    "petName": "Biscuit",
+    "ownerName": "Maria Santos",
+    "visitId": "30000000-0000-4000-8000-000000000001",
+    "createdById": "20000000-0000-4000-8000-000000000004",
+    "status": "sent",
+    "lines": [
+      {
+        "id": "c0000000-0000-4000-8000-000000100003",
+        "description": "Dental cleaning under anesthesia",
+        "quantity": 1,
+        "priceCents": 48000
+      },
+      {
+        "id": "c0000000-0000-4000-8000-000000100004",
+        "description": "Dental X-rays, full mouth",
+        "quantity": 1,
+        "priceCents": 16500
+      },
+      {
+        "id": "c0000000-0000-4000-8000-000000100005",
+        "description": "Blood panel before anesthesia",
+        "quantity": 1,
+        "priceCents": 12500
+      }
+    ],
+    "depositCents": 20000,
+    "currency": "USD",
+    "sentAt": "2027-01-14T17:55:00Z",
+    "answeredAt": null,
+    "declinedReason": null
+  },
+  {
+    "id": "c0000000-0000-4000-8000-000000000003",
+    "patientId": "70000000-0000-4000-8000-000000000008",
+    "petName": "Pearl",
+    "ownerName": "Amy Fontaine",
+    "visitId": "30000000-0000-4000-8000-000000000105",
+    "createdById": "20000000-0000-4000-8000-000000000006",
+    "status": "accepted",
+    "lines": [
+      {
+        "id": "c0000000-0000-4000-8000-000000100006",
+        "description": "Thyroid test, T4",
+        "quantity": 1,
+        "priceCents": 9800
+      },
+      {
+        "id": "c0000000-0000-4000-8000-000000100007",
+        "description": "Blood panel for senior cats",
+        "quantity": 1,
+        "priceCents": 18500
+      }
+    ],
+    "depositCents": 5000,
+    "currency": "USD",
+    "sentAt": "2027-01-11T22:20:00Z",
+    "answeredAt": "2027-01-12T16:05:00Z",
+    "declinedReason": null
+  },
+  {
+    "id": "c0000000-0000-4000-8000-000000000004",
+    "patientId": "70000000-0000-4000-8000-000000000009",
+    "petName": "Moose",
+    "ownerName": "Luis Ortega",
+    "visitId": null,
+    "createdById": "20000000-0000-4000-8000-000000000004",
+    "status": "expired",
+    "lines": [
+      {
+        "id": "c0000000-0000-4000-8000-000000100008",
+        "description": "Hip X-rays, 2 views",
+        "quantity": 1,
+        "priceCents": 28000
+      },
+      {
+        "id": "c0000000-0000-4000-8000-000000100009",
+        "description": "Sedation",
+        "quantity": 1,
+        "priceCents": 14500
+      }
+    ],
+    "depositCents": 10000,
+    "currency": "USD",
+    "sentAt": "2026-12-08T18:30:00Z",
+    "answeredAt": null,
+    "declinedReason": null
+  },
+  {
+    "id": "c0000000-0000-4000-8000-000000000005",
+    "patientId": "70000000-0000-4000-8000-000000000014",
+    "petName": "Gus",
+    "ownerName": "Kim Doyle",
+    "visitId": null,
+    "createdById": "20000000-0000-4000-8000-000000000004",
+    "status": "declined",
+    "lines": [
+      {
+        "id": "c0000000-0000-4000-8000-000000100010",
+        "description": "Chest X-rays, 3 views",
+        "quantity": 1,
+        "priceCents": 39000
+      },
+      {
+        "id": "c0000000-0000-4000-8000-000000100011",
+        "description": "Heart ultrasound",
+        "quantity": 1,
+        "priceCents": 85000
+      }
+    ],
+    "depositCents": 30000,
+    "currency": "USD",
+    "sentAt": "2026-12-14T19:00:00Z",
+    "answeredAt": "2026-12-16T02:15:00Z",
+    "declinedReason": "cost"
+  },
+  {
+    "id": "c0000000-0000-4000-8000-000000000006",
+    "patientId": "70000000-0000-4000-8000-000000000003",
+    "petName": "Olive",
+    "ownerName": "Tom Becker",
+    "visitId": null,
+    "createdById": "20000000-0000-4000-8000-000000000004",
+    "status": "declined",
+    "lines": [
+      {
+        "id": "c0000000-0000-4000-8000-000000100012",
+        "description": "Ear swab and culture",
+        "quantity": 1,
+        "priceCents": 18500
+      },
+      {
+        "id": "c0000000-0000-4000-8000-000000100013",
+        "description": "Deep ear cleaning with sedation",
+        "quantity": 1,
+        "priceCents": 50000
+      }
+    ],
+    "depositCents": 20000,
+    "currency": "USD",
+    "sentAt": "2026-12-21T20:10:00Z",
+    "answeredAt": "2026-12-22T17:40:00Z",
+    "declinedReason": "timing"
+  },
+  {
+    "id": "c0000000-0000-4000-8000-000000000007",
+    "patientId": "70000000-0000-4000-8000-000000000010",
+    "petName": "Pepper",
+    "ownerName": "Grace Liu",
+    "visitId": null,
+    "createdById": "20000000-0000-4000-8000-000000000006",
+    "status": "declined",
+    "lines": [
+      {
+        "id": "c0000000-0000-4000-8000-000000100014",
+        "description": "Abdominal ultrasound",
+        "quantity": 1,
+        "priceCents": 98000
+      },
+      {
+        "id": "c0000000-0000-4000-8000-000000100015",
+        "description": "Blood and pancreas panel",
+        "quantity": 1,
+        "priceCents": 40500
+      }
+    ],
+    "depositCents": 40000,
+    "currency": "USD",
+    "sentAt": "2027-01-04T18:00:00Z",
+    "answeredAt": "2027-01-05T03:10:00Z",
+    "declinedReason": "cost"
+  },
+  {
+    "id": "c0000000-0000-4000-8000-000000000008",
+    "patientId": "70000000-0000-4000-8000-000000000006",
+    "petName": "Juniper",
+    "ownerName": "Elena Petrova",
+    "visitId": null,
+    "createdById": "20000000-0000-4000-8000-000000000004",
+    "status": "declined",
+    "lines": [
+      {
+        "id": "c0000000-0000-4000-8000-000000100016",
+        "description": "Blood and urine panel for senior cats",
+        "quantity": 1,
+        "priceCents": 41000
+      },
+      {
+        "id": "c0000000-0000-4000-8000-000000100017",
+        "description": "Blood pressure check",
+        "quantity": 1,
+        "priceCents": 18000
+      }
+    ],
+    "depositCents": 15000,
+    "currency": "USD",
+    "sentAt": "2026-12-28T17:30:00Z",
+    "answeredAt": "2026-12-29T19:00:00Z",
+    "declinedReason": "timing"
+  },
+  {
+    "id": "c0000000-0000-4000-8000-000000000009",
+    "patientId": "70000000-0000-4000-8000-000000000011",
+    "petName": "Mochi",
+    "ownerName": "Ben Adeyemi",
+    "visitId": null,
+    "createdById": "20000000-0000-4000-8000-000000000004",
+    "status": "declined",
+    "lines": [
+      {
+        "id": "c0000000-0000-4000-8000-000000100018",
+        "description": "Respiratory swab panel",
+        "quantity": 1,
+        "priceCents": 38000
+      },
+      {
+        "id": "c0000000-0000-4000-8000-000000100019",
+        "description": "X-rays of the nose, with sedation",
+        "quantity": 1,
+        "priceCents": 58000
+      }
+    ],
+    "depositCents": 25000,
+    "currency": "USD",
+    "sentAt": "2027-01-07T20:00:00Z",
+    "answeredAt": "2027-01-08T18:25:00Z",
+    "declinedReason": "cost"
+  },
+  {
+    "id": "c0000000-0000-4000-8000-000000000010",
+    "patientId": "70000000-0000-4000-8000-000000000018",
+    "petName": "Kiwi",
+    "ownerName": "Owen Bright",
+    "visitId": null,
+    "createdById": "20000000-0000-4000-8000-000000000006",
+    "status": "declined",
+    "lines": [
+      {
+        "id": "c0000000-0000-4000-8000-000000100020",
+        "description": "Blood panel for birds",
+        "quantity": 1,
+        "priceCents": 24500
+      },
+      {
+        "id": "c0000000-0000-4000-8000-000000100021",
+        "description": "X-rays with gas sedation",
+        "quantity": 1,
+        "priceCents": 14000
+      }
+    ],
+    "depositCents": 0,
+    "currency": "USD",
+    "sentAt": "2026-12-03T18:00:00Z",
+    "answeredAt": "2026-12-04T17:00:00Z",
+    "declinedReason": "cost"
+  },
+  {
+    "id": "c0000000-0000-4000-8000-000000000011",
+    "patientId": "70000000-0000-4000-8000-000000000012",
+    "petName": "Tank",
+    "ownerName": "Rosa Delgado",
+    "visitId": "30000000-0000-4000-8000-000000000104",
+    "createdById": "20000000-0000-4000-8000-000000000004",
+    "status": "declined",
+    "lines": [
+      {
+        "id": "c0000000-0000-4000-8000-000000100022",
+        "description": "Surgery on the facial skin folds",
+        "quantity": 1,
+        "priceCents": 142000
+      },
+      {
+        "id": "c0000000-0000-4000-8000-000000100023",
+        "description": "Stay overnight",
+        "quantity": 1,
+        "priceCents": 21000
+      }
+    ],
+    "depositCents": 50000,
+    "currency": "USD",
+    "sentAt": "2027-01-11T18:10:00Z",
+    "answeredAt": "2027-01-12T01:30:00Z",
+    "declinedReason": "other"
+  },
+  {
+    "id": "c0000000-0000-4000-8000-000000000012",
+    "patientId": "70000000-0000-4000-8000-000000000016",
+    "petName": "Nala",
+    "ownerName": "Grace Liu",
+    "visitId": null,
+    "createdById": "20000000-0000-4000-8000-000000000006",
+    "status": "declined",
+    "lines": [
+      {
+        "id": "c0000000-0000-4000-8000-000000100024",
+        "description": "Allergy blood test",
+        "quantity": 1,
+        "priceCents": 31000
+      }
+    ],
+    "depositCents": 0,
+    "currency": "USD",
+    "sentAt": "2027-01-02T19:00:00Z",
+    "answeredAt": "2027-01-04T18:30:00Z",
+    "declinedReason": "second_opinion"
+  },
+  {
+    "id": "c0000000-0000-4000-8000-000000000013",
+    "patientId": "70000000-0000-4000-8000-000000000019",
+    "petName": "Pascal",
+    "ownerName": "José Álvarez",
+    "visitId": null,
+    "createdById": "20000000-0000-4000-8000-000000000006",
+    "status": "declined",
+    "lines": [
+      {
+        "id": "c0000000-0000-4000-8000-000000100025",
+        "description": "X-rays, whole body",
+        "quantity": 1,
+        "priceCents": 19500
+      },
+      {
+        "id": "c0000000-0000-4000-8000-000000100026",
+        "description": "Calcium and blood panel for reptiles",
+        "quantity": 1,
+        "priceCents": 22000
+      }
+    ],
+    "depositCents": 10000,
+    "currency": "USD",
+    "sentAt": "2027-01-11T19:30:00Z",
+    "answeredAt": "2027-01-12T20:45:00Z",
+    "declinedReason": "cost"
+  },
+  {
+    "id": "c0000000-0000-4000-8000-000000000014",
+    "patientId": "70000000-0000-4000-8000-000000000002",
+    "petName": "Clover",
+    "ownerName": "Priya Raman",
+    "visitId": "30000000-0000-4000-8000-000000000002",
+    "createdById": "20000000-0000-4000-8000-000000000004",
+    "status": "declined",
+    "lines": [
+      {
+        "id": "c0000000-0000-4000-8000-000000100027",
+        "description": "Dental X-rays with sedation",
+        "quantity": 1,
+        "priceCents": 36000
+      },
+      {
+        "id": "c0000000-0000-4000-8000-000000100028",
+        "description": "Trim of the back teeth",
+        "quantity": 1,
+        "priceCents": 14500
+      }
+    ],
+    "depositCents": 15000,
+    "currency": "USD",
+    "sentAt": "2027-01-14T17:35:00Z",
+    "answeredAt": "2027-01-14T18:05:00Z",
+    "declinedReason": "timing"
+  },
+  {
+    "id": "c0000000-0000-4000-8000-000000000015",
+    "patientId": "70000000-0000-4000-8000-000000000005",
+    "petName": "Ziggy",
+    "ownerName": "Hannah Cole",
+    "visitId": null,
+    "createdById": "20000000-0000-4000-8000-000000000004",
+    "status": "declined",
+    "lines": [
+      {
+        "id": "c0000000-0000-4000-8000-000000100029",
+        "description": "X-rays of the front leg, 2 views",
+        "quantity": 1,
+        "priceCents": 24000
+      },
+      {
+        "id": "c0000000-0000-4000-8000-000000100030",
+        "description": "Sedation",
+        "quantity": 1,
+        "priceCents": 14500
+      }
+    ],
+    "depositCents": 10000,
+    "currency": "USD",
+    "sentAt": "2027-01-08T21:00:00Z",
+    "answeredAt": "2027-01-09T17:10:00Z",
+    "declinedReason": "cost"
+  },
+  {
+    "id": "c0000000-0000-4000-8000-000000000016",
+    "patientId": "70000000-0000-4000-8000-000000000021",
+    "petName": "Shadow",
+    "ownerName": "Lena Hoffmann",
+    "visitId": null,
+    "createdById": "20000000-0000-4000-8000-000000000006",
+    "status": "declined",
+    "lines": [
+      {
+        "id": "c0000000-0000-4000-8000-000000100031",
+        "description": "Removal of a skin lump",
+        "quantity": 1,
+        "priceCents": 69000
+      },
+      {
+        "id": "c0000000-0000-4000-8000-000000100032",
+        "description": "Lab exam of the tissue",
+        "quantity": 1,
+        "priceCents": 18500
+      },
+      {
+        "id": "c0000000-0000-4000-8000-000000100033",
+        "description": "Cone and pain relief",
+        "quantity": 1,
+        "priceCents": 6200
+      }
+    ],
+    "depositCents": 30000,
+    "currency": "USD",
+    "sentAt": "2027-01-05T18:00:00Z",
+    "answeredAt": "2027-01-06T22:30:00Z",
+    "declinedReason": "second_opinion"
+  },
+  {
+    "id": "c0000000-0000-4000-8000-000000000017",
+    "patientId": "70000000-0000-4000-8000-000000000020",
+    "petName": "Peanut",
+    "ownerName": "Hana Suzuki",
+    "visitId": null,
+    "createdById": "20000000-0000-4000-8000-000000000004",
+    "status": "declined",
+    "lines": [
+      {
+        "id": "c0000000-0000-4000-8000-000000100034",
+        "description": "Bladder ultrasound",
+        "quantity": 1,
+        "priceCents": 28500
+      },
+      {
+        "id": "c0000000-0000-4000-8000-000000100035",
+        "description": "Urine test",
+        "quantity": 2,
+        "priceCents": 4200
+      }
+    ],
+    "depositCents": 0,
+    "currency": "USD",
+    "sentAt": "2027-01-06T17:00:00Z",
+    "answeredAt": "2027-01-07T16:40:00Z",
+    "declinedReason": "timing"
+  },
+  {
+    "id": "c0000000-0000-4000-8000-000000000018",
+    "patientId": "70000000-0000-4000-8000-000000000004",
+    "petName": "Hazel",
+    "ownerName": "Chris Nakamura",
+    "visitId": null,
+    "createdById": "20000000-0000-4000-8000-000000000004",
+    "status": "declined",
+    "lines": [
+      {
+        "id": "c0000000-0000-4000-8000-000000100036",
+        "description": "Hip X-rays, 2 views",
+        "quantity": 1,
+        "priceCents": 28000
+      },
+      {
+        "id": "c0000000-0000-4000-8000-000000100037",
+        "description": "Sedation",
+        "quantity": 1,
+        "priceCents": 14500
+      }
+    ],
+    "depositCents": 10000,
+    "currency": "USD",
+    "sentAt": "2026-12-29T18:00:00Z",
+    "answeredAt": "2026-12-30T19:20:00Z",
+    "declinedReason": "cost"
+  },
+  {
+    "id": "c0000000-0000-4000-8000-000000000019",
+    "patientId": "70000000-0000-4000-8000-000000000007",
+    "petName": "Rocket",
+    "ownerName": "Dev Kapoor",
+    "visitId": "30000000-0000-4000-8000-000000000108",
+    "createdById": "20000000-0000-4000-8000-000000000006",
+    "status": "declined",
+    "lines": [
+      {
+        "id": "c0000000-0000-4000-8000-000000100038",
+        "description": "Needle sample of the shoulder lump",
+        "quantity": 1,
+        "priceCents": 9500
+      },
+      {
+        "id": "c0000000-0000-4000-8000-000000100039",
+        "description": "Lab exam of the sample",
+        "quantity": 1,
+        "priceCents": 14000
+      }
+    ],
+    "depositCents": 0,
+    "currency": "USD",
+    "sentAt": "2027-01-12T17:05:00Z",
+    "answeredAt": "2027-01-12T23:50:00Z",
+    "declinedReason": "timing"
+  }
+]

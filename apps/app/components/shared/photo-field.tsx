@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/shared/button";
 import { FileInput } from "@/components/ui/file-input";
 import { shrinkPhoto } from "@/lib/shrink-photo";
 import { Avatar } from "./avatar";

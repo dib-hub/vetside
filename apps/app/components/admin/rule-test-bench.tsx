@@ -12,7 +12,7 @@ import { aria, Field } from "@/components/shared/field";
 import { Panel } from "@/components/shared/panel";
 import { ActionError } from "@/components/shared/problem";
 import { focusFirstProblem, useRun } from "@/components/shared/use-run";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/shared/button";
 import { Input } from "@/components/ui/input";
 import { testRules } from "@/lib/actions/admin";
 import { toRegion } from "@/lib/admin/logic";

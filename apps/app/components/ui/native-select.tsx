@@ -1,13 +1,21 @@
-import type { ComponentProps } from "react";
-import { cn } from "cn";
-import { ChevronDown } from "lucide-react";
-import { control } from "./input";
+import { ChevronDownIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-export function NativeSelect({ className, ...props }: ComponentProps<"select">) {
+export function NativeSelect({ className, ...props }: React.ComponentProps<"select">) {
   return (
-    <div className={cn("relative", className)}>
-      <select data-slot="native-select" className={cn(control, "appearance-none pr-12")} {...props} />
-      <ChevronDown aria-hidden className="pointer-events-none absolute top-3 right-3 size-5 text-muted-foreground" strokeWidth={1.5} />
+    <div className="relative">
+      <select
+        className={cn(
+          "h-11 w-full appearance-none rounded-md border border-input bg-card py-2 pr-9 pl-3 text-sm text-card-foreground outline-none hover:bg-accent hover:text-accent-foreground active:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
+          className,
+        )}
+        {...props}
+      />
+      <ChevronDownIcon
+        aria-hidden
+        strokeWidth={1.5}
+        className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
+      />
     </div>
   );
 }

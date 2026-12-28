@@ -9,7 +9,7 @@ import { Panel } from "@/components/shared/panel";
 import { ActionError } from "@/components/shared/problem";
 import { focusFirstProblem, useRun } from "@/components/shared/use-run";
 import { useUnsavedWarning } from "@/components/shared/use-unsaved-warning";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/shared/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

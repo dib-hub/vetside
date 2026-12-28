@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { FieldError, UseFormRegisterReturn } from "react-hook-form";
 import { COUNTRIES, REGIONS } from "@repo/core/owner/places";
 import { aria, Field } from "@/components/shared/field";
-import { NativeSelect } from "@/components/ui/native-select";
+import { NativeSelect } from "@/components/shared/native-select";
 
 /** Country and state feed the rules engine, so both come from fixed lists. */
 export function RegionFields({ country, countryProps, regionProps, error }: { country: string; countryProps: UseFormRegisterReturn; regionProps: UseFormRegisterReturn; error?: FieldError }) {

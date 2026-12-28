@@ -318,11 +318,15 @@ test("the keyboard always shows where it is", async ({ page, demo }) => {
 
 test("an address that doesn't exist shows our own page", async ({ page, demo }) => {
   await demo("full");
-  for (const path of ["/app/nope", "/admin/nope", `/app/visits/${VISIT.completed}/room`, `/app/visits/${PET.olive}`]) {
+  for (const path of [`/app/visits/${VISIT.completed}/room`, "/admin/nope", "/app/nope"]) {
     await page.goto(path);
-    await expect(page.getByRole("heading", { name: "We can't find that page" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Go to Home" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   }
+  await page.getByRole("link", { name: "Go to the start page" }).click();
+  await expect(page.getByRole("link", { name: "Open the owner app" })).toHaveAttribute("href", "/app");
+  await page.goto(`/app/visits/${PET.olive}`);
+  await expect(page.getByRole("heading", { name: "We can't find that page" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Go to Home" })).toBeVisible();
 });
 
 test("decline an estimate with a reason, then talk to the clinic", async ({ page, demo }) => {

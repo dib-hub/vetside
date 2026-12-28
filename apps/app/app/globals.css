@@ -22,3 +22,10 @@
 html {
   scroll-padding-block: 5rem;
 }
+
+/* Keeps focused elements clear of the console's sticky bar, which shows below lg. */
+@media (width < 64rem) {
+  html:has([data-sticky-bar]) {
+    scroll-padding-top: 5rem;
+  }
+}

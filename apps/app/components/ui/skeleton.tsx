@@ -1,6 +1,5 @@
-import type { ComponentProps } from "react";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
-export function Skeleton({ className, ...props }: ComponentProps<"div">) {
-  return <div data-slot="skeleton" className={cn("rounded-lg bg-border", className)} {...props} />;
+export function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
+  return <div className={cn("rounded-md bg-border", className)} {...props} />;
 }

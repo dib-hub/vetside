@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Check, Circle, Star, Video } from "lucide-react";
 import { cn } from "cn";
 import { useFormatter, useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/shared/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { cancelVisit, rateVisit, rescheduleVisit, samplePayVisit } from "@/lib/actions/owner";

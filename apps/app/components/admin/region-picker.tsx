@@ -6,8 +6,8 @@ import { COUNTRIES, REGIONS } from "@repo/core/owner/places";
 import { LICENSED_BY_REGION } from "@repo/core/rules/engine";
 import { useLocale, useTranslations } from "next-intl";
 import { aria, Field } from "@/components/shared/field";
-import { Button } from "@/components/ui/button";
-import { NativeSelect } from "@/components/ui/native-select";
+import { Button } from "@/components/shared/button";
+import { NativeSelect } from "@/components/shared/native-select";
 import { regionName } from "@/lib/admin/region-name";
 
 /** `forVisit` leaves out whole countries where a vet is licensed by state: a visit always happens in one of them. */

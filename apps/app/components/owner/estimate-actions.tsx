@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/shared/button";
 import { DECLINE_REASONS } from "@repo/core/owner/schemas";
 import { acceptEstimate, declineEstimate } from "@/lib/actions/owner";
 import type { Estimate } from "@/lib/owner/types";

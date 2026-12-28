@@ -1,0 +1,314 @@
+[
+  {
+    "visitId": "30000000-0000-4000-8000-000000000102",
+    "authorId": "20000000-0000-4000-8000-000000000002",
+    "body": "Bright and alert. Heart and lungs normal. Teeth clean. 6.2 kg, same as last year. No complaints from the owner.",
+    "ownerSummary": {
+      "headline": "Juniper is healthy",
+      "whatWeFound": "Her heart, lungs and teeth are all fine. She weighs 6.2 kg, the same as last year.",
+      "whatToDo": [
+        "Keep her food and routine as they are."
+      ],
+      "watchFor": [
+        "Eating less than usual"
+      ],
+      "nextSteps": [
+        "Come back for her yearly exam in January 2028."
+      ]
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000002",
+    "sentAt": "2027-01-11T17:20:00Z"
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000104",
+    "authorId": "20000000-0000-4000-8000-000000000003",
+    "body": "Red, moist skin in both facial folds, worse on the right. No open sores. Showed the owner how to clean and dry the folds.",
+    "ownerSummary": {
+      "headline": "Tank’s skin folds are irritated",
+      "whatWeFound": "The skin in the folds of his face is red and damp. There are no open sores.",
+      "whatToDo": [
+        "Clean the folds with one wipe a day, then dry them well."
+      ],
+      "watchFor": [
+        "Open or bleeding skin",
+        "Rubbing his face on furniture"
+      ],
+      "nextSteps": []
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000003",
+    "sentAt": "2027-01-11T17:55:00Z"
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000103",
+    "authorId": "20000000-0000-4000-8000-000000000002",
+    "body": "Left ear canal red with brown discharge. Eardrum intact. Right ear clean. Owner missed some doses last week. Restart the drops for a full week.",
+    "ownerSummary": {
+      "headline": "Olive’s left ear is still irritated",
+      "whatWeFound": "The ear canal is red. The eardrum is fine, and the right ear is clean.",
+      "whatToDo": [
+        "Give the drops every day for a full week, even if the ear looks better."
+      ],
+      "watchFor": [
+        "A tilted head or trouble with balance",
+        "Swelling of the ear"
+      ],
+      "nextSteps": [
+        "The recheck is by video."
+      ]
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000002",
+    "sentAt": "2027-01-11T19:05:00Z"
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000105",
+    "authorId": "20000000-0000-4000-8000-000000000003",
+    "body": "By video: alert, walks normally, gums pink as far as visible. Owner gives the tablets on an empty stomach. Advised giving them with food.",
+    "ownerSummary": {
+      "headline": "Pearl’s appetite may be linked to when she gets her tablets",
+      "whatWeFound": "Pearl looks alert and moves normally on video.",
+      "whatToDo": [
+        "Give her tablets together with food."
+      ],
+      "watchFor": [
+        "Not eating at all for a day",
+        "Vomiting"
+      ],
+      "nextSteps": [
+        "The follow-up is by video."
+      ]
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000003",
+    "sentAt": "2027-01-11T22:10:00Z"
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000108",
+    "authorId": "20000000-0000-4000-8000-000000000003",
+    "body": "Healthy young dog. All vaccines given in the right shoulder. No reaction in the clinic.",
+    "ownerSummary": {
+      "headline": "Rocket is healthy and up to date",
+      "whatWeFound": "His exam was normal, and he got his yearly vaccines.",
+      "whatToDo": [
+        "Keep him calm for the rest of the day."
+      ],
+      "watchFor": [
+        "Swelling of the face",
+        "Vomiting in the next 24 hours"
+      ],
+      "nextSteps": [
+        "Next yearly exam in January 2028."
+      ]
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000003",
+    "sentAt": "2027-01-12T17:15:00Z"
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000106",
+    "authorId": "20000000-0000-4000-8000-000000000002",
+    "body": "By video: rises slowly, short steps on both back legs, no lameness on one side. Advised shorter walks. Needs an exam in person if not better by the weekend.",
+    "ownerSummary": {
+      "headline": "Moose is stiff after his long walk",
+      "whatWeFound": "On video he gets up slowly and takes short steps with both back legs.",
+      "whatToDo": [
+        "Keep walks short and on soft ground."
+      ],
+      "watchFor": [
+        "Not putting weight on a leg",
+        "Crying when touched"
+      ],
+      "nextSteps": [
+        "Come to the clinic if he is not better by the weekend."
+      ]
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000002",
+    "sentAt": "2027-01-12T18:10:00Z"
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000109",
+    "authorId": "20000000-0000-4000-8000-000000000003",
+    "body": "Lungs clear. Mild throat irritation, cough when the windpipe is pressed. No fever. Vaccines up to date according to the owner.",
+    "ownerSummary": {
+      "headline": "Gus has a mild throat irritation",
+      "whatWeFound": "His lungs sound clear, and he has no fever.",
+      "whatToDo": [
+        "Use a harness instead of a collar.",
+        "Keep him away from other dogs until the cough is gone."
+      ],
+      "watchFor": [
+        "Trouble breathing",
+        "Coughing up foam or blood",
+        "Not eating"
+      ],
+      "nextSteps": [
+        "The recheck is by video."
+      ]
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000003",
+    "sentAt": "2027-01-12T18:50:00Z"
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000107",
+    "authorId": "20000000-0000-4000-8000-000000000002",
+    "body": "Clear discharge from both nostrils. No fever, lungs clear. Eating. Likely viral, no medicine for now.",
+    "ownerSummary": {
+      "headline": "Mochi has a mild cold",
+      "whatWeFound": "He has clear discharge from his nose, no fever, and his lungs sound clear.",
+      "whatToDo": [
+        "Wipe his nose with a damp cloth.",
+        "Keep him indoors."
+      ],
+      "watchFor": [
+        "Yellow or green discharge",
+        "Not eating for a day",
+        "Breathing with an open mouth"
+      ],
+      "nextSteps": [
+        "The recheck is by video."
+      ]
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000002",
+    "sentAt": "2027-01-12T21:55:00Z"
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000112",
+    "authorId": "20000000-0000-4000-8000-000000000003",
+    "body": "Belly soft and not painful. Mild dehydration. No fever. Reminder: allergic to penicillin.",
+    "ownerSummary": {
+      "headline": "Pepper has an upset stomach",
+      "whatWeFound": "Her belly is soft and not painful. She was a little dehydrated.",
+      "whatToDo": [
+        "Offer small amounts of water often.",
+        "Feed small, plain meals for two days."
+      ],
+      "watchFor": [
+        "Vomiting again",
+        "Blood in her vomit or stool",
+        "Not drinking"
+      ],
+      "nextSteps": [
+        "The recheck is by video."
+      ]
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000003",
+    "sentAt": "2027-01-13T18:05:00Z"
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000110",
+    "authorId": "20000000-0000-4000-8000-000000000002",
+    "body": "By video: active, clean chin. Owner feeds mostly pellets. Explained that hay wears the teeth down.",
+    "ownerSummary": {
+      "headline": "Clover needs more hay than pellets",
+      "whatWeFound": "She is active and looks well on video.",
+      "whatToDo": [
+        "Let hay be most of what she eats.",
+        "Change her pellets slowly, over two weeks."
+      ],
+      "watchFor": [
+        "Dropping food",
+        "A wet chin"
+      ],
+      "nextSteps": [
+        "We look at her teeth at the next check."
+      ]
+    },
+    "approvedById": null,
+    "sentAt": null
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000001",
+    "authorId": "20000000-0000-4000-8000-000000000002",
+    "body": "Healthy. 12.4 kg. Paw healed, no swelling. Rabies and distemper/parvo given.",
+    "ownerSummary": {
+      "headline": "Biscuit is healthy and up to date",
+      "whatWeFound": "His exam was normal, and the sore paw has healed.",
+      "whatToDo": [
+        "Keep him calm for the rest of the day."
+      ],
+      "watchFor": [
+        "Swelling of the face",
+        "Vomiting in the next 24 hours"
+      ],
+      "nextSteps": [
+        "Next yearly exam in January 2028."
+      ]
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000002",
+    "sentAt": "2027-01-14T17:25:00Z"
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000002",
+    "authorId": "20000000-0000-4000-8000-000000000003",
+    "body": "Front teeth overgrown again after five weeks. Trimmed without sedation. Back teeth look normal.",
+    "ownerSummary": {
+      "headline": "Clover’s front teeth are trimmed",
+      "whatWeFound": "They had grown too long again. Her back teeth look normal.",
+      "whatToDo": [
+        "Give fresh hay all day."
+      ],
+      "watchFor": [
+        "Not eating for 12 hours",
+        "No droppings"
+      ],
+      "nextSteps": []
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000003",
+    "sentAt": "2027-01-14T17:52:00Z"
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000003",
+    "authorId": "20000000-0000-4000-8000-000000000002",
+    "body": "By video: no head shaking during the call. Owner shows the ear: skin pale pink, very little wax. Finish the drops.",
+    "ownerSummary": {
+      "headline": "Olive’s ear is healing well",
+      "whatWeFound": "The skin inside her left ear looks calm, and she did not shake her head during the call.",
+      "whatToDo": [
+        "Finish the drops you have, through January 18."
+      ],
+      "watchFor": [
+        "Scratching the ear again",
+        "A bad smell from the ear"
+      ],
+      "nextSteps": [
+        "We check the ear at her yearly exam."
+      ]
+    },
+    "approvedById": null,
+    "sentAt": null
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000004",
+    "authorId": "20000000-0000-4000-8000-000000000003",
+    "body": "Lame on the left hind leg, puts weight on it. Knee stable. Pain when the thigh muscle is pressed. Likely a muscle strain.",
+    "ownerSummary": {
+      "headline": "Hazel has most likely strained a muscle",
+      "whatWeFound": "She limps on her back left leg but still puts weight on it. Her knee is stable.",
+      "whatToDo": [
+        "Rest for five days: short walks on a leash, no jumping."
+      ],
+      "watchFor": [
+        "Not putting weight on the leg",
+        "Vomiting or black stool"
+      ],
+      "nextSteps": [
+        "We look at the leg again at her exam."
+      ]
+    },
+    "approvedById": null,
+    "sentAt": null
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000006",
+    "authorId": "20000000-0000-4000-8000-000000000002",
+    "body": "By video: hides under the bed at first, comes out when called. Breathing calm.",
+    "ownerSummary": null,
+    "approvedById": null,
+    "sentAt": null
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000007",
+    "authorId": "20000000-0000-4000-8000-000000000003",
+    "body": "Cut of about 1.5 cm on the front right pad. No glass visible. Bleeding has stopped.",
+    "ownerSummary": null,
+    "approvedById": null,
+    "sentAt": null
+  }
+]

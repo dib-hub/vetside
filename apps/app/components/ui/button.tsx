@@ -1,27 +1,32 @@
-import type { ComponentProps } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "cn";
+import { Slot } from "radix-ui";
+import { cn } from "@/lib/utils";
 
-export const buttonVariants = cva(
-  "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-transparent px-4 text-base font-semibold whitespace-nowrap select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
+const buttonVariants = cva(
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-colors duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:bg-muted disabled:text-muted-foreground [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "min-h-12 px-6 bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-hover",
-        outline: "border-input text-foreground hover:border-primary hover:text-primary active:border-primary active:text-primary",
-        ghost: "text-foreground hover:bg-muted active:bg-muted",
-        destructive: "border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground active:bg-destructive active:text-destructive-foreground",
-        inverse: "border-inverse-foreground/60 text-inverse-foreground outline-inverse-foreground hover:bg-inverse-foreground/10 active:bg-inverse-foreground/10 focus-visible:outline-inverse-foreground",
-        light: "min-h-14 bg-inverse-foreground px-8 text-lg text-inverse outline-inverse-foreground hover:bg-inverse-foreground/90 active:bg-inverse-foreground/90 focus-visible:outline-inverse-foreground",
-        link: "text-primary underline decoration-1 underline-offset-4 hover:decoration-2 hover:text-primary-hover active:text-primary-hover",
+        default: "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-hover",
+        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90 active:bg-destructive/90",
+        outline: "border border-input bg-card text-card-foreground hover:bg-accent hover:text-accent-foreground active:border-ring",
       },
-      size: { default: "", icon: "px-0", flush: "px-0" },
+      size: {
+        default: "h-11 px-4",
+        icon: "size-11",
+      },
     },
     defaultVariants: { variant: "default", size: "default" },
   },
 );
 
-/** A plain button unless told otherwise. The browser's own default would submit the form around it. */
-export function Button({ className, variant, size, type = "button", ...props }: ComponentProps<"button"> & VariantProps<typeof buttonVariants>) {
-  return <button data-slot="button" type={type} className={cn(buttonVariants({ variant, size, className }))} {...props} />;
+export function Button({
+  className,
+  variant,
+  size,
+  asChild = false,
+  ...props
+}: React.ComponentProps<"button"> & VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
+  const Comp = asChild ? Slot.Root : "button";
+  return <Comp className={cn(buttonVariants({ variant, size }), className)} {...props} />;
 }

@@ -1,0 +1,334 @@
+[
+  {
+    "id": "b0000000-0000-4000-8000-000000000001",
+    "direction": "outgoing",
+    "clinic": {
+      "name": "Golden Gate Veterinary Imaging",
+      "email": "referrals@ggimaging.example"
+    },
+    "patientId": "70000000-0000-4000-8000-000000000010",
+    "visitId": "30000000-0000-4000-8000-000000000112",
+    "pet": {
+      "name": "Pepper",
+      "species": "dog",
+      "breed": "Miniature Schnauzer"
+    },
+    "ownerName": "Grace Liu",
+    "reason": "Has vomited on and off since December. Please do an ultrasound of the belly.",
+    "urgency": "soon",
+    "records": [
+      {
+        "kind": "allergy",
+        "name": "Penicillin",
+        "date": "2024-04-22"
+      },
+      {
+        "kind": "procedure",
+        "name": "Dental cleaning",
+        "date": "2026-10-06"
+      }
+    ],
+    "history": [
+      {
+        "status": "sent",
+        "at": "2027-01-13T17:40:00Z",
+        "byId": "20000000-0000-4000-8000-000000000003",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "b0000000-0000-4000-8000-000000000002",
+    "direction": "outgoing",
+    "clinic": {
+      "name": "Pacific Animal Orthopedics",
+      "email": "front.desk@pacificortho.example"
+    },
+    "patientId": "70000000-0000-4000-8000-000000000009",
+    "visitId": "30000000-0000-4000-8000-000000000106",
+    "pet": {
+      "name": "Moose",
+      "species": "dog",
+      "breed": "Bernese Mountain Dog"
+    },
+    "ownerName": "Luis Ortega",
+    "reason": "Stiff after walks, and worse this winter. Please look at both hips.",
+    "urgency": "routine",
+    "records": [
+      {
+        "kind": "problem",
+        "name": "Hip arthritis",
+        "date": "2026-05-20"
+      }
+    ],
+    "history": [
+      {
+        "status": "sent",
+        "at": "2027-01-12T18:05:00Z",
+        "byId": "20000000-0000-4000-8000-000000000002",
+        "note": ""
+      },
+      {
+        "status": "received",
+        "at": "2027-01-13T19:20:00Z",
+        "byId": null,
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "b0000000-0000-4000-8000-000000000003",
+    "direction": "outgoing",
+    "clinic": {
+      "name": "Marin Internal Medicine for Animals",
+      "email": "referrals@marininternal.example"
+    },
+    "patientId": "70000000-0000-4000-8000-000000000008",
+    "visitId": null,
+    "pet": {
+      "name": "Pearl",
+      "species": "cat",
+      "breed": "Ragdoll"
+    },
+    "ownerName": "Amy Fontaine",
+    "reason": "Overactive thyroid. Please say whether radioactive iodine would suit her.",
+    "urgency": "soon",
+    "records": [
+      {
+        "kind": "medicine",
+        "name": "Methimazole 2.5 mg",
+        "date": "2026-12-17"
+      },
+      {
+        "kind": "lab",
+        "name": "Thyroid test",
+        "date": "2026-12-15"
+      },
+      {
+        "kind": "weight",
+        "name": "5.1 kg",
+        "date": "2026-12-15"
+      }
+    ],
+    "history": [
+      {
+        "status": "sent",
+        "at": "2026-12-17T20:10:00Z",
+        "byId": "20000000-0000-4000-8000-000000000003",
+        "note": ""
+      },
+      {
+        "status": "received",
+        "at": "2026-12-18T17:30:00Z",
+        "byId": null,
+        "note": ""
+      },
+      {
+        "status": "appointment_set",
+        "at": "2027-01-04T18:15:00Z",
+        "byId": "20000000-0000-4000-8000-000000000004",
+        "note": "They called: she is booked for January 25."
+      }
+    ]
+  },
+  {
+    "id": "b0000000-0000-4000-8000-000000000004",
+    "direction": "outgoing",
+    "clinic": {
+      "name": "East Bay Exotics",
+      "email": "care@eastbayexotics.example"
+    },
+    "patientId": "70000000-0000-4000-8000-000000000002",
+    "visitId": null,
+    "pet": {
+      "name": "Clover",
+      "species": "rabbit",
+      "breed": "Holland Lop"
+    },
+    "ownerName": "Priya Raman",
+    "reason": "Front teeth grow too long again and again. Please take X-rays of the roots.",
+    "urgency": "routine",
+    "records": [
+      {
+        "kind": "problem",
+        "name": "Overgrown front teeth",
+        "date": "2026-12-10"
+      },
+      {
+        "kind": "weight",
+        "name": "1.6 kg",
+        "date": "2026-12-10"
+      }
+    ],
+    "history": [
+      {
+        "status": "sent",
+        "at": "2026-12-11T18:00:00Z",
+        "byId": "20000000-0000-4000-8000-000000000002",
+        "note": ""
+      },
+      {
+        "status": "received",
+        "at": "2026-12-11T22:45:00Z",
+        "byId": null,
+        "note": ""
+      },
+      {
+        "status": "appointment_set",
+        "at": "2026-12-14T17:05:00Z",
+        "byId": null,
+        "note": "December 29, 9:00 AM."
+      },
+      {
+        "status": "report_back",
+        "at": "2027-01-11T19:30:00Z",
+        "byId": null,
+        "note": "The roots look healthy. Trim the front teeth every five weeks."
+      }
+    ]
+  },
+  {
+    "id": "b0000000-0000-4000-8000-000000000005",
+    "direction": "outgoing",
+    "clinic": {
+      "name": "Bay Animal Heart Clinic",
+      "email": "hello@bayheart.example"
+    },
+    "patientId": "70000000-0000-4000-8000-000000000017",
+    "visitId": null,
+    "pet": {
+      "name": "Bruno",
+      "species": "dog",
+      "breed": "Boxer"
+    },
+    "ownerName": "Maria Santos",
+    "reason": "Heart failure found on September 28. Please do a heart ultrasound and check the medicine.",
+    "urgency": "urgent",
+    "records": [
+      {
+        "kind": "problem",
+        "name": "Heart failure",
+        "date": "2026-09-28"
+      },
+      {
+        "kind": "medicine",
+        "name": "Pimobendan 5 mg",
+        "date": "2026-09-28"
+      }
+    ],
+    "history": [
+      {
+        "status": "sent",
+        "at": "2026-09-28T21:00:00Z",
+        "byId": "20000000-0000-4000-8000-000000000003",
+        "note": ""
+      },
+      {
+        "status": "received",
+        "at": "2026-09-28T21:40:00Z",
+        "byId": null,
+        "note": ""
+      },
+      {
+        "status": "appointment_set",
+        "at": "2026-09-29T16:20:00Z",
+        "byId": null,
+        "note": "October 1, 2:00 PM."
+      },
+      {
+        "status": "report_back",
+        "at": "2026-10-02T18:00:00Z",
+        "byId": null,
+        "note": "Severe heart failure. Stay on pimobendan and check again in four weeks."
+      },
+      {
+        "status": "closed",
+        "at": "2026-11-04T17:10:00Z",
+        "byId": "20000000-0000-4000-8000-000000000003",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "b0000000-0000-4000-8000-000000000006",
+    "direction": "incoming",
+    "clinic": {
+      "name": "Twin Peaks Pet Hospital",
+      "email": "team@twinpeakspets.example"
+    },
+    "patientId": null,
+    "visitId": null,
+    "pet": {
+      "name": "Bella",
+      "species": "dog",
+      "breed": "French Bulldog"
+    },
+    "ownerName": "Nora Lindgren",
+    "reason": "Had a lump taken off her side on January 8. The owner moved to Oakland, so please check the wound and take the stitches out.",
+    "urgency": "soon",
+    "records": [
+      {
+        "kind": "procedure",
+        "name": "Lump removed, right side",
+        "date": "2027-01-08"
+      },
+      {
+        "kind": "medicine",
+        "name": "Carprofen 25 mg",
+        "date": "2027-01-08"
+      }
+    ],
+    "history": [
+      {
+        "status": "sent",
+        "at": "2027-01-13T22:15:00Z",
+        "byId": null,
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "b0000000-0000-4000-8000-000000000007",
+    "direction": "incoming",
+    "clinic": {
+      "name": "Sunset Cat Clinic",
+      "email": "hello@sunsetcats.example"
+    },
+    "patientId": null,
+    "visitId": null,
+    "pet": {
+      "name": "Otis",
+      "species": "cat",
+      "breed": "Domestic Longhair"
+    },
+    "ownerName": "Karim Haddad",
+    "reason": "Has lost weight since November. Blood results are attached. Please take over his care.",
+    "urgency": "routine",
+    "records": [
+      {
+        "kind": "lab",
+        "name": "Blood panel",
+        "date": "2026-12-28"
+      },
+      {
+        "kind": "weight",
+        "name": "3.9 kg",
+        "date": "2026-12-28"
+      }
+    ],
+    "history": [
+      {
+        "status": "sent",
+        "at": "2027-01-08T19:00:00Z",
+        "byId": null,
+        "note": ""
+      },
+      {
+        "status": "received",
+        "at": "2027-01-11T17:25:00Z",
+        "byId": "20000000-0000-4000-8000-000000000004",
+        "note": "We called the owner and left a message."
+      }
+    ]
+  }
+]

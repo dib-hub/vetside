@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useFormatter, useTranslations } from "next-intl";
 import { useForm, useWatch } from "react-hook-form";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/shared/button";
 import { Input } from "@/components/ui/input";
 import { finishClinicStep, onboardingBack, saveConsents, saveFirstPet, saveHousehold, saveLocation } from "@/lib/actions/owner";
 import { CONSENT_KINDS, consentsSchema, householdSchema, locationSchema } from "@repo/core/owner/schemas";

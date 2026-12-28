@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/shared/button";
 import { Input } from "@/components/ui/input";
 import { getClinicInvite, inviteClinic, linkClinic, resendClinicInvite, searchClinics } from "@/lib/actions/owner";
 import { fillBlanks } from "@/lib/admin/logic";

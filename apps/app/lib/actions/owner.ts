@@ -7,7 +7,7 @@ import {
 import { MAX_FILE_BYTES, MAX_FILES } from "@repo/core/owner/logic";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
-import { currentAccount, currentOwner } from "@/lib/auth/roles";
+import { currentAccount, currentOwner } from "@/lib/auth/callers";
 import * as owner from "@/lib/owner/service";
 import { action } from "./action";
 

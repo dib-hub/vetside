@@ -1,0 +1,132 @@
+[
+  {
+    "id": "20000000-0000-4000-8000-000000000001",
+    "fullName": "Dana Whitfield",
+    "role": "clinic_admin",
+    "email": "dana.whitfield@harborlane.example",
+    "twoStepSetUp": true,
+    "credentials": null,
+    "licenses": [],
+    "species": [],
+    "languages": [
+      "en"
+    ],
+    "bio": "",
+    "showOnPage": false
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000002",
+    "fullName": "Dr. Anika Patel",
+    "role": "vet",
+    "email": "anika.patel@harborlane.example",
+    "twoStepSetUp": true,
+    "credentials": "DVM",
+    "licenses": [
+      {
+        "region": "US-CA",
+        "number": "DEMO-2041",
+        "expiresOn": "2028-03-31"
+      },
+      {
+        "region": "US-AZ",
+        "number": "DEMO-7713",
+        "expiresOn": "2027-10-31"
+      }
+    ],
+    "species": [
+      "dog",
+      "cat",
+      "rabbit"
+    ],
+    "languages": [
+      "en",
+      "hi"
+    ],
+    "bio": "Small animal vet with an interest in skin and ear problems.",
+    "showOnPage": true
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000003",
+    "fullName": "Dr. Marcus Reyes",
+    "role": "vet",
+    "email": "marcus.reyes@harborlane.example",
+    "twoStepSetUp": true,
+    "credentials": "DVM",
+    "licenses": [
+      {
+        "region": "US-CA",
+        "number": "DEMO-3178",
+        "expiresOn": "2027-02-05"
+      },
+      {
+        "region": "US-NV",
+        "number": "DEMO-8820",
+        "expiresOn": "2026-12-31"
+      }
+    ],
+    "species": [
+      "dog",
+      "cat"
+    ],
+    "languages": [
+      "en",
+      "es"
+    ],
+    "bio": "Works with older pets and long-term conditions.",
+    "showOnPage": true
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000004",
+    "fullName": "Jo Lindqvist",
+    "role": "nurse",
+    "email": "jo.lindqvist@harborlane.example",
+    "twoStepSetUp": true,
+    "credentials": "RVT",
+    "licenses": [
+      {
+        "region": "US-CA",
+        "number": "DEMO-5512",
+        "expiresOn": "2027-11-30"
+      }
+    ],
+    "species": [
+      "dog",
+      "cat",
+      "rabbit",
+      "bird"
+    ],
+    "languages": [
+      "en"
+    ],
+    "bio": "",
+    "showOnPage": true
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000005",
+    "fullName": "Sam Okafor",
+    "role": "front_desk",
+    "email": "sam.okafor@harborlane.example",
+    "twoStepSetUp": true,
+    "credentials": null,
+    "licenses": [],
+    "species": [],
+    "languages": [
+      "en"
+    ],
+    "bio": "",
+    "showOnPage": false
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000006",
+    "fullName": "Riley Chen",
+    "role": "nurse",
+    "email": "riley.chen@harborlane.example",
+    "twoStepSetUp": false,
+    "credentials": "RVT",
+    "licenses": [],
+    "species": [],
+    "languages": [],
+    "bio": "",
+    "showOnPage": false
+  }
+]

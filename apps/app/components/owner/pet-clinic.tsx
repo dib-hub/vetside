@@ -2,7 +2,7 @@
 
 import { startTransition, useOptimistic } from "react";
 import { useTranslations } from "next-intl";
-import { NativeSelect } from "@/components/ui/native-select";
+import { NativeSelect } from "@/components/shared/native-select";
 import { setPetClinic } from "@/lib/actions/owner";
 import type { Clinic, Pet } from "@/lib/owner/types";
 import { aria, Field } from "@/components/shared/field";

@@ -6,7 +6,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { PhoneLink } from "@/components/shared/phone-link";
 import { Problem } from "@/components/shared/problem";
 import { When } from "@/components/shared/time";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/shared/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getSlots } from "@/lib/actions/owner";
 import type { Clinic, Slot } from "@/lib/owner/types";

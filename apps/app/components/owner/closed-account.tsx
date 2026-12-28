@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { DAY } from "@repo/core/owner/logic";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/shared/button";
 import { keepAccount } from "@/lib/actions/owner";
 import { Page } from "@/components/owner/page";
 import { ActionError } from "@/components/shared/problem";

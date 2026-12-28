@@ -1,0 +1,799 @@
+[
+  {
+    "id": "a0000000-0000-4000-8000-000000000001",
+    "visitId": "30000000-0000-4000-8000-000000000102",
+    "kind": "charge",
+    "amountCents": 9500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-09T15:30:00Z",
+    "card": {
+      "brand": "visa",
+      "last4": "4242"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000002",
+    "visitId": "30000000-0000-4000-8000-000000000104",
+    "kind": "charge",
+    "amountCents": 11000,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-08T14:47:00Z",
+    "card": {
+      "brand": "mastercard",
+      "last4": "4444"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000003",
+    "visitId": "30000000-0000-4000-8000-000000000103",
+    "kind": "charge",
+    "amountCents": 11000,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-07T14:34:00Z",
+    "card": {
+      "brand": "visa",
+      "last4": "1881"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000004",
+    "visitId": "30000000-0000-4000-8000-000000000105",
+    "kind": "charge",
+    "amountCents": 6500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-06T16:51:00Z",
+    "card": {
+      "brand": "amex",
+      "last4": "0005"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000005",
+    "visitId": "30000000-0000-4000-8000-000000000108",
+    "kind": "charge",
+    "amountCents": 9500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-06T14:38:00Z",
+    "card": {
+      "brand": "discover",
+      "last4": "1117"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000006",
+    "visitId": "30000000-0000-4000-8000-000000000106",
+    "kind": "charge",
+    "amountCents": 6500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-10T15:25:00Z",
+    "card": {
+      "brand": "visa",
+      "last4": "3222"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000007",
+    "visitId": "30000000-0000-4000-8000-000000000109",
+    "kind": "charge",
+    "amountCents": 11000,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-09T14:42:00Z",
+    "card": {
+      "brand": "mastercard",
+      "last4": "5556"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000008",
+    "visitId": "30000000-0000-4000-8000-000000000107",
+    "kind": "charge",
+    "amountCents": 11000,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-08T16:29:00Z",
+    "card": {
+      "brand": "visa",
+      "last4": "8431"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000009",
+    "visitId": "30000000-0000-4000-8000-000000000107",
+    "kind": "refund",
+    "amountCents": 6500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-12T23:30:00Z",
+    "card": {
+      "brand": "visa",
+      "last4": "8431"
+    },
+    "chargeId": "a0000000-0000-4000-8000-000000000008",
+    "reason": "Booked as a sick visit, but it was a short recheck.",
+    "byId": "20000000-0000-4000-8000-000000000005"
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000010",
+    "visitId": "30000000-0000-4000-8000-000000000112",
+    "kind": "charge",
+    "amountCents": 11000,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-08T15:16:00Z",
+    "card": {
+      "brand": "amex",
+      "last4": "0026"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000011",
+    "visitId": "30000000-0000-4000-8000-000000000110",
+    "kind": "charge",
+    "amountCents": 6500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-07T15:33:00Z",
+    "card": {
+      "brand": "discover",
+      "last4": "7310"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000012",
+    "visitId": "30000000-0000-4000-8000-000000000101",
+    "kind": "charge",
+    "amountCents": 6500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-11T11:52:00Z",
+    "card": {
+      "brand": "amex",
+      "last4": "0026"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000013",
+    "visitId": "30000000-0000-4000-8000-000000000001",
+    "kind": "charge",
+    "amountCents": 9500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-10T14:54:00Z",
+    "card": {
+      "brand": "visa",
+      "last4": "6123"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000014",
+    "visitId": "30000000-0000-4000-8000-000000000002",
+    "kind": "charge",
+    "amountCents": 11000,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-09T14:11:00Z",
+    "card": {
+      "brand": "discover",
+      "last4": "7310"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000015",
+    "visitId": "30000000-0000-4000-8000-000000000003",
+    "kind": "charge",
+    "amountCents": 2000,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-08T14:08:00Z",
+    "card": {
+      "brand": "visa",
+      "last4": "1881"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000016",
+    "visitId": "30000000-0000-4000-8000-000000000003",
+    "kind": "charge",
+    "amountCents": 4500,
+    "currency": "USD",
+    "status": "failed",
+    "at": "2027-01-14T17:41:00Z",
+    "card": {
+      "brand": "visa",
+      "last4": "1881"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000017",
+    "visitId": "30000000-0000-4000-8000-000000000005",
+    "kind": "charge",
+    "amountCents": 6500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-12T13:25:00Z",
+    "card": {
+      "brand": "mastercard",
+      "last4": "9424"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000018",
+    "visitId": "30000000-0000-4000-8000-000000000005",
+    "kind": "refund",
+    "amountCents": 4500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-14T17:52:00Z",
+    "card": {
+      "brand": "mastercard",
+      "last4": "9424"
+    },
+    "chargeId": "a0000000-0000-4000-8000-000000000017",
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000019",
+    "visitId": "30000000-0000-4000-8000-000000000004",
+    "kind": "charge",
+    "amountCents": 2500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-11T16:12:00Z",
+    "card": {
+      "brand": "visa",
+      "last4": "2045"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000020",
+    "visitId": "30000000-0000-4000-8000-000000000004",
+    "kind": "charge",
+    "amountCents": 8500,
+    "currency": "USD",
+    "status": "pending",
+    "at": "2027-01-14T18:22:00Z",
+    "card": null,
+    "chargeId": null,
+    "reason": null,
+    "byId": "20000000-0000-4000-8000-000000000005"
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000021",
+    "visitId": "30000000-0000-4000-8000-000000000006",
+    "kind": "charge",
+    "amountCents": 6500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-10T15:34:00Z",
+    "card": {
+      "brand": "visa",
+      "last4": "4242"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000022",
+    "visitId": "30000000-0000-4000-8000-000000000007",
+    "kind": "charge",
+    "amountCents": 2500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-09T14:26:00Z",
+    "card": {
+      "brand": "discover",
+      "last4": "1117"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000023",
+    "visitId": "30000000-0000-4000-8000-000000000009",
+    "kind": "charge",
+    "amountCents": 2500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-08T14:28:00Z",
+    "card": {
+      "brand": "visa",
+      "last4": "3222"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000024",
+    "visitId": "30000000-0000-4000-8000-000000000008",
+    "kind": "charge",
+    "amountCents": 6500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-12T17:15:00Z",
+    "card": {
+      "brand": "amex",
+      "last4": "0005"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000025",
+    "visitId": "30000000-0000-4000-8000-000000000010",
+    "kind": "charge",
+    "amountCents": 11000,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-11T16:02:00Z",
+    "card": {
+      "brand": "amex",
+      "last4": "0026"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000026",
+    "visitId": "30000000-0000-4000-8000-000000000011",
+    "kind": "charge",
+    "amountCents": 6500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-10T14:49:00Z",
+    "card": {
+      "brand": "visa",
+      "last4": "8431"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000027",
+    "visitId": "30000000-0000-4000-8000-000000000012",
+    "kind": "charge",
+    "amountCents": 6500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-09T13:36:00Z",
+    "card": {
+      "brand": "mastercard",
+      "last4": "4444"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000028",
+    "visitId": "30000000-0000-4000-8000-000000000013",
+    "kind": "charge",
+    "amountCents": 6500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-08T17:23:00Z",
+    "card": {
+      "brand": "amex",
+      "last4": "7781"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000029",
+    "visitId": "30000000-0000-4000-8000-000000000014",
+    "kind": "charge",
+    "amountCents": 11000,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-12T16:10:00Z",
+    "card": {
+      "brand": "mastercard",
+      "last4": "5556"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000030",
+    "visitId": "30000000-0000-4000-8000-000000000014",
+    "kind": "refund",
+    "amountCents": 11000,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-13T16:05:00Z",
+    "card": {
+      "brand": "mastercard",
+      "last4": "5556"
+    },
+    "chargeId": "a0000000-0000-4000-8000-000000000029",
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000031",
+    "visitId": "30000000-0000-4000-8000-000000000015",
+    "kind": "charge",
+    "amountCents": 2500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-11T14:57:00Z",
+    "card": {
+      "brand": "discover",
+      "last4": "3056"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000032",
+    "visitId": "30000000-0000-4000-8000-000000000115",
+    "kind": "charge",
+    "amountCents": 9500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-10T13:44:00Z",
+    "card": {
+      "brand": "visa",
+      "last4": "2045"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000033",
+    "visitId": "30000000-0000-4000-8000-000000000116",
+    "kind": "charge",
+    "amountCents": 11000,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-08T16:18:00Z",
+    "card": {
+      "brand": "mastercard",
+      "last4": "9424"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000034",
+    "visitId": "30000000-0000-4000-8000-000000000114",
+    "kind": "charge",
+    "amountCents": 6500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-12T15:05:00Z",
+    "card": {
+      "brand": "amex",
+      "last4": "7781"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000035",
+    "visitId": "30000000-0000-4000-8000-000000000117",
+    "kind": "charge",
+    "amountCents": 2500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-11T13:52:00Z",
+    "card": {
+      "brand": "mastercard",
+      "last4": "5556"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000036",
+    "visitId": "30000000-0000-4000-8000-000000000118",
+    "kind": "charge",
+    "amountCents": 11000,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-10T16:39:00Z",
+    "card": {
+      "brand": "visa",
+      "last4": "3222"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000037",
+    "visitId": "30000000-0000-4000-8000-000000000122",
+    "kind": "charge",
+    "amountCents": 9500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-08T15:13:00Z",
+    "card": {
+      "brand": "mastercard",
+      "last4": "4444"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000038",
+    "visitId": "30000000-0000-4000-8000-000000000123",
+    "kind": "charge",
+    "amountCents": 6500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-11T16:47:00Z",
+    "card": {
+      "brand": "amex",
+      "last4": "0005"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000039",
+    "visitId": "30000000-0000-4000-8000-000000000121",
+    "kind": "charge",
+    "amountCents": 2500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-10T16:34:00Z",
+    "card": {
+      "brand": "discover",
+      "last4": "7310"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000040",
+    "visitId": "30000000-0000-4000-8000-000000000124",
+    "kind": "charge",
+    "amountCents": 6500,
+    "currency": "USD",
+    "status": "pending",
+    "at": "2027-01-14T18:30:00Z",
+    "card": {
+      "brand": "amex",
+      "last4": "0026"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000041",
+    "visitId": "30000000-0000-4000-8000-000000000125",
+    "kind": "charge",
+    "amountCents": 11000,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-08T14:08:00Z",
+    "card": {
+      "brand": "discover",
+      "last4": "3056"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000042",
+    "visitId": "30000000-0000-4000-8000-000000000127",
+    "kind": "charge",
+    "amountCents": 4500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-12T16:55:00Z",
+    "card": {
+      "brand": "amex",
+      "last4": "0026"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000043",
+    "visitId": "30000000-0000-4000-8000-000000000128",
+    "kind": "charge",
+    "amountCents": 11000,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-11T15:42:00Z",
+    "card": {
+      "brand": "discover",
+      "last4": "1117"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000044",
+    "visitId": "30000000-0000-4000-8000-000000000126",
+    "kind": "charge",
+    "amountCents": 6500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-10T15:29:00Z",
+    "card": {
+      "brand": "amex",
+      "last4": "7781"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000045",
+    "visitId": "30000000-0000-4000-8000-000000000130",
+    "kind": "charge",
+    "amountCents": 6500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-09T14:16:00Z",
+    "card": {
+      "brand": "visa",
+      "last4": "2045"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000046",
+    "visitId": "30000000-0000-4000-8000-000000000133",
+    "kind": "charge",
+    "amountCents": 4500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-11T14:37:00Z",
+    "card": {
+      "brand": "mastercard",
+      "last4": "5556"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000047",
+    "visitId": "30000000-0000-4000-8000-000000000132",
+    "kind": "charge",
+    "amountCents": 9500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-10T14:24:00Z",
+    "card": {
+      "brand": "visa",
+      "last4": "1881"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000048",
+    "visitId": "30000000-0000-4000-8000-000000000134",
+    "kind": "charge",
+    "amountCents": 2500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-09T17:11:00Z",
+    "card": {
+      "brand": "amex",
+      "last4": "0026"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000049",
+    "visitId": "30000000-0000-4000-8000-000000000117",
+    "kind": "charge",
+    "amountCents": 7000,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2027-01-13T17:20:00Z",
+    "card": {
+      "brand": "visa",
+      "last4": "8260"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  },
+  {
+    "id": "a0000000-0000-4000-8000-000000000050",
+    "visitId": "30000000-0000-4000-8000-000000000135",
+    "kind": "charge",
+    "amountCents": 2500,
+    "currency": "USD",
+    "status": "paid",
+    "at": "2026-12-15T18:04:00Z",
+    "card": {
+      "brand": "visa",
+      "last4": "6641"
+    },
+    "chargeId": null,
+    "reason": null,
+    "byId": null
+  }
+]

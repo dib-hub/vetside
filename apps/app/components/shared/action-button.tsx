@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/shared/button";
 import type { Result } from "@/lib/result";
 import { ActionError } from "./problem";
 import { useRun } from "./use-run";

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/shared/button";
 import { turnOnVisitAlerts } from "@/lib/actions/owner";
 import { Panel } from "@/components/shared/panel";
 import { ActionError } from "@/components/shared/problem";

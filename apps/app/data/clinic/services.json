@@ -1,0 +1,42 @@
+[
+  {
+    "id": "40000000-0000-4000-8000-000000000001",
+    "name": "Video visit",
+    "mode": "video",
+    "durationMin": 20,
+    "priceCents": 6500,
+    "currency": "USD",
+    "depositCents": 2000,
+    "bufferMin": 10
+  },
+  {
+    "id": "40000000-0000-4000-8000-000000000002",
+    "name": "Follow-up video visit",
+    "mode": "video",
+    "durationMin": 15,
+    "priceCents": 4500,
+    "currency": "USD",
+    "depositCents": 0,
+    "bufferMin": 5
+  },
+  {
+    "id": "40000000-0000-4000-8000-000000000003",
+    "name": "Yearly exam",
+    "mode": "in_person",
+    "durationMin": 30,
+    "priceCents": 9500,
+    "currency": "USD",
+    "depositCents": 2500,
+    "bufferMin": 10
+  },
+  {
+    "id": "40000000-0000-4000-8000-000000000004",
+    "name": "Sick visit",
+    "mode": "in_person",
+    "durationMin": 30,
+    "priceCents": 11000,
+    "currency": "USD",
+    "depositCents": 2500,
+    "bufferMin": 10
+  }
+]

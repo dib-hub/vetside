@@ -7,7 +7,7 @@ import { getTranslations } from "next-intl/server";
 import { frame } from "@/components/owner/page";
 import { bannerLink, textLink } from "@/components/shared/text-link";
 import { PetPicture } from "@/components/shared/pet-picture";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/shared/button";
 import { CareCard } from "@/components/owner/care-card";
 import { Insurance } from "@/components/owner/insurance";
 import { CardGrid } from "@/components/shared/columns";

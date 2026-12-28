@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/shared/button";
 import { Textarea } from "@/components/ui/textarea";
 import { checkRules, createBooking, releaseHold, samplePayVisit } from "@/lib/actions/owner";
 import type { VisitMode } from "@repo/core";

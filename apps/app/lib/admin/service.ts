@@ -5,7 +5,7 @@ import { MINUTE } from "@repo/core/owner/logic";
 import { decide, lastStarted, ruleAt, type Decision } from "@repo/core/rules/engine";
 import type { Region, RuleKey } from "@repo/core/rules/keys";
 import { audit } from "@/lib/audit";
-import type { AdminCaller } from "@/lib/auth/roles";
+import type { AdminCaller } from "@/lib/auth/callers";
 import { fail, ok, type Result } from "@/lib/result";
 import { BREAK_GLASS_MINUTES, cleanItems, isOpen, regionCode, templateProblems, versionsOf, waitingRule } from "./logic";
 import { today } from "./queries";

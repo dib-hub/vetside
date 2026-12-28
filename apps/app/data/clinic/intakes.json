@@ -1,0 +1,898 @@
+[
+  {
+    "visitId": "30000000-0000-4000-8000-000000000102",
+    "answers": {
+      "problem": "Time for the yearly check.",
+      "since": "No complaint",
+      "eating": "Normal",
+      "energy": "Normal",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Yearly check, no complaint.",
+      "duration": "Not applicable",
+      "keyHistory": [
+        "Lives indoors."
+      ],
+      "currentMeds": [],
+      "allergies": [],
+      "relevantItemIds": [],
+      "missingInfo": [],
+      "questionsForVet": [
+        "Is a rabies booster due?"
+      ],
+      "writtenBy": "staff",
+      "isEdited": false
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000004",
+    "approvedAt": "2027-01-08T19:10:00Z",
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000104",
+    "answers": {
+      "problem": "The skin in the folds of his face is red and smells.",
+      "since": "About a week",
+      "eating": "Normal",
+      "energy": "Normal",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Red skin with a smell in the facial folds.",
+      "duration": "About a week",
+      "keyHistory": [
+        "Folds are wiped with water only."
+      ],
+      "currentMeds": [],
+      "allergies": [],
+      "relevantItemIds": [],
+      "missingInfo": [],
+      "questionsForVet": [
+        "Is one side worse than the other?"
+      ],
+      "writtenBy": "staff",
+      "isEdited": false
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000004",
+    "approvedAt": "2027-01-09T18:30:00Z",
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000103",
+    "answers": {
+      "problem": "She shakes her head and scratches the left ear again.",
+      "since": "Three days",
+      "eating": "Normal",
+      "energy": "A little quiet",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Shaking her head and scratching the left ear.",
+      "duration": "Three days",
+      "keyHistory": [
+        "Ear infection on the left, December 21, 2026."
+      ],
+      "currentMeds": [
+        "Ear drops, four drops in the left ear, twice a day"
+      ],
+      "allergies": [],
+      "relevantItemIds": [
+        "80000000-0000-4000-8000-000000000012",
+        "80000000-0000-4000-8000-000000000013"
+      ],
+      "missingInfo": [],
+      "questionsForVet": [
+        "Were the drops given every day?"
+      ],
+      "writtenBy": "ai",
+      "isEdited": false
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000002",
+    "approvedAt": "2027-01-10T20:05:00Z",
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000105",
+    "answers": {
+      "problem": "Pearl leaves half of her food.",
+      "since": "Since the new tablets",
+      "eating": "Eats about half",
+      "energy": "Normal",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Eats about half of her food since a new medicine.",
+      "duration": "About three weeks",
+      "keyHistory": [
+        "Thyroid level above the normal range on December 15, 2026."
+      ],
+      "currentMeds": [
+        "Methimazole 2.5 mg, one tablet twice a day"
+      ],
+      "allergies": [],
+      "relevantItemIds": [
+        "80000000-0000-4000-8000-000000000017",
+        "80000000-0000-4000-8000-000000000018",
+        "80000000-0000-4000-8000-000000000019"
+      ],
+      "missingInfo": [
+        "Weight at home"
+      ],
+      "questionsForVet": [
+        "Are the tablets given with food?"
+      ],
+      "writtenBy": "ai",
+      "isEdited": true
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000003",
+    "approvedAt": "2027-01-11T17:20:00Z",
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000108",
+    "answers": {
+      "problem": "Yearly exam and vaccines.",
+      "since": "No complaint",
+      "eating": "Normal",
+      "energy": "Very active",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Yearly exam and vaccines, no complaint.",
+      "duration": "Not applicable",
+      "keyHistory": [],
+      "currentMeds": [],
+      "allergies": [],
+      "relevantItemIds": [],
+      "missingInfo": [
+        "Vaccine history"
+      ],
+      "questionsForVet": [
+        "Does he go to daycare or on trips?"
+      ],
+      "writtenBy": "ai",
+      "isEdited": false
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000004",
+    "approvedAt": "2027-01-11T19:00:00Z",
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000106",
+    "answers": {
+      "problem": "He is stiff after a long walk.",
+      "since": "Since Sunday",
+      "eating": "Normal",
+      "energy": "Slower than usual",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Stiff after a long walk.",
+      "duration": "Two days",
+      "keyHistory": [
+        "Mild arthritis in both hips, May 20, 2026."
+      ],
+      "currentMeds": [],
+      "allergies": [],
+      "relevantItemIds": [
+        "80000000-0000-4000-8000-000000000020"
+      ],
+      "missingInfo": [
+        "Whether he still takes carprofen. The owner has not confirmed it."
+      ],
+      "questionsForVet": [
+        "Is one leg worse?"
+      ],
+      "writtenBy": "ai",
+      "isEdited": false
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000004",
+    "approvedAt": "2027-01-11T22:15:00Z",
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000109",
+    "answers": {
+      "problem": "Gus coughs at night.",
+      "since": "Five days",
+      "eating": "Normal",
+      "energy": "Normal",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Coughs at night.",
+      "duration": "Five days",
+      "keyHistory": [],
+      "currentMeds": [],
+      "allergies": [],
+      "relevantItemIds": [],
+      "missingInfo": [],
+      "questionsForVet": [
+        "Was he in contact with other dogs?",
+        "Does he cough when he pulls on the leash?"
+      ],
+      "writtenBy": "ai",
+      "isEdited": false
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000004",
+    "approvedAt": "2027-01-11T23:40:00Z",
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000107",
+    "answers": {
+      "problem": "Mochi has been sneezing a lot.",
+      "since": "A week",
+      "eating": "Normal",
+      "energy": "Normal",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Sneezing.",
+      "duration": "One week",
+      "keyHistory": [],
+      "currentMeds": [],
+      "allergies": [],
+      "relevantItemIds": [],
+      "missingInfo": [
+        "Vaccine history"
+      ],
+      "questionsForVet": [
+        "Is there any discharge, and what color is it?"
+      ],
+      "writtenBy": "ai",
+      "isEdited": false
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000004",
+    "approvedAt": "2027-01-12T16:50:00Z",
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000112",
+    "answers": {
+      "problem": "Pepper threw up twice after dinner.",
+      "since": "Last night",
+      "eating": "Ate a little this morning",
+      "energy": "Quiet",
+      "stomach": "Vomited 2 times, no diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Vomited twice after dinner.",
+      "duration": "Since last night",
+      "keyHistory": [
+        "Dental cleaning with two teeth taken out, October 6, 2026."
+      ],
+      "currentMeds": [
+        "Glucosamine chew, one a day"
+      ],
+      "allergies": [
+        "Penicillin"
+      ],
+      "relevantItemIds": [
+        "80000000-0000-4000-8000-000000000004",
+        "80000000-0000-4000-8000-000000000007",
+        "80000000-0000-4000-8000-000000000001"
+      ],
+      "missingInfo": [
+        "Whether she could have eaten something unusual"
+      ],
+      "questionsForVet": [
+        "Is she drinking and keeping water down?"
+      ],
+      "writtenBy": "ai",
+      "isEdited": true
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000003",
+    "approvedAt": "2027-01-13T16:25:00Z",
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000110",
+    "answers": {
+      "problem": "We want to change her pellets. What is safe for her teeth?",
+      "since": "No complaint",
+      "eating": "Normal",
+      "energy": "Normal",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Question about a change of diet.",
+      "duration": "Not applicable",
+      "keyHistory": [
+        "Overgrown front teeth, trimmed on December 10, 2026."
+      ],
+      "currentMeds": [],
+      "allergies": [],
+      "relevantItemIds": [
+        "80000000-0000-4000-8000-000000000010",
+        "80000000-0000-4000-8000-000000000011"
+      ],
+      "missingInfo": [],
+      "questionsForVet": [
+        "How much hay does she eat each day?"
+      ],
+      "writtenBy": "ai",
+      "isEdited": false
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000004",
+    "approvedAt": "2027-01-12T21:30:00Z",
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000111",
+    "answers": {
+      "problem": "His paw looks better, but he still licks it.",
+      "since": "Two weeks",
+      "eating": "Normal",
+      "energy": "Normal",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Still licks a paw that was sore.",
+      "duration": "Two weeks",
+      "keyHistory": [],
+      "currentMeds": [],
+      "allergies": [],
+      "relevantItemIds": [],
+      "missingInfo": [
+        "A photo of the paw"
+      ],
+      "questionsForVet": [
+        "Is the skin broken?"
+      ],
+      "writtenBy": "ai",
+      "isEdited": false
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000002",
+    "approvedAt": "2027-01-13T19:05:00Z",
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000101",
+    "answers": {
+      "problem": "Nala scratches her neck until it is sore.",
+      "since": "About ten days",
+      "eating": "Normal",
+      "energy": "Normal",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Itchy neck with sore skin from scratching.",
+      "duration": "About ten days",
+      "keyHistory": [
+        "Rabies vaccine on February 20, 2026."
+      ],
+      "currentMeds": [],
+      "allergies": [],
+      "relevantItemIds": [
+        "80000000-0000-4000-8000-000000000028"
+      ],
+      "missingInfo": [
+        "Flea treatment, and when it was last given"
+      ],
+      "questionsForVet": [
+        "Do other pets at home scratch too?"
+      ],
+      "writtenBy": "ai",
+      "isEdited": false
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000003",
+    "approvedAt": "2027-01-13T23:10:00Z",
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000001",
+    "answers": {
+      "problem": "Yearly exam and his rabies shot.",
+      "since": "No complaint",
+      "eating": "Normal",
+      "energy": "Normal",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Yearly exam and vaccines, no complaint.",
+      "duration": "Not applicable",
+      "keyHistory": [
+        "Rabies vaccine due on January 15, 2027."
+      ],
+      "currentMeds": [],
+      "allergies": [],
+      "relevantItemIds": [
+        "80000000-0000-4000-8000-000000000024",
+        "80000000-0000-4000-8000-000000000025"
+      ],
+      "missingInfo": [],
+      "questionsForVet": [
+        "Has his paw healed?"
+      ],
+      "writtenBy": "ai",
+      "isEdited": false
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000004",
+    "approvedAt": "2027-01-13T20:00:00Z",
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000002",
+    "answers": {
+      "problem": "Her front teeth look long again.",
+      "since": "A few days",
+      "eating": "Eats hay slowly",
+      "energy": "Normal",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Front teeth look long again.",
+      "duration": "A few days",
+      "keyHistory": [
+        "Overgrown front teeth, trimmed on December 10, 2026."
+      ],
+      "currentMeds": [],
+      "allergies": [],
+      "relevantItemIds": [
+        "80000000-0000-4000-8000-000000000010",
+        "80000000-0000-4000-8000-000000000011"
+      ],
+      "missingInfo": [],
+      "questionsForVet": [
+        "Is she dropping food?"
+      ],
+      "writtenBy": "ai",
+      "isEdited": false
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000004",
+    "approvedAt": "2027-01-13T20:10:00Z",
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000003",
+    "answers": {
+      "problem": "Recheck. The ear looks much better.",
+      "since": "Three days since the last visit",
+      "eating": "Normal",
+      "energy": "Normal",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Recheck of the left ear, better according to the owner.",
+      "duration": "Three days since the last visit",
+      "keyHistory": [
+        "Ear infection on the left, December 21, 2026."
+      ],
+      "currentMeds": [
+        "Ear drops, four drops in the left ear, twice a day"
+      ],
+      "allergies": [],
+      "relevantItemIds": [
+        "80000000-0000-4000-8000-000000000012",
+        "80000000-0000-4000-8000-000000000013"
+      ],
+      "missingInfo": [],
+      "questionsForVet": [
+        "Does she still shake her head?"
+      ],
+      "writtenBy": "ai",
+      "isEdited": false
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000002",
+    "approvedAt": "2027-01-13T22:40:00Z",
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000004",
+    "answers": {
+      "problem": "Hazel limps on her back left leg.",
+      "since": "Since yesterday",
+      "eating": "Normal",
+      "energy": "Does not want to jump",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Limps on the back left leg.",
+      "duration": "Since yesterday",
+      "keyHistory": [
+        "Ran in the park the day before."
+      ],
+      "currentMeds": [],
+      "allergies": [
+        "Bee stings"
+      ],
+      "relevantItemIds": [
+        "80000000-0000-4000-8000-000000000015"
+      ],
+      "missingInfo": [],
+      "questionsForVet": [
+        "Does she put weight on it?"
+      ],
+      "writtenBy": "staff",
+      "isEdited": false
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000003",
+    "approvedAt": "2027-01-14T01:15:00Z",
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000006",
+    "answers": {
+      "problem": "Juniper eats less and hides under the bed.",
+      "since": "Three days",
+      "eating": "Eats about a third",
+      "energy": "Hides, sleeps more",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Eats about a third of her food and hides.",
+      "duration": "Three days",
+      "keyHistory": [
+        "Normal yearly exam on January 11, 2027."
+      ],
+      "currentMeds": [],
+      "allergies": [],
+      "relevantItemIds": [],
+      "missingInfo": [
+        "Whether she passes stool and urine as usual"
+      ],
+      "questionsForVet": [
+        "Is there a new food, a new pet or a change at home?",
+        "Is she drinking?"
+      ],
+      "writtenBy": "staff",
+      "isEdited": false
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000002",
+    "approvedAt": "2027-01-14T16:05:00Z",
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000007",
+    "answers": {
+      "problem": "Rocket cut his paw on glass.",
+      "since": "This morning",
+      "eating": "Normal",
+      "energy": "Limps",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Cut on the front paw from glass.",
+      "duration": "This morning",
+      "keyHistory": [
+        "Yearly exam and vaccines on January 12, 2027."
+      ],
+      "currentMeds": [],
+      "allergies": [],
+      "relevantItemIds": [],
+      "missingInfo": [
+        "A photo of the cut"
+      ],
+      "questionsForVet": [
+        "Has the bleeding stopped?",
+        "Could there be glass in the wound?"
+      ],
+      "writtenBy": "ai",
+      "isEdited": false
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000003",
+    "approvedAt": "2027-01-14T17:30:00Z",
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000009",
+    "answers": {
+      "problem": "Moose is stiff again after walks. Getting up takes him a while.",
+      "since": "Since Tuesday",
+      "eating": "Normal",
+      "energy": "Slower than usual",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Stiff after walks and slow to get up.",
+      "duration": "Two days",
+      "keyHistory": [
+        "Mild arthritis in both hips, May 20, 2026.",
+        "Video visit for the same problem on January 12, 2027."
+      ],
+      "currentMeds": [],
+      "allergies": [],
+      "relevantItemIds": [
+        "80000000-0000-4000-8000-000000000020"
+      ],
+      "missingInfo": [
+        "Whether he still takes carprofen. It is in an uploaded file, but the owner has not confirmed it."
+      ],
+      "questionsForVet": [
+        "Is he on any painkiller now?",
+        "Which leg is worse?"
+      ],
+      "writtenBy": "ai",
+      "isEdited": false
+    },
+    "approvedById": null,
+    "approvedAt": null,
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000008",
+    "answers": {
+      "problem": "She eats again. We want to know if the dose is right.",
+      "since": "Follow-up",
+      "eating": "Normal again",
+      "energy": "Normal",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Follow-up on a new medicine. The owner says she eats normally again.",
+      "duration": "Four weeks on the medicine",
+      "keyHistory": [
+        "Thyroid level above the normal range on December 15, 2026."
+      ],
+      "currentMeds": [
+        "Methimazole 2.5 mg, one tablet twice a day"
+      ],
+      "allergies": [],
+      "relevantItemIds": [
+        "80000000-0000-4000-8000-000000000017",
+        "80000000-0000-4000-8000-000000000018",
+        "80000000-0000-4000-8000-000000000019"
+      ],
+      "missingInfo": [
+        "Weight this week"
+      ],
+      "questionsForVet": [
+        "Is a blood test due?"
+      ],
+      "writtenBy": "ai",
+      "isEdited": false
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000004",
+    "approvedAt": "2027-01-14T00:20:00Z",
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000010",
+    "answers": {
+      "problem": "Her breath smells, and she chews on one side.",
+      "since": "Two weeks",
+      "eating": "Eats slowly",
+      "energy": "Normal",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Bad breath and chewing on one side.",
+      "duration": "Two weeks",
+      "keyHistory": [
+        "Dental cleaning with two teeth taken out, October 6, 2026."
+      ],
+      "currentMeds": [
+        "Glucosamine chew, one a day"
+      ],
+      "allergies": [
+        "Penicillin"
+      ],
+      "relevantItemIds": [
+        "80000000-0000-4000-8000-000000000001",
+        "80000000-0000-4000-8000-000000000004",
+        "80000000-0000-4000-8000-000000000007"
+      ],
+      "missingInfo": [],
+      "questionsForVet": [
+        "Which side does she chew on?"
+      ],
+      "writtenBy": "ai",
+      "isEdited": false
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000004",
+    "approvedAt": "2027-01-14T16:15:00Z",
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000011",
+    "answers": {
+      "problem": "He still sneezes and now his eyes are wet.",
+      "since": "Ten days",
+      "eating": "A little less",
+      "energy": "Normal",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Sneezing, now with watery eyes.",
+      "duration": "Ten days",
+      "keyHistory": [
+        "Sick visit for sneezing on January 12, 2027."
+      ],
+      "currentMeds": [],
+      "allergies": [],
+      "relevantItemIds": [],
+      "missingInfo": [
+        "Vaccine history",
+        "The color of the discharge"
+      ],
+      "questionsForVet": [
+        "Is he around other cats?",
+        "Does he squint or paw at his eyes?"
+      ],
+      "writtenBy": "ai",
+      "isEdited": false
+    },
+    "approvedById": null,
+    "approvedAt": null,
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000012",
+    "answers": {
+      "problem": "He has a rash on his belly.",
+      "since": "Not sure, a few days",
+      "eating": "Normal",
+      "energy": "Normal",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Rash on the belly.",
+      "duration": "A few days, the owner is not sure",
+      "keyHistory": [
+        "Red skin in the facial folds, seen on January 11, 2027."
+      ],
+      "currentMeds": [],
+      "allergies": [],
+      "relevantItemIds": [],
+      "missingInfo": [
+        "A photo of the rash",
+        "New food, shampoo or treats"
+      ],
+      "questionsForVet": [
+        "Does it itch?"
+      ],
+      "writtenBy": "staff",
+      "isEdited": false
+    },
+    "approvedById": null,
+    "approvedAt": null,
+    "requests": [
+      {
+        "question": "Could you send a photo of the rash in daylight? Did Tank get any new food, treats or shampoo in the last two weeks?",
+        "askedAt": "2027-01-14T00:45:00Z",
+        "askedById": "20000000-0000-4000-8000-000000000004"
+      }
+    ]
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000013",
+    "answers": {
+      "problem": "Willow has had loose stools since Monday. No blood.",
+      "since": "Monday",
+      "eating": "Eats normally",
+      "energy": "A little quiet",
+      "stomach": "Diarrhea about 4 times a day, no vomiting"
+    },
+    "summary": null,
+    "approvedById": null,
+    "approvedAt": null,
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000115",
+    "answers": {
+      "problem": "Yearly exam and vaccines.",
+      "since": "No complaint",
+      "eating": "Normal",
+      "energy": "Normal",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Yearly exam and vaccines.",
+      "duration": "Not applicable",
+      "keyHistory": [
+        "Limped on the back left leg, seen on January 14, 2027."
+      ],
+      "currentMeds": [],
+      "allergies": [
+        "Bee stings"
+      ],
+      "relevantItemIds": [
+        "80000000-0000-4000-8000-000000000015",
+        "80000000-0000-4000-8000-000000000016"
+      ],
+      "missingInfo": [],
+      "questionsForVet": [
+        "Has the limp gone?"
+      ],
+      "writtenBy": "staff",
+      "isEdited": false
+    },
+    "approvedById": "20000000-0000-4000-8000-000000000004",
+    "approvedAt": "2027-01-14T17:50:00Z",
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000113",
+    "answers": {
+      "problem": "We want to talk about the blood results.",
+      "since": "Follow-up",
+      "eating": "Eats about a third",
+      "energy": "Hides, sleeps more",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": null,
+    "approvedById": null,
+    "approvedAt": null,
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000114",
+    "answers": {
+      "problem": "She is losing hair on the back of both legs. It does not seem to itch.",
+      "since": "About a month",
+      "eating": "Normal",
+      "energy": "Normal",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Hair loss on the back of both hind legs, without itching.",
+      "duration": "About a month",
+      "keyHistory": [],
+      "currentMeds": [],
+      "allergies": [],
+      "relevantItemIds": [],
+      "missingInfo": [
+        "Whether she is allergic to sulfa medicines. A file from her previous clinic says so, but the owner has not confirmed it.",
+        "Date of her last blood test"
+      ],
+      "questionsForVet": [
+        "Is the skin red or flaky?",
+        "Does she sleep on a hard floor?"
+      ],
+      "writtenBy": "ai",
+      "isEdited": false
+    },
+    "approvedById": null,
+    "approvedAt": null,
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000117",
+    "answers": {
+      "problem": "Yearly exam. He still coughs a little at night.",
+      "since": "A week",
+      "eating": "Normal",
+      "energy": "Normal",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": null,
+    "approvedById": null,
+    "approvedAt": null,
+    "requests": []
+  },
+  {
+    "visitId": "30000000-0000-4000-8000-000000000118",
+    "answers": {
+      "problem": "Moose is stiff when he gets up in the morning.",
+      "since": "Several weeks",
+      "eating": "Normal",
+      "energy": "Slower than usual",
+      "stomach": "No vomiting or diarrhea"
+    },
+    "summary": {
+      "presentingProblem": "Stiff when he gets up in the morning.",
+      "duration": "Several weeks",
+      "keyHistory": [
+        "Mild arthritis in both hips, May 20, 2026."
+      ],
+      "currentMeds": [],
+      "allergies": [],
+      "relevantItemIds": [
+        "80000000-0000-4000-8000-000000000020"
+      ],
+      "missingInfo": [
+        "Whether he still takes carprofen. The owner has not confirmed it."
+      ],
+      "questionsForVet": [
+        "Does it get better once he moves?"
+      ],
+      "writtenBy": "ai",
+      "isEdited": false
+    },
+    "approvedById": null,
+    "approvedAt": null,
+    "requests": []
+  }
+]

@@ -8,6 +8,11 @@ export const STATUS = {
   followUp: ["new", "contacted", "booked", "closed_won", "closed_lost"],
   referral: ["sent", "received", "appointment_set", "report_back", "closed"],
   vcpr: ["none", "valid", "expiring", "expired"],
+  payment: ["pending", "paid", "failed"],
+  /** The names Stripe uses. */
+  subscription: ["trialing", "active", "past_due", "canceled"],
+  protocol: ["draft", "active", "paused"],
+  reminder: ["queued", "sent", "skipped"],
 } as const;
 
 // Other fixed lists the tables use. Check constraints must match these too.

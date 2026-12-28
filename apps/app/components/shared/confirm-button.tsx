@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/shared/button";
 import { Dialog, DialogContent, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import type { Result } from "@/lib/result";
 import { ActionError } from "./problem";

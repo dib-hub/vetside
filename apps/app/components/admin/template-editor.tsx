@@ -9,7 +9,7 @@ import { ActionError, Problem } from "@/components/shared/problem";
 import { When } from "@/components/shared/time";
 import { focusFirstProblem, useRun } from "@/components/shared/use-run";
 import { useUnsavedWarning } from "@/components/shared/use-unsaved-warning";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/shared/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { saveTemplate } from "@/lib/actions/admin";

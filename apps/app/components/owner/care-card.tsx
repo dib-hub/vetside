@@ -4,7 +4,7 @@ import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/shared/button";
 import { Textarea } from "@/components/ui/textarea";
 import { saveCareCard } from "@/lib/actions/owner";
 import { careCardSchema } from "@repo/core/owner/schemas";

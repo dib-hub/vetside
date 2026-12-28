@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { locale, reason, redFlagItems, redFlagSpecies, region, reviewer, ruleForm, ruleKey, templateKind, templateSchema, testVisit } from "@/lib/admin/schemas";
 import * as admin from "@/lib/admin/service";
-import { currentAdmin } from "@/lib/auth/roles";
+import { currentAdmin } from "@/lib/auth/callers";
 import { action } from "./action";
 
 const id = z.uuid();
