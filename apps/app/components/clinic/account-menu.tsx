@@ -13,7 +13,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { lockConsole, signOut } from "@/lib/actions/auth/sign-in";
+import { leave } from "@/components/shared/auth/leave";
+import { lockConsole } from "@/lib/actions/auth/sign-in";
 import { switchDemoRole } from "@/lib/actions/clinic/switch-demo-role";
 import { LAST_ACTIVITY_KEY } from "@/lib/auth/idle";
 import { ROLES, type Role } from "@/lib/auth/roles";
@@ -59,7 +60,7 @@ export function AccountMenu({ name, role, className }: { name: string; role: Rol
         <DropdownMenuItem
           onSelect={() => {
             localStorage.removeItem(LAST_ACTIVITY_KEY);
-            startTransition(() => signOut());
+            startTransition(() => leave());
           }}
         >
           <LogOutIcon aria-hidden strokeWidth={1.5} className="absolute left-3 size-4" />

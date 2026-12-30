@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { cn } from "cn";
 import { getTranslations } from "next-intl/server";
 import { Page } from "@/components/owner/page";
@@ -21,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Payments() {
   const { profile } = await getOwner();
   const [t, { payments, cards }] = await Promise.all([getTranslations("owner.payments"), getPayments()]);
-  const owed = payments.filter((p) => (p.status === "unpaid" || p.status === "failed") && p.visit_id);
+  const owed = payments.filter((p) => p.payable);
   return (
     <Page title={t("title")} back={{ href: "/app/more", label: t("back") }}>
       <Columns lead={cards.length > 0}>
@@ -41,6 +42,7 @@ export default async function Payments() {
                   </div>
                 </div>
                 {owed.includes(p) && <LinkButton variant={p === owed[0] ? "default" : "outline"} href={`/app/visits/${p.visit_id}`} className="justify-self-start">{t("pay_now")}</LinkButton>}
+                {p.estimate_id && <Link href={`/app/estimates/${p.estimate_id}`} className={cn(textLink, "justify-self-start")}>{t("see_estimate")}<span className="sr-only"> {p.description}</span></Link>}
                 {p.receipt_url && <a href={p.receipt_url} target="_blank" rel="noreferrer" className={cn(textLink, "justify-self-start")}>{t("receipt")}<span className="sr-only"> {p.description}</span></a>}
               </li>
             ))}
@@ -57,7 +59,7 @@ export default async function Payments() {
                     <p className="font-medium tabular-nums">{t("card", { brand: c.brand, last4: c.last4 })}</p>
                     <p className="text-sm text-muted-foreground tabular-nums">{c.clinic_name}</p>
                   </div>
-                  <RemoveCard id={c.id} name={t("card", { brand: c.brand, last4: c.last4 })} />
+                  <RemoveCard id={c.id} name={t("card", { brand: c.brand, last4: c.last4 })} chargedAt={c.charged_at} tz={profile.timezone} />
                 </ListRow>
               ))}
             </List>

@@ -10,8 +10,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { cancelVisit, rateVisit, rescheduleVisit, samplePayVisit } from "@/lib/actions/owner";
 import { canChange, canJoin, isUpcoming, showPhone } from "@repo/core/owner/logic";
 import type { VisitRow } from "@/lib/owner/queries";
-import type { Clinic, Slot, Visit } from "@/lib/owner/types";
+import type { CheckIn, Clinic, SavedCard, Slot, Visit } from "@/lib/owner/types";
 import { CameraCheck } from "./camera-check";
+import { useCameraTested } from "./camera-tested";
 import { ConfirmButton } from "@/components/shared/confirm-button";
 import { HoldTimer } from "./hold-timer";
 import { aria, Field } from "@/components/shared/field";
@@ -22,6 +23,7 @@ import { ActionError } from "@/components/shared/problem";
 import { Section } from "@/components/shared/section";
 import { PaymentForm } from "./payment-form";
 import { SlotPicker } from "./slot-picker";
+import { bookAgain } from "./visit-ended";
 import { useNow } from "@/components/shared/use-now";
 import { useRun } from "@/components/shared/use-run";
 
@@ -45,26 +47,29 @@ export function Countdown({ startsAt, serverNow }: { startsAt: string; serverNow
   );
 }
 
-export function VisitChecklist({ visit }: { visit: Visit }) {
+export function VisitChecklist({ visit, clinic, check }: { visit: Visit; clinic: string; check: Pick<CheckIn, "question"> & { photos: number } | null }) {
   const t = useTranslations("owner.visits");
-  const [tested, setTested] = useState(false);
-  const row = (done: boolean, text: string, action?: React.ReactNode) => (
+  const tested = useCameraTested(visit.id);
+  const answer = (label: string) => <LinkButton variant="outline" href={`/app/check?visit=${visit.id}`}>{label}</LinkButton>;
+  const row = (done: boolean, text: React.ReactNode, action?: React.ReactNode) => (
     <li className="flex min-h-14 flex-wrap items-center gap-3 py-4">
       {done ? <Check aria-hidden className="size-5 text-primary" strokeWidth={1.5} /> : <Circle aria-hidden className="size-5 text-input" strokeWidth={1.5} />}
-      <span className="flex-1">{text}<span className="sr-only">, {t(done ? "is_done" : "is_open")}</span></span>
+      <span className="flex-1 basis-48">{text}<span className="sr-only">, {t(done ? "is_done" : "is_open")}</span></span>
       {action}
     </li>
   );
   return (
     <Section title={t("get_ready")}>
       <List>
-        {row(visit.intake_done, t("check_intake"), !visit.intake_done && <LinkButton variant="outline" href={`/app/check?visit=${visit.id}`}>{t("answer")}</LinkButton>)}
-        {row(visit.photos > 0, t("check_photos", { count: visit.photos }))}
-        {visit.mode === "video" && row(tested, t("check_camera"), !tested && (
+        {check?.question
+          ? row(false, <>{t("more_info", { clinic })}<span className="block text-muted-foreground wrap-anywhere">{check.question}</span></>, answer(t("add_answers")))
+          : row(Boolean(check), t("check_intake"), !check && answer(t("answer")))}
+        {row(Boolean(check?.photos), t("check_photos", { count: check?.photos ?? 0 }))}
+        {visit.mode === "video" && row(tested, t("check_camera"), (
           <Dialog>
             <DialogTrigger asChild><Button variant="outline">{t("test")}</Button></DialogTrigger>
             <DialogContent title={t("check_camera")}>
-              <CameraCheck onWorking={() => setTested(true)} />
+              <CameraCheck visitId={visit.id} />
             </DialogContent>
           </Dialog>
         ))}
@@ -73,16 +78,17 @@ export function VisitChecklist({ visit }: { visit: Visit }) {
   );
 }
 
-export function PayVisit({ visit, serverNow }: { visit: VisitRow; serverNow: number }) {
+export function PayVisit({ visit, card, checkId, serverNow }: { visit: VisitRow; card?: SavedCard; checkId?: string; serverNow: number }) {
   const t = useTranslations("owner.book");
   const f = useFormatter();
   const later = visit.clinic.collect_at === "after_visit";
   return (
-    <Section title={t(later ? "card_title" : "pay_title")}>
-      <HoldTimer until={visit.hold_expires_at ?? visit.starts_at} serverNow={serverNow} expired={<LinkButton variant="outline" href={`/app/book?pet=${visit.pet_id}&clinic=${visit.clinic_id}`}>{t("other_time")}</LinkButton>}>
+    <Section title={t(later ? (card ? "saved_card_title" : "card_title") : "pay_title")}>
+      <HoldTimer until={visit.hold_expires_at ?? visit.starts_at} serverNow={serverNow} expired={<LinkButton variant="outline" href={bookAgain(visit, checkId)}>{t("other_time")}</LinkButton>}>
         <PaymentForm
           saveOnly={later}
-          payLabel={later ? t("save_card") : t("pay", { price: f.number(visit.price_cents / 100, { style: "currency", currency: visit.currency }) })}
+          card={later ? card : undefined}
+          payLabel={later ? t(card ? "use_card" : "save_card") : t("pay", { price: f.number(visit.price_cents / 100, { style: "currency", currency: visit.currency }) })}
           onPay={() => samplePayVisit(visit.id)}
         />
       </HoldTimer>
@@ -102,7 +108,7 @@ export function PayOwed({ visit, amountCents, currency }: { visit: VisitRow; amo
   );
 }
 
-export function ChangeVisit({ visit, clinic, tz, serverNow }: { visit: Visit; clinic: Clinic; tz: string; serverNow: number }) {
+export function ChangeVisit({ visit, clinic, tz, serverNow }: { visit: VisitRow; clinic: Clinic; tz: string; serverNow: number }) {
   const t = useTranslations("owner.visits");
   const [open, setOpen] = useState(false);
   const [slot, setSlot] = useState<Slot | null>(null);
@@ -112,7 +118,7 @@ export function ChangeVisit({ visit, clinic, tz, serverNow }: { visit: Visit; cl
     return <p className="text-sm text-muted-foreground">{t("too_late", { hours: clinic.cancel_cutoff_hours, phone: showPhone(clinic.phone) })}</p>;
   return (
     <div className="flex flex-wrap gap-2">
-      {!unpaid && (
+      {!unpaid && clinic.status === "active" && !visit.pet.deceased_at && (
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild><Button variant="outline">{t("move")}</Button></DialogTrigger>
           <DialogContent title={t("move_title")}>
@@ -129,10 +135,19 @@ export function ChangeVisit({ visit, clinic, tz, serverNow }: { visit: Visit; cl
 
 export function RateVisit({ visitId, vet, rating }: { visitId: string; vet: string; rating: Visit["rating"] }) {
   const t = useTranslations("owner.visits");
+  const common = useTranslations("shared.common");
   const [stars, setStars] = useState(rating?.stars ?? 0);
   const [comment, setComment] = useState(rating?.comment ?? "");
+  const [editing, setEditing] = useState(false);
   const { run, pending, error } = useRun();
-  if (rating) return <Panel role="status">{t("rated", { stars: rating.stars })}</Panel>;
+  if (rating && !editing)
+    return (
+      <Panel role="status" className="grid justify-items-start gap-3">
+        <p>{t("rated", { stars: rating.stars })}</p>
+        {rating.comment && <p className="wrap-anywhere whitespace-pre-line text-muted-foreground">{rating.comment}</p>}
+        <Button variant="outline" onClick={() => { setStars(rating.stars); setComment(rating.comment); setEditing(true); }}>{t("rate_change")}</Button>
+      </Panel>
+    );
   return (
     <Section title={t("rate", { vet })}>
       <Panel className="grid gap-4">
@@ -150,7 +165,10 @@ export function RateVisit({ visitId, vet, rating }: { visitId: string; vet: stri
         </fieldset>
         <Field id="comment" label={t("comment")}><Textarea {...aria("comment")} maxLength={2000} value={comment} onChange={(e) => setComment(e.target.value)} /></Field>
         <ActionError error={error} />
-        <Button variant="outline" className="sm:justify-self-start" disabled={!stars || pending} onClick={() => run(() => rateVisit(visitId, stars, comment.trim()))}>{t("send_rating")}</Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" disabled={!stars || pending} onClick={() => run(() => rateVisit(visitId, stars, comment.trim()), () => setEditing(false))}>{t("send_rating")}</Button>
+          {editing && <Button variant="ghost" onClick={() => setEditing(false)}>{common("go_back")}</Button>}
+        </div>
       </Panel>
     </Section>
   );

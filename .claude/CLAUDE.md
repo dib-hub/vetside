@@ -28,7 +28,7 @@ pnpm lint
 pnpm typecheck
 pnpm test         # unit tests
 pnpm build
-pnpm test:e2e     # browser tests against the last build
+pnpm test:e2e     # browser tests, builds the app first
 pnpm --filter @repo/app dev    # one workspace
 ```
 

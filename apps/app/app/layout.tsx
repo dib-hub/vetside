@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const { common, error } = await getMessages(); // what the root error page needs; each area adds its own text
+  const { common, error } = await getMessages(); // only what error.tsx needs, each area sends its own text
   return (
     <html
       lang={await getLocale()}

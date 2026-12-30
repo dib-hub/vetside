@@ -27,7 +27,7 @@ export function pauseClinic(s: AdminCaller, clinicId: string, reason: string): R
   const clinic = s.clinics.find((c) => c.id === clinicId);
   if (!clinic || clinic.status === "suspended") return fail("changed_elsewhere");
   log(s, "clinic.pause", "clinics", clinicId, { status: clinic.status }, { status: "suspended", reason });
-  Object.assign(clinic, { paused_from: clinic.status, status: "suspended" });
+  Object.assign(clinic, { paused_from: clinic.status, paused_reason: reason, status: "suspended" });
   return ok();
 }
 
@@ -37,7 +37,7 @@ export function restoreClinic(s: AdminCaller, clinicId: string, reason: string):
   if (!clinic || clinic.status !== "suspended") return fail("changed_elsewhere");
   const status = clinic.paused_from ?? "active";
   log(s, "clinic.restore", "clinics", clinicId, { status: "suspended" }, { status, reason });
-  Object.assign(clinic, { status, paused_from: null });
+  Object.assign(clinic, { status, paused_from: null, paused_reason: null });
   return ok();
 }
 
@@ -53,6 +53,17 @@ export function saveRule(s: AdminCaller, region: Region, key: RuleKey, form: z.o
   if (!parsed.success) return fail("invalid");
   const rule = { ...region, key, ...parsed.data, id: newId(), version: newest + 1, replaces };
   log(s, "rule.version", "rules", rule.id, ruleAt(s.rules, region, key, day), rule);
+  s.rules.push(rule);
+  return ok();
+}
+
+/** Takes back a change that has not started. It is saved as one more version, so the list still shows what was planned. */
+export function withdrawRule(s: AdminCaller, region: Region, key: RuleKey, ruleId: string, baseVersion: number): Result {
+  const newest = versionsOf(s.rules, region, key)[0]?.version ?? 0;
+  const waiting = waitingRule(s.rules, region, key, today(s.admin));
+  if (!waiting || waiting.id !== ruleId || newest !== baseVersion) return fail("changed_elsewhere");
+  const rule = { ...waiting, id: newId(), version: newest + 1, replaces: waiting.id, withdrawn: true };
+  log(s, "rule.withdraw", "rules", rule.id, waiting, rule);
   s.rules.push(rule);
   return ok();
 }
@@ -93,14 +104,14 @@ export function discardRedFlagDraft(s: AdminCaller, species: T.RedFlagSpecies, b
   return ok();
 }
 
-/** Goes live for owners at once. The vet's name is required. */
+/** Goes live for owners at once. The vet's name is required. Only the list for every animal must have a sign in it. */
 export function publishRedFlags(s: AdminCaller, species: T.RedFlagSpecies, items: string[], reviewed_by: string, baseVersion: number, base: string | null): Result {
   const list = s.redFlags.find((l) => l.species === species);
   if (!list) return fail("not_found");
   const [live] = list.versions;
   if ((live?.version ?? 0) !== baseVersion || list.draft_saved_at !== base) return fail("changed_elsewhere");
   const clean = cleanItems(items);
-  if (!clean.length) return fail("invalid");
+  if (!clean.length && species === "all") return fail("invalid");
   const version = { version: baseVersion + 1, items: clean, reviewed_by, published_at: now() };
   log(s, "red_flags.publish", "red_flags", species, live ?? null, version);
   list.versions.unshift(version);

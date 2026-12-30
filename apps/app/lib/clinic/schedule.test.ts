@@ -69,9 +69,9 @@ test("a no-show can be marked from 10 minutes after the start", () => {
 });
 
 test("the refund is full until the cut-off, then follows the clinic's rule", () => {
-  const price = { priceCents: 6500, depositCents: 2000 };
+  const visit = { priceCents: 6500, depositCents: 2000, startsAt: "2027-01-15T18:00:00Z" };
   const refund = (lateCancelRefund: "full" | "keep_deposit" | "none", now: string) =>
-    refundCents(price, { cancellationCutoffHours: 24, lateCancelRefund }, "2027-01-15T18:00:00Z", now);
+    refundCents(visit, { cancellationCutoffHours: 24, lateCancelRefund }, now);
   expect(refund("none", "2027-01-14T18:00:00Z")).toBe(6500);
   expect(refund("none", "2027-01-14T18:00:01Z")).toBe(0);
   expect(refund("keep_deposit", "2027-01-14T18:00:01Z")).toBe(4500);
@@ -106,6 +106,9 @@ test("blocked time ends after it starts", () => {
   expect(isValid({})).toBe(true);
   expect(isValid({ isAllDay: false })).toBe(false);
   expect(isValid({ isAllDay: false, lastDay: "2027-01-19" })).toBe(true);
+  // An emptied time is no moment, so nothing can be said about what it covers.
+  expect(isValid({ isAllDay: false, lastDay: "2027-01-19", from: "" })).toBe(false);
+  expect(isValid({ isAllDay: false, lastDay: "2027-01-19", to: "" })).toBe(false);
   expect(isValid({ lastDay: "2027-01-17" })).toBe(false);
   expect(isValid({ firstDay: "0202-01-18" })).toBe(false);
   expect(isValid({ lastDay: "9999-12-31" })).toBe(false);
@@ -126,11 +129,15 @@ test("the dummy schedule keeps its own rules", async () => {
   for (const { vetId } of [...availability, ...timeOff]) expect(vetIds).toContain(vetId);
   for (const { locationId } of availability) expect(locationIds).toContain(locationId);
 
+  // Its owner stopped sharing the records after booking.
+  const isShared = ({ patientId }: Visit) => patients.some(({ id }) => id === patientId);
+  expect(visits.filter((visit) => !isShared(visit)).map(({ pet, status }) => `${pet.name} ${status}`)).toEqual(["Whiskers booked"]);
+
   for (const visit of visits) {
     const service = services.find(({ id }) => id === visit.serviceId);
     const patient = patients.find(({ id }) => id === visit.patientId);
     expect(vetIds).toContain(visit.vetId);
-    expect(patient).toMatchObject({ name: visit.pet.name, owner: { fullName: visit.ownerName, timezone: visit.ownerTimezone } });
+    if (patient) expect(patient).toMatchObject({ name: visit.pet.name, owner: { fullName: visit.ownerName, timezone: visit.ownerTimezone } });
     expect(service?.mode).toBe(visit.mode);
     expect(Date.parse(visit.endsAt) - Date.parse(visit.startsAt)).toBe((service?.durationMin ?? 0) * 60_000);
 
@@ -152,6 +159,19 @@ test("the dummy schedule keeps its own rules", async () => {
     );
     expect(inTheWay.map(({ pet }) => pet.name)).toEqual([]);
   }
+});
+
+test("a screen gets only the visits it asks for", async () => {
+  const names = async (filter: Parameters<typeof getVisits>[0]) => (await getVisits(filter)).map(({ pet }) => pet.name).sort();
+  const willow = "30000000-0000-4000-8000-000000000013";
+  expect(await names({ ids: [willow, null] })).toEqual(["Willow"]);
+  expect(await names({ ids: [] })).toEqual([]);
+  expect(await names({ patientIds: ["not a patient"] })).toEqual([]);
+  expect(new Set((await getVisits({ statuses: ["checked_in"] })).map(({ status }) => status))).toEqual(new Set(["checked_in"]));
+  const [visit] = await getVisits({ ids: [willow] });
+  // A visit that runs past the moment is still in, one that ends on it is not.
+  expect(await names({ ids: [willow], endsAfter: visit.startsAt })).toEqual(["Willow"]);
+  expect(await names({ ids: [willow], endsAfter: visit.endsAt })).toEqual([]);
 });
 
 test("the calendar draws overlapping entries side by side, and the hours around them", () => {

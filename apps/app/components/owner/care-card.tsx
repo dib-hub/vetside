@@ -35,9 +35,10 @@ export function CareCardView({ card }: { card: Card }) {
 
 export function CareCard({ petId, card, name, canShare }: { petId: string; card: Card; name: string; canShare: boolean }) {
   const t = useTranslations("owner.care");
+  const common = useTranslations("shared.common");
   const [editing, setEditing] = useState(false);
   const { run, pending, error } = useRun();
-  const { register, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(careCardSchema), defaultValues: card });
+  const { register, handleSubmit, reset, formState: { errors } } = useForm({ resolver: zodResolver(careCardSchema), defaultValues: card });
 
   if (!editing)
     return (
@@ -45,7 +46,7 @@ export function CareCard({ petId, card, name, canShare }: { petId: string; card:
         <p className="text-muted-foreground">{t("intro", { name })}</p>
         <CareCardView card={card} />
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => setEditing(true)}>{t("edit")}</Button>
+          <Button variant="outline" onClick={() => { reset(card); setEditing(true); }}>{t("edit")}</Button>
           {canShare && <LinkButton variant="ghost" href={`/app/share?pet=${petId}&scope=care_card`}>{t("share")}</LinkButton>}
         </div>
       </div>
@@ -60,7 +61,10 @@ export function CareCard({ petId, card, name, canShare }: { petId: string; card:
       ))}
       </div>
       <ActionError error={error} />
-      <Button type="submit" className="sm:justify-self-start" disabled={pending}>{pending ? t("saving") : t("save")}</Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={pending}>{pending ? t("saving") : t("save")}</Button>
+        <Button variant="outline" disabled={pending} onClick={() => setEditing(false)}>{common("go_back")}</Button>
+      </div>
     </form>
   );
 }

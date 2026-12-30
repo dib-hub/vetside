@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState } from "react";
 import type { Intake, Plan, RuleDecision, VcprEvent, VisitNote } from "@/lib/clinic/data";
+import { useTabList } from "./tab-data";
 
 /** What staff write about one visit, beside the visit itself. */
 export type VisitFile = {
@@ -14,8 +15,6 @@ export type VisitFile = {
 type VisitFiles = {
   changes: Record<string, Partial<VisitFile>>;
   change: (visitId: string, parts: Partial<VisitFile>) => void;
-  exams: VcprEvent[];
-  addExam: (exam: VcprEvent) => void;
 };
 
 const VisitFilesContext = createContext<VisitFiles | null>(null);
@@ -26,17 +25,12 @@ const VisitFilesContext = createContext<VisitFiles | null>(null);
  */
 export function VisitFilesProvider({ children }: { children: React.ReactNode }) {
   const [changes, setChanges] = useState<VisitFiles["changes"]>({});
-  const [exams, setExams] = useState<VcprEvent[]>([]);
 
   function change(visitId: string, parts: Partial<VisitFile>) {
     setChanges((previous) => ({ ...previous, [visitId]: { ...previous[visitId], ...parts } }));
   }
 
-  return (
-    <VisitFilesContext value={{ changes, change, exams, addExam: (exam) => setExams((previous) => [...previous, exam]) }}>
-      {children}
-    </VisitFilesContext>
-  );
+  return <VisitFilesContext value={{ changes, change }}>{children}</VisitFilesContext>;
 }
 
 function useVisitFiles() {
@@ -52,11 +46,10 @@ export function useVisitFile<Parts extends Partial<VisitFile>>(visitId: string, 
 }
 
 /** The exams of every patient, with those recorded in this tab. */
-export const useAllExams = (saved: VcprEvent[]): VcprEvent[] => [...saved, ...useVisitFiles().exams];
+export const useAllExams = (saved: VcprEvent[]) => useTabList("exams", saved)[0];
 
 /** Every exam of one patient that counts for the vet-client-patient relationship. */
 export function useExams(patientId: string, saved: VcprEvent[]) {
-  const { exams, addExam } = useVisitFiles();
-  const all: VcprEvent[] = [...saved, ...exams.filter((exam) => exam.patientId === patientId)];
-  return [all, addExam] as const;
+  const [exams, addExam] = useTabList("exams", saved);
+  return [exams.filter((exam) => exam.patientId === patientId), addExam] as const;
 }

@@ -7,7 +7,7 @@ import { StaffOnly } from "@/components/clinic/staff-only";
 import { TabVisit } from "@/components/clinic/tab-visit";
 import { can } from "@/lib/auth/roles";
 import { getStaff } from "@/lib/auth/session";
-import { getClinic, getIntakes, getPatientRecord, getPatients, getStaffMembers, getVisits } from "@/lib/clinic/data";
+import { getClinic, getPatient, getPatientRecord, getStaffMembers, getVisit, getVisitFile } from "@/lib/clinic/data";
 import { dateInZone } from "@/lib/clinic/dates";
 import { agreedToAi, splitRecord } from "@/lib/clinic/patient-record";
 import ConsoleNotFound from "../../not-found";
@@ -30,17 +30,15 @@ export default function IntakeDetailPage({ params }: Props) {
 }
 
 async function Detail({ params }: Pick<Props, "params">) {
-  const [{ id }, viewer, { now, timezone }, visits, intakes, patients, staff] = await Promise.all([
-    params,
+  const { id } = await params;
+  const [viewer, { now, timezone }, visit, { intake }, staff] = await Promise.all([
     getStaff(),
     getClinic(),
-    getVisits(),
-    getIntakes(),
-    getPatients(),
+    getVisit(id),
+    getVisitFile(id),
     getStaffMembers(),
   ]);
-  const visit = visits.find((item) => item.id === id);
-  const patient = patients.find((item) => item.id === visit?.patientId);
+  const patient = await getPatient(visit?.patientId);
   if (!visit || !patient) {
     return (
       <TabVisit>
@@ -52,7 +50,7 @@ async function Detail({ params }: Pick<Props, "params">) {
   return (
     <IntakeReview
       visit={visit}
-      intake={intakes.find(({ visitId }) => visitId === id) ?? null}
+      intake={intake}
       timeline={timeline}
       medicines={medicines}
       allergies={allergies}

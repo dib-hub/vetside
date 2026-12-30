@@ -32,6 +32,7 @@ import vcprEventsJson from "@/data/clinic/vcpr-events.json";
 import visitNotesJson from "@/data/clinic/visit-notes.json";
 import visitsJson from "@/data/clinic/visits.json";
 import { ROLES } from "@/lib/auth/roles";
+import { isForToday } from "./board";
 import { dateInZone } from "./dates";
 import { DECLINE_REASONS } from "./estimates";
 import { IMPORT_FIELDS } from "./import";
@@ -132,6 +133,10 @@ const visitSchema = z.object({
   locationId: z.uuid(),
   serviceId: z.uuid(),
   mode: z.enum(SERVICE_MODES),
+  /** What the service cost on the day of the booking. A new price list changes no visit. */
+  priceCents: z.int(),
+  depositCents: z.int(),
+  currency: z.string().length(3),
   status: z.enum(STATUS.visit),
   intakeStatus: z.enum(STATUS.intake),
   ownerSummaryStatus: z.enum(STATUS.ownerSummary).nullable(),
@@ -425,6 +430,8 @@ const paymentSchema = z.object({
   at: z.iso.datetime(),
   /** Empty for a pay link the owner has not used yet. */
   card: z.object({ brand: z.enum(["visa", "mastercard", "amex", "discover"]), last4: z.string().regex(/^\d{4}$/) }).nullable(),
+  /** The payment a refund gives back from. Empty for a payment. */
+  chargeId: z.uuid().nullable(),
   /** Why staff refunded. Empty for a payment, and for a refund by the cancellation rule. */
   reason: z.string().nullable(),
   /** Who sent the link or gave the refund. Empty when no person did. */
@@ -630,8 +637,17 @@ export async function getPatients() {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
+export async function getPatient(id: string | undefined) {
+  return (await getPatients()).find((patient) => patient.id === id);
+}
+
+/** The records of every patient. A screen about one patient asks for getPatientRecord. */
+export async function getRecords() {
+  return z.array(recordItemSchema).parse(recordsJson);
+}
+
 export async function getPatientRecord(patientId: string) {
-  return z.array(recordItemSchema).parse(recordsJson).filter((item) => item.patientId === patientId);
+  return (await getRecords()).filter((item) => item.patientId === patientId);
 }
 
 export async function getRules() {
@@ -672,13 +688,33 @@ export async function getTwoStepSetup() {
   return twoStepSchema.parse(twoStepJson);
 }
 
-export async function getVisits() {
-  return z.array(visitSchema).parse(visitsJson);
+/** Say which visits a screen needs: a clinic adds about 1,000 every month. */
+export async function getVisits({
+  ids,
+  patientIds,
+  statuses,
+  endsAfter,
+}: { ids?: (string | null)[]; patientIds?: string[]; statuses?: Visit["status"][]; endsAfter?: string } = {}) {
+  return z
+    .array(visitSchema)
+    .parse(visitsJson)
+    .filter(
+      ({ id, patientId, status, endsAt }) =>
+        (!ids || ids.includes(id)) &&
+        (!patientIds || patientIds.includes(patientId)) &&
+        (!statuses || statuses.includes(status)) &&
+        (!endsAfter || Date.parse(endsAt) > Date.parse(endsAfter)),
+    );
 }
 
+export async function getVisit(id: string | undefined) {
+  return id === undefined ? undefined : (await getVisits({ ids: [id] })).at(0);
+}
+
+/** What Today shows: the visits of the day, and older ones whose owner still waits for the summary. */
 export async function getTodayVisits() {
   const [{ now, timezone }, visits] = await Promise.all([getClinic(), getVisits()]);
-  return visits.filter(({ startsAt }) => dateInZone(startsAt, timezone) === dateInZone(now, timezone));
+  return visits.filter((visit) => isForToday(visit, dateInZone(now, timezone), timezone));
 }
 
 export async function getAvailability() {
@@ -704,6 +740,13 @@ export async function getPlans() {
 /** One for every video visit. A visit in the clinic needs none. */
 export async function getRuleDecisions() {
   return z.array(ruleDecisionSchema).parse(ruleDecisionsJson);
+}
+
+/** Everything staff wrote about one visit. */
+export async function getVisitFile(id: string) {
+  const ofVisit = <Part extends { visitId: string }>(parts: Part[]) => parts.find(({ visitId }) => visitId === id) ?? null;
+  const [intakes, notes, plans, decisions] = await Promise.all([getIntakes(), getVisitNotes(), getPlans(), getRuleDecisions()]);
+  return { intake: ofVisit(intakes), note: ofVisit(notes), plan: ofVisit(plans), decision: ofVisit(decisions) };
 }
 
 /** Oldest first. */

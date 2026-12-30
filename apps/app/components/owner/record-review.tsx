@@ -1,7 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { cn } from "cn";
 import { useTranslations } from "next-intl";
@@ -23,38 +22,44 @@ import { aria, Field } from "@/components/shared/field";
 import { Panel } from "@/components/shared/panel";
 import { ActionError } from "@/components/shared/problem";
 import { Day } from "@/components/shared/time";
+import { Section } from "@/components/shared/section";
 import { Status } from "@/components/shared/status";
 import { textLink } from "@/components/shared/text-link";
 import { useRun } from "@/components/shared/use-run";
+import { Column } from "@/components/shared/columns";
+import { EditItem, SavedNote } from "./edit-item";
+import { RefreshWhile } from "./refresh-while";
 
 type ItemValues = z.input<typeof itemSchema>;
 
 export function RecordQueue({ petId, queue }: { petId: string; queue: ReviewEntry[] }) {
-  const router = useRouter();
-  const reading = queue.some((q) => q.record.status === "processing");
-  // shortcut: asks again every 2 seconds, switch to Supabase Realtime once supabase/ exists
-  useEffect(() => {
-    if (!reading) return;
-    const timer = setInterval(() => router.refresh(), 2000);
-    return () => clearInterval(timer);
-  }, [reading, router]);
-
+  const t = useTranslations("owner.records");
+  // Kept here, because a finished file takes its own card away.
+  const [saved, setSaved] = useState(0);
   // Only the first file to check gets the filled button, so it is clear where to start.
   const first = queue.find((q) => q.record.status === "review")?.record.id;
-  return queue.map(({ record, items }) => (
+  if (!queue.length && !saved) return null;
+  return (
+    <Column>
+      <RefreshWhile on={queue.some((q) => q.record.status === "processing")} />
+      <SavedNote petId={petId} count={saved} />
+      {queue.length > 0 && <Section title={t("waiting")}>{queue.map(({ record, items }) => (
     <Panel key={record.id} className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="min-w-0 truncate font-medium">{record.file_name}</h3>
+        <h3 className="min-w-0"><a href={record.url} target="_blank" rel="noreferrer" className={cn(textLink, "max-w-full")}><span className="truncate">{record.file_name}</span></a></h3>
         <Status value={record.status} />
       </div>
-      {record.status === "review" && <Review record={record} items={items} first={record.id === first} />}
-      {record.status === "failed" && <Failed petId={petId} record={record} />}
+      {record.status === "review" && <Review record={record} items={items.filter((i) => !i.confirmed)} first={record.id === first} onSaved={setSaved} />}
+      {record.status === "failed" && <Failed petId={petId} record={record} saved={items} onFinished={() => setSaved(items.length)} />}
     </Panel>
-  ));
+      ))}</Section>}
+    </Column>
+  );
 }
 
-function Review({ record, items, first }: { record: RecordFile; items: RecordItem[]; first: boolean }) {
+function Review({ record, items, first, onSaved }: { record: RecordFile; items: RecordItem[]; first: boolean; onSaved: (count: number) => void }) {
   const t = useTranslations("owner.records");
+  const timeline = useTranslations("owner.timeline");
   const { run, pending, error } = useRun();
   const [picked, setPicked] = useState<string[]>([]);
   const [edits, setEdits] = useState<Record<string, ItemValues>>({});
@@ -89,6 +94,7 @@ function Review({ record, items, first }: { record: RecordFile; items: RecordIte
                         <p className="text-sm tabular-nums">
                           <Day date={edit?.date ?? item.date} />
                           {[data.dose, data.frequency, [data.value, data.unit].filter(Boolean).join(" ")].filter(Boolean).map((x) => ` · ${x}`)}
+                          {data.ended_on && <> · {timeline.rich("stopped_on", { date: () => <Day key="d" date={data.ended_on ?? ""} /> })}</>}
                         </p>
                         {item.source_quote && (
                           <p className="mt-1 text-sm text-muted-foreground">
@@ -109,6 +115,7 @@ function Review({ record, items, first }: { record: RecordFile; items: RecordIte
                       submitLabel={t("keep_edit")}
                       pending={false}
                       onSubmit={(v) => { setEdits({ ...edits, [item.id]: v }); setEditing(null); }}
+                      onCancel={() => setEditing(null)}
                     />
                   )}
                 </li>
@@ -119,7 +126,7 @@ function Review({ record, items, first }: { record: RecordFile; items: RecordIte
       ))}
       <ActionError error={error} />
       <div className="flex flex-wrap gap-2">
-        <Button variant={first ? "default" : "outline"} disabled={pending || editing !== null} onClick={() => run(() => confirmRecordItems(record.id, chosen.length ? chosen : ids, edits), () => setPicked([]), t("confirmed"))}>
+        <Button variant={first ? "default" : "outline"} disabled={pending || editing !== null} onClick={() => run(() => confirmRecordItems(record.id, chosen.length ? chosen : ids, edits), () => { onSaved(chosen.length || ids.length); setPicked([]); }, t("confirmed"))}>
           {pending ? t("saving") : chosen.length ? t("confirm_selected", { count: chosen.length }) : t("confirm_all")}
         </Button>
         <ConfirmButton
@@ -135,37 +142,44 @@ function Review({ record, items, first }: { record: RecordFile; items: RecordIte
   );
 }
 
-function Failed({ petId, record }: { petId: string; record: RecordFile }) {
+function Failed({ petId, record, saved, onFinished }: { petId: string; record: RecordFile; saved: RecordItem[]; onFinished: () => void }) {
   const t = useTranslations("owner.records");
   const [open, setOpen] = useState(false);
-  const [saved, setSaved] = useState(0);
+  const [turn, setTurn] = useState(0);
   const { run, pending, error } = useRun();
   return (
     <>
       <Banner tone="danger">{t("failed")}</Banner>
+      {saved.length > 0 && (
+        <ul className="divide-y border-y">
+          {saved.map((i) => <li key={i.id} className="flex items-center justify-between gap-3 py-1"><span className="min-w-0 wrap-anywhere">{i.data.name}, <Day date={i.date} /></span><EditItem item={i} /></li>)}
+        </ul>
+      )}
+      {saved.length > 0 && <p className="text-sm text-muted-foreground">{t("items_saved", { count: saved.length })}</p>}
       {open ? (
         <>
           {/* A new key empties the form, so a card with four vaccines can be typed in one after another. */}
-          <ItemForm key={saved} idPrefix={record.id} submitLabel={t("save_item")} pending={pending} onSubmit={(v) => run(() => addRecordItem(petId, record.id, v), () => setSaved(saved + 1))} />
-          <p role="status" className="text-sm text-muted-foreground">{saved > 0 && t("items_saved", { count: saved })}</p>
-          <Button variant="outline" disabled={pending} onClick={() => run(() => finishRecord(record.id))} className="justify-self-start">{t("done_with_file")}</Button>
+          <ItemForm key={turn} idPrefix={record.id} submitLabel={t("save_item")} pending={pending} onSubmit={(v) => run(() => addRecordItem(petId, record.id, v), () => setTurn(turn + 1), t("confirmed"))} onCancel={() => setOpen(false)} />
         </>
       ) : (
         <Button variant="outline" onClick={() => setOpen(true)} className="justify-self-start">{t("enter_manually")}</Button>
       )}
+      {saved.length > 0 && <Button variant="outline" disabled={pending} onClick={() => run(() => finishRecord(record.id), onFinished, t("confirmed"))} className="justify-self-start">{t("done_with_file")}</Button>}
       <ActionError error={error} />
     </>
   );
 }
 
-function ItemForm({ idPrefix, initial, submitLabel, pending, onSubmit }: { idPrefix: string; initial?: Partial<ItemValues>; submitLabel: string; pending: boolean; onSubmit: (values: ItemValues) => void }) {
+export function ItemForm({ idPrefix, initial, submitLabel, pending, onSubmit, onCancel }: { idPrefix: string; initial?: Partial<ItemValues>; submitLabel: string; pending: boolean; onSubmit: (values: ItemValues) => void; onCancel: () => void }) {
   const t = useTranslations("owner.records");
+  const common = useTranslations("shared.common");
   const pets = useTranslations("owner.pets");
   const { register, control, handleSubmit, formState: { errors } } = useForm<ItemValues>({
     resolver: zodResolver(itemSchema, undefined, { raw: true }),
-    defaultValues: { kind: "vaccine", name: "", date: "", value: "", unit: "", dose: "", frequency: "", ...initial },
+    defaultValues: { name: "", date: "", value: "", unit: "", dose: "", frequency: "", ended_on: "", ...initial, kind: initial?.kind ?? "vaccine" },
   });
-  const isWeight = useWatch({ control, name: "kind" }) === "weight";
+  const kind = useWatch({ control, name: "kind" });
+  const isWeight = kind === "weight";
   const field = (name: keyof ItemValues) => ({ ...aria(`${idPrefix}-${name}`, errors[name]), ...register(name) });
   // The button that opened this form is gone by now, so the keyboard moves into it.
   return (
@@ -181,7 +195,11 @@ function ItemForm({ idPrefix, initial, submitLabel, pending, onSubmit }: { idPre
       <Field id={`${idPrefix}-unit`} label={t("unit")} error={errors.unit?.message}>
         {isWeight ? <NativeSelect {...field("unit")}><option value="">{t("choose")}</option><option value="kg">{pets("kg")}</option><option value="lb">{pets("lb")}</option></NativeSelect> : <Input {...field("unit")} />}
       </Field>
-      <Button type="submit" variant="outline" disabled={pending} className="col-span-2">{pending ? t("saving") : submitLabel}</Button>
+      {kind === "medicine" && <Field id={`${idPrefix}-ended_on`} label={t("ended_on")} hint={t("ended_on_hint")} error={errors.ended_on?.message} className="col-span-2"><Input type="date" {...field("ended_on")} /></Field>}
+      <div className="col-span-2 flex flex-wrap gap-2">
+        <Button type="submit" variant="outline" disabled={pending}>{pending ? t("saving") : submitLabel}</Button>
+        <Button variant="ghost" disabled={pending} onClick={onCancel}>{common("go_back")}</Button>
+      </div>
     </form>
   );
 }

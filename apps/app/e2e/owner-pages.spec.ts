@@ -12,7 +12,7 @@ const pages: Record<string, string[]> = {
   empty: ["/app", "/app/pets", "/app/check", "/app/book", "/app/visits", "/app/reminders", "/app/messages", "/app/notifications", "/app/payments", "/app/share"],
   "no-clinic": ["/app", `/app/pets/${PET.olive}`, "/app/book", "/app/settings"],
   new: ["/app/onboarding"],
-  owes: ["/app", "/app/payments", "/app/notifications", `/app/visits/${VISIT.owed}`],
+  owes: ["/app", "/app/payments", "/app/notifications", `/app/visits/${VISIT.owed}`, `/app/visits/${VISIT.nextWeek}`, `/app/visits/${VISIT.held}`],
   sitter: ["/app"],
 };
 

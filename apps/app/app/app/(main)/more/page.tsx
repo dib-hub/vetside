@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const links = ["reminders", "messages", "payments", "share", "household", "settings"] as const;
 
 export default async function More() {
-  await getOwner();
+  const { profile } = await getOwner();
   const t = await getTranslations("owner.nav");
   return (
     <Page title={t("more")}>
@@ -25,6 +25,7 @@ export default async function More() {
           </li>
         ))}
       </List>
+      <p className="wrap-anywhere text-muted-foreground">{t("signed_in", { name: profile.full_name, email: profile.email })}</p>
     </Page>
   );
 }

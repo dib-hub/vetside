@@ -1,14 +1,15 @@
 import "server-only";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { z } from "zod";
+import { DEMO_STAFF_COOKIE, homePath, signInPath } from "@/lib/auth/area";
 import { getClinic, getDemoSubscriptions, getStaffMembers } from "@/lib/clinic/data";
 import { dateInZone } from "@/lib/clinic/dates";
 import { DEMO_PLANS, isReadOnlyOn } from "@/lib/clinic/subscription";
 
 // shortcut: these cookies can be edited by anyone, replace with the real session before any real data is shown.
-export const DEMO_STAFF_COOKIE = "demo_staff";
 export const DEMO_STEP_COOKIE = "demo_step";
 export const DEMO_PLAN_COOKIE = "demo_plan";
 
@@ -22,6 +23,7 @@ export const STEP_PATH = {
 export type SignInStep = keyof typeof STEP_PATH;
 
 const getSession = cache(async () => {
+  await io(); // Keeps the console out of prefetches, which would outlive signing out in another tab.
   const store = await cookies();
   const staff = (await getStaffMembers()).find(({ id }) => id === store.get(DEMO_STAFF_COOKIE)?.value);
   const step = z.enum(["set_up", "code", "locked", "signed_in"]).safeParse(store.get(DEMO_STEP_COOKIE)?.value);
@@ -31,7 +33,11 @@ const getSession = cache(async () => {
 /** Returns the session when it is at one of these steps. Anyone else is sent to the screen for their own step. */
 export async function requireStep(...steps: SignInStep[]) {
   const session = await getSession();
-  if (!session) redirect("/sign-in");
+  if (!session) {
+    // An owner or platform admin has their own area. "/clinic" would come straight back here.
+    const home = await homePath();
+    redirect(home && home !== STEP_PATH.signed_in ? home : await signInPath());
+  }
   if (!steps.includes(session.step)) redirect(STEP_PATH[session.step]);
   return session;
 }

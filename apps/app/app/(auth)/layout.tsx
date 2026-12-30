@@ -1,7 +1,7 @@
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import { consoleMessages } from "@/i18n/console-messages";
 import { Brand } from "@/components/shared/brand";
-import { clinicMessages } from "@/lib/clinic/browser-messages";
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   const t = await getTranslations("auth");
@@ -16,7 +16,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
       </header>
       <main className="px-4 py-12 md:px-6 lg:px-16 lg:py-24 xl:px-24">
         <div className="max-w-md">
-          <NextIntlClientProvider messages={await clinicMessages()}>{children}</NextIntlClientProvider>
+          <NextIntlClientProvider messages={await consoleMessages()}>{children}</NextIntlClientProvider>
         </div>
       </main>
     </div>

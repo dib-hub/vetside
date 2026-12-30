@@ -22,10 +22,12 @@ pnpm lint
 pnpm typecheck
 pnpm test        # unit tests
 pnpm build
-pnpm test:e2e    # browser tests against the build; first run: pnpm --filter @repo/app exec playwright install chromium
+pnpm test:e2e    # browser tests, builds the app first; first run: pnpm --filter @repo/app exec playwright install chromium
 ```
 
 Run one workspace: `pnpm --filter @repo/app dev`.
+
+The browser tests live in `apps/app/e2e` (owner app and admin, phone size) and `apps/app/tests/e2e` (clinic console, desktop size). Run one side with `pnpm test:e2e --project owner-admin` or `--project clinic`.
 
 Environment variables: copy `apps/app/.env.example` to `apps/app/.env.local`. Marketing reads one optional build variable, `PUBLIC_DEMO_URL`: the scheduling page behind "Book a video demo". Without it the page shows a placeholder.
 
@@ -35,21 +37,21 @@ Look in these folders of `apps/app/components` before writing a new one:
 
 | Folder | What goes there |
 | --- | --- |
-| `ui/` | Basic controls: input, checkbox, dialog, tabs, and the console's button and select |
-| `shared/` | Everything more than one area uses: the larger button and select of the owner app and admin, lists, tables, banners, form fields, statuses. One file per component |
-| `clinic/`, `owner/`, `admin/` | Only what belongs to that area |
+| `ui/` | shadcn controls: input, checkbox, dialog, tabs, sheet, and the button and select of the clinic console |
+| `shared/` | Everything more than one area uses: lists, tables, banners, form fields, statuses, and the button and select of the owner app and admin. One file per component |
+| `owner/`, `admin/`, `clinic/` | Only what belongs to that area |
 
 When a second area needs a component, move it to `shared/`. Areas never import from each other.
 
 ## Sample data
 
-The owner app (`/app`) and admin (`/admin`) run on sample data in memory until `supabase/` exists. Everyone who opens them is signed in as a sample owner and a sample admin, so do not put this on a public address.
+The owner app (`/app`) and admin (`/admin`) run on sample data in memory until `supabase/` exists. So does the sign-in: open http://localhost:3001, pick a person from the Demo box and open the link. Owners, sitters, clinic staff and the platform admin each land in their own area, and a new address starts an owner account. The code for staff is always 123456. The session is a cookie anyone can edit, so do not put this on a public address.
 
-Open one of these in development to see other situations:
+Open one of these in development to see other situations. They replace who is signed in, and open both the owner app and admin:
 
 | Link | What it shows |
 | --- | --- |
-| `/demo/full` | A busy account, the default |
+| `/demo/full` | A busy account, the one Maya Torres signs in to |
 | `/demo/new` | An owner's first visit. The sample clinic is "Harbor" |
 | `/demo/empty` | An owner with no pets, and a platform with no clinics |
 | `/demo/no-clinic`, `/demo/sitter`, `/demo/not-admin` | No linked clinic, a sitter, someone without the admin role |

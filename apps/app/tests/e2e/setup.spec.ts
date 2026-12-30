@@ -38,15 +38,23 @@ for (const role of DEMO_ROLES) {
       await expect(page.getByRole("heading", { name: `Your role can’t open ${name}` })).toBeVisible();
       await expect(page.getByRole("main").getByRole("textbox")).toHaveCount(0);
     }
+    // A step of the setup must not send what its screen hides: the license numbers and the phones of the owners.
+    for (const step of ["staff", "imports"]) {
+      const response = await page.goto(`/clinic/onboarding/${step}`);
+      await expect(page.getByRole("heading", { name: "Your role can’t open Clinic setup" })).toBeVisible();
+      const sent = `${await response?.text()} ${await page.content()}`;
+      for (const secret of ["DEMO-2041", "+14155550101"]) expect(sent, `${step} sends ${secret}`).not.toContain(secret);
+    }
   });
 }
 
-test("a vet edits their own profile, but not their role, licenses or anyone else", async ({ page }) => {
+test("a vet edits their own profile, but not their role, credentials, licenses or anyone else", async ({ page }) => {
   await signInAs(page, "vet");
   await page.goto(VET);
-  await expect(page.getByLabel("Role")).toHaveCount(0);
+  for (const label of ["Role", "Credentials"]) await expect(page.getByLabel(label)).toHaveCount(0);
+  await expect(page.getByRole("definition").filter({ hasText: "DVM" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Add a license" })).toHaveCount(0);
-  await expect(page.getByText("Only a clinic admin can change roles and licenses.")).toBeVisible();
+  await expect(page.getByText("Only a clinic admin can change roles, credentials and licenses.")).toBeVisible();
 
   await page.getByLabel("Full name").fill("");
   await page.getByRole("button", { name: "Save changes" }).click();

@@ -8,6 +8,7 @@ import { DemoNote } from "@/components/shared/auth/demo-note";
 import { InviteForm } from "@/components/shared/auth/invite-form";
 import { Button } from "@/components/ui/button";
 import { getClinic, getInvite } from "@/lib/clinic/data";
+import { HOUSEHOLD_INVITE, HOUSEHOLD_OWNER, INVITED_SITTER } from "@/lib/sample-people";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("auth.invite");
@@ -25,6 +26,17 @@ export default function InvitePage({ params }: PageProps<"/invite/[token]">) {
 async function Invite({ params }: Pick<PageProps<"/invite/[token]">, "params">) {
   const { token } = await params;
   const [invite, clinic, t] = await Promise.all([getInvite(token), getClinic(), getTranslations()]);
+
+  if (token === HOUSEHOLD_INVITE)
+    return (
+      <div className="flex flex-col gap-8">
+        <AuthIntro title={t("auth.invite.household.title")} body={t("auth.invite.household.body", { name: HOUSEHOLD_OWNER.fullName, email: INVITED_SITTER.email })} />
+        <InviteForm token={token} invitedName={INVITED_SITTER.fullName} />
+        <DemoNote>
+          <p>{t("auth.demo.householdInvite")}</p>
+        </DemoNote>
+      </div>
+    );
 
   if (invite?.status !== "open") {
     // An unknown token reads the same as an expired one, so guessing tokens tells nobody anything.

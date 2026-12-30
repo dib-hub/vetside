@@ -210,8 +210,8 @@
         "We look at her teeth at the next check."
       ]
     },
-    "approvedById": "20000000-0000-4000-8000-000000000002",
-    "sentAt": "2027-01-13T19:15:00Z"
+    "approvedById": null,
+    "sentAt": null
   },
   {
     "visitId": "30000000-0000-4000-8000-000000000001",

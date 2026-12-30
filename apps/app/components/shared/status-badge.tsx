@@ -88,12 +88,6 @@ export const PROTOCOL_TONE: Record<Status<"protocol">, Tone> = {
   paused: "neutral",
 };
 
-export const REMINDER_TONE: Record<Status<"reminder">, Tone> = {
-  queued: "neutral",
-  sent: "good",
-  skipped: "neutral",
-};
-
 export const LICENSE_TONE = { valid: "good", expiring: "attention", expired: "danger" } as const satisfies Record<string, Tone>;
 
 export const STRIPE_TONE = { not_connected: "attention", pending: "attention", active: "good" } as const satisfies Record<

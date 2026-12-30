@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { cn } from "cn";
 import { Bell, CalendarDays, House, Menu, PawPrint, Stethoscope } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Wordmark } from "@/components/shared/mark";
+import { SignOut } from "@/components/shared/sign-out";
 import { frame } from "./page";
 
 const tabs = [
@@ -20,6 +21,7 @@ export function Nav({ unread, sitter }: { unread: number; sitter: boolean }) {
   const t = useTranslations("owner.nav");
   const common = useTranslations("shared.common");
   const path = usePathname();
+  const router = useRouter();
   return (
     // No blur or transform on this header: either one would trap the phone menu bar inside it.
     <header className="sticky top-0 z-30 bg-background pt-[env(safe-area-inset-top)]">
@@ -34,6 +36,8 @@ export function Nav({ unread, sitter }: { unread: number; sitter: boolean }) {
                   <li key={key} className={key === "check" ? "max-md:px-1" : "max-md:flex-1"}>
                     <Link
                       href={href}
+                      // A link to the page you are on keeps its state, so a check that went wrong could never be left.
+                      onNavigate={key === "check" && path === href ? (e) => { e.preventDefault(); router.replace(`${href}?again=${Date.now()}`); } : undefined}
                       aria-current={current ? "page" : undefined}
                       className={cn(
                         "flex items-center font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring active:text-foreground max-md:text-xs md:min-h-12 md:min-w-11 md:justify-center md:border-y-2 md:border-transparent",
@@ -52,13 +56,16 @@ export function Nav({ unread, sitter }: { unread: number; sitter: boolean }) {
             </ul>
           </nav>
         )}
-        {!sitter && (
-          <Link href="/app/notifications" className="relative ml-auto grid size-12 place-items-center rounded-full hover:bg-muted active:bg-muted">
-            <Bell aria-hidden className="size-6" strokeWidth={1.5} />
-            <span className="sr-only">{t("notifications", { count: unread })}</span>
-            {unread > 0 && <span aria-hidden className="absolute top-1 right-0 grid h-5 min-w-5 place-items-center rounded-full bg-highlight px-1 text-xs font-semibold text-highlight-foreground">{t("badge", { count: Math.min(unread, 10) })}</span>}
-          </Link>
-        )}
+        <div className="ml-auto flex items-center gap-2">
+          {!sitter && (
+            <Link href="/app/notifications" className="relative grid size-12 place-items-center rounded-full hover:bg-muted active:bg-muted">
+              <Bell aria-hidden className="size-6" strokeWidth={1.5} />
+              <span className="sr-only">{t("notifications", { count: unread })}</span>
+              {unread > 0 && <span aria-hidden className="absolute top-1 right-0 grid h-5 min-w-5 place-items-center rounded-full bg-highlight px-1 text-xs font-semibold text-highlight-foreground">{t("badge", { count: Math.min(unread, 10) })}</span>}
+            </Link>
+          )}
+          <SignOut variant="ghost" className="-mr-4" />
+        </div>
       </div>
     </header>
   );

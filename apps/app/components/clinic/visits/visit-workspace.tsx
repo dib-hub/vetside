@@ -79,7 +79,6 @@ export function VisitWorkspace({
   const [visit, saveVisit] = useVisit(savedVisit);
   const [{ intake, plan, decision: savedDecision }, changeFile] = useVisitFile(visit.id, savedFile);
   const [note, saveNote] = useVisitNote(visit.id, savedFile.note, viewerId);
-  const decision = decisionInForce(visit, savedVisit, savedDecision, timezone);
   const [exams, addExam] = useExams(visit.patientId, savedExams);
   const [hasUnsavedPlan, setHasUnsavedPlan] = useState(false);
 
@@ -90,6 +89,9 @@ export function VisitWorkspace({
   const isOpen =
     visit.ownerSummaryStatus !== "sent" && ["booked", "checked_in", "in_progress", "completed"].includes(visit.status);
   const canWrite = mayWrite && isOpen;
+  // The rules look at the license of the vet who does the work, who is not always the one that was booked.
+  const actingVetId = canRun && isOpen ? viewerId : visit.vetId;
+  const decision = decisionInForce({ ...visit, vetId: actingVetId }, savedVisit, savedDecision, timezone);
   const limits = prescribingLimits(decision);
   const hasExam = exams.some(({ visitId, kind }) => visitId === visit.id && kind === "in_person_exam");
 
@@ -98,8 +100,9 @@ export function VisitWorkspace({
     return planProblems(plan?.medicines ?? [], limits).length > 0 ? t("visit.plan.pastLimits") : null;
   }
 
-  function addExamNow(kind: VcprEvent["kind"]) {
-    addExam({ id: crypto.randomUUID(), patientId: visit.patientId, vetId: viewerId, kind, occurredOn: today, visitId: visit.id });
+  // The exam was on the day of the visit, also when it is written down later.
+  function addExamOfVisit(kind: VcprEvent["kind"]) {
+    addExam({ id: crypto.randomUUID(), patientId: visit.patientId, vetId: viewerId, kind, occurredOn: visitDate, visitId: visit.id });
   }
 
   // Advice alone is not an exam, so it does not renew the relationship.
@@ -107,10 +110,10 @@ export function VisitWorkspace({
 
   function complete() {
     saveVisit({ ...visit, status: "completed" });
-    if (isVideoExam) addExamNow("video_exam");
+    if (isVideoExam) addExamOfVisit("video_exam");
   }
 
-  const approvedIntake = visit.intakeStatus === "approved" ? (intake?.summary ?? null) : null;
+  const isIntakeApproved = visit.intakeStatus === "approved";
 
   return (
     <div className="flex flex-col gap-8">
@@ -163,8 +166,8 @@ export function VisitWorkspace({
                 {t("console.screens.intake")}
               </h2>
               <StatusBadge tone={INTAKE_TONE[visit.intakeStatus]}>{t(`status.intake.${visit.intakeStatus}`)}</StatusBadge>
-              {approvedIntake ? (
-                <IntakeSummary summary={approvedIntake} />
+              {isIntakeApproved && intake?.summary ? (
+                <IntakeSummary summary={intake.summary} />
               ) : (
                 <p className="text-sm">{t("visit.intakeNotApproved")}</p>
               )}
@@ -189,7 +192,7 @@ export function VisitWorkspace({
               <h2 id="plan-title" className="font-display text-xl">
                 {t("visit.plan.title")}
               </h2>
-              <SafetyFacts safety={safety} approvedIntake={approvedIntake} />
+              <SafetyFacts safety={safety} intakeAllergies={intake?.summary?.allergies ?? []} isIntakeApproved={isIntakeApproved} />
               {canWrite ? (
                 <PlanForm
                   plan={plan}
@@ -231,7 +234,7 @@ export function VisitWorkspace({
                 decision={decision}
                 rules={rules.filter(({ id }) => decision?.ruleIds.includes(id))}
                 region={region}
-                vetName={staffName(visit.vetId)}
+                vetName={staffName(actingVetId)}
                 staff={staff}
                 canChoose={canRun && isOpen && visit.status !== "completed"}
                 onChoose={(path, reason) => {
@@ -246,9 +249,10 @@ export function VisitWorkspace({
                 region={region}
                 today={today}
                 petName={visit.pet.name}
+                visitDate={visitDate}
                 onRecordExam={
-                  canRun && visit.mode === "in_person" && visit.status === "in_progress" && !hasExam
-                    ? () => addExamNow("in_person_exam")
+                  canRun && visit.mode === "in_person" && ["in_progress", "completed"].includes(visit.status) && !hasExam
+                    ? () => addExamOfVisit("in_person_exam")
                     : undefined
                 }
               />

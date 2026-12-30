@@ -23,7 +23,12 @@ export default function IntakePage() {
 }
 
 async function Intakes() {
-  const [t, visits, vets, { timezone }] = await Promise.all([getTranslations(), getVisits(), getVets(), getClinic()]);
+  const [t, visits, vets, { timezone }] = await Promise.all([
+    getTranslations(),
+    getVisits({ statuses: ["booked", "checked_in"] }),
+    getVets(),
+    getClinic(),
+  ]);
   return (
     <div className="flex max-w-6xl flex-col gap-8">
       <ScreenHeader title={t("console.screens.intake")} about={t("intake.queueAbout")} />

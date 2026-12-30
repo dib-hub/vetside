@@ -9,7 +9,7 @@ import { byAttention, lastStep } from "@/lib/clinic/referrals";
 import type { ReminderData } from "@/lib/clinic/reminder-data";
 import { reminderQueue } from "@/lib/clinic/reminders";
 import { EstimateList } from "./estimates/estimate-list";
-import { useMoney } from "./estimates/use-money";
+import { useMoney } from "./use-money";
 import type { Option } from "./filter";
 import { RowLink } from "./row-link";
 import { useVisits } from "./schedule-context";

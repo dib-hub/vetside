@@ -318,11 +318,15 @@ test("the keyboard always shows where it is", async ({ page, demo }) => {
 
 test("an address that doesn't exist shows our own page", async ({ page, demo }) => {
   await demo("full");
-  for (const path of ["/app/nope", "/admin/nope", `/app/visits/${VISIT.completed}/room`, `/app/visits/${PET.olive}`]) {
+  for (const path of [`/app/visits/${VISIT.completed}/room`, "/admin/nope", "/app/nope"]) {
     await page.goto(path);
-    await expect(page.getByRole("heading", { name: "We can't find that page" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Go to Home" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   }
+  await page.getByRole("link", { name: "Go to the start page" }).click();
+  await expect(page).toHaveURL("/app"); // the start page knows where an owner belongs
+  await page.goto(`/app/visits/${PET.olive}`);
+  await expect(page.getByRole("heading", { name: "We can't find that page" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Go to Home" })).toBeVisible();
 });
 
 test("decline an estimate with a reason, then talk to the clinic", async ({ page, demo }) => {
@@ -388,7 +392,9 @@ test("the week shows today's visit, what is unpaid, and unfolds an empty day", a
   await open(page, "/app");
   await expect(page.getByText(/^In \d+ minutes$/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Join video visit" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Pay now" })).toHaveCount(1);
+  // This clinic charges after the visit, so it only needs a card.
+  await expect(page.getByRole("link", { name: "Save card" })).toHaveCount(1);
+  await expect(page.getByRole("link", { name: "Pay now" })).toHaveCount(0);
   const empty = page.getByRole("button", { name: /Nothing booked/ });
   await expect(empty).toHaveCount(4);
   await empty.first().click();
@@ -449,7 +455,7 @@ test("share, revoke, invite, snooze and notifications", async ({ page, demo }) =
   const zone = { timeZone: "America/Los_Angeles" };
   await page.getByLabel("Last day of access").fill(new Date().toLocaleDateString("en-CA", zone));
   await page.getByRole("button", { name: "Send invite" }).click();
-  await expect(page.getByRole("button", { name: "Remove jo@example.com" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cancel invite jo@example.com" })).toBeVisible();
   const row = page.getByRole("listitem").filter({ hasText: "jo@example.com" });
   await expect(row).toContainText(`until ${new Date().toLocaleDateString("en-US", { ...zone, day: "numeric", month: "short", year: "numeric" })}`);
   await expect(row.getByText("Expired")).toHaveCount(0);
@@ -485,7 +491,9 @@ test("settings save, and a new email needs confirming", async ({ page, demo }) =
   await page.getByRole("button", { name: "Delete account" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete account" }).click();
   await expect(page.getByText("will be erased on")).toBeVisible();
-  await page.reload();
+  await page.getByRole("button", { name: "Keep my account" }).click();
+  await expect(page.getByRole("link", { name: "More" })).toBeVisible();
+  await open(page, "/app/settings");
   await expect(page.getByLabel("Payments by Email")).not.toBeChecked();
   await expect(page.getByLabel("Phone", { exact: true })).toHaveValue("(619) 555-0166");
 });

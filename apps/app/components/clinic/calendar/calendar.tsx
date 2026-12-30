@@ -2,8 +2,9 @@
 
 import { BanIcon, StethoscopeIcon } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StateMessage } from "@/components/shared/state-message";
 import { Button } from "@/components/ui/button";
 import type { AvailabilityRule, Clinic, Service, TimeOff, Visit } from "@/lib/clinic/data";
@@ -24,6 +25,7 @@ const PERIOD_ID = "calendar-period";
 
 export function Calendar({
   visits: savedVisits,
+  loadedFrom,
   availability: savedAvailability,
   timeOff: savedTimeOff,
   services,
@@ -36,6 +38,8 @@ export function Calendar({
   canAddStaff,
 }: {
   visits: Visit[];
+  /** The first day `visits` holds. */
+  loadedFrom: string;
   availability: AvailabilityRule[];
   timeOff: TimeOff[];
   services: Service[];
@@ -51,6 +55,7 @@ export function Calendar({
   const t = useTranslations("calendar");
   const tMode = useTranslations("visitMode");
   const tScreens = useTranslations("console.screens");
+  const tCommon = useTranslations("common");
   const format = useFormatter();
   const locale = useLocale();
   const [filters, setFilters] = useUrlFilters();
@@ -85,6 +90,12 @@ export function Calendar({
     isToday: place.date === today,
     ...columnContent(place, { availability, visits, timeOff }, timezone),
   }));
+  // The date changes the address without asking the server, so older visits are asked for here.
+  const router = useRouter();
+  const isMissingVisits = (view === "week" ? monday : date) < loadedFrom;
+  useEffect(() => {
+    if (isMissingVisits) router.replace(`?${new URLSearchParams(window.location.search)}`, { scroll: false });
+  }, [isMissingVisits, date, router]);
   const visitCount = columns.flatMap(({ entries }) => entries).filter(({ visit }) => visit).length;
 
   const zoneName = new Intl.DateTimeFormat(locale, { timeZone: timezone, timeZoneName: "short" })
@@ -171,7 +182,7 @@ export function Calendar({
               {period}
             </h2>
             <p className="text-sm text-muted-foreground">
-              {t("summary", { count: visitCount, zone: zoneName ?? timezone })}
+              {isMissingVisits ? tCommon("loading") : t("summary", { count: visitCount, zone: zoneName ?? timezone })}
             </p>
             <p role="status" className="text-sm">
               {notice?.date === date && notice.text}

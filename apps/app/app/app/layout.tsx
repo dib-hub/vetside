@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { CatchInstall } from "@/components/owner/install-prompt";
 import { OfflineBanner } from "@/components/owner/offline-banner";
+import { SessionWatcher } from "@/components/shared/auth/session-watcher";
 import { Announcer } from "@/components/shared/announcer";
 
 export default async function OwnerLayout({ children }: { children: ReactNode }) {
@@ -12,6 +13,7 @@ export default async function OwnerLayout({ children }: { children: ReactNode })
       <CatchInstall />
       <OfflineBanner />
       <Announcer />
+      <SessionWatcher />
       {children}
     </NextIntlClientProvider>
   );

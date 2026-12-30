@@ -5,12 +5,12 @@ import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { openDemoLink, requestSignInLink } from "@/lib/actions/auth/sign-in";
-import type { Role } from "@/lib/auth/roles";
+import type messages from "@/messages/en-US.json";
 import { AuthIntro } from "./auth-intro";
 import { DemoNote } from "./demo-note";
 import { FieldForm } from "./field-form";
 
-type DemoAccount = { fullName: string; role: Role; email: string };
+type DemoAccount = { fullName: string; role: keyof typeof messages.roles; email: string };
 
 export function SignInForm({ accounts }: { accounts: DemoAccount[] }) {
   const t = useTranslations();
@@ -73,6 +73,11 @@ export function SignInForm({ accounts }: { accounts: DemoAccount[] }) {
               <Link href="/invite/demo-open">{t("auth.demo.openInvite")}</Link>
             </Button>
           </li>
+          <li>
+            <Button asChild variant="outline" className="h-full min-h-11 w-full justify-start">
+              <Link href="/invite/demo-household">{t("auth.demo.openHouseholdInvite")}</Link>
+            </Button>
+          </li>
         </ul>
       </DemoNote>
     </div>
@@ -85,7 +90,7 @@ function CheckEmail({ email, onChangeEmail }: { email: string; onChangeEmail: ()
   const heading = useRef<HTMLHeadingElement>(null);
   const [wasSentAgain, setWasSentAgain] = useState(false);
   const [isSending, startSending] = useTransition();
-  const [failure, openLink, isOpening] = useActionState(() => openDemoLink(email), null);
+  const [failure, openLink, isOpening] = useActionState(() => openDemoLink(email, new URLSearchParams(location.search).get("next")), null);
 
   useEffect(() => heading.current?.focus(), []);
 

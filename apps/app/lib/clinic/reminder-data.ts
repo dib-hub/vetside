@@ -5,6 +5,7 @@ import {
   getPatientRecord,
   getPatients,
   getProtocols,
+  getRecords,
   getReminders,
   getServices,
   getStaffMembers,
@@ -13,20 +14,21 @@ import {
 } from "./data";
 import { reminderPets } from "./reminders";
 
-/** What every reminder screen needs, for the person who is signed in. */
-export async function getReminderData() {
-  const [viewer, clinic, protocols, reminders, patients, visits, services, staff, templates] = await Promise.all([
+/** What every reminder screen needs, for the person who is signed in. With a patient, only that one is read. */
+export async function getReminderData(patientId?: string) {
+  const [viewer, clinic, protocols, reminders, allPatients, records, visits, services, staff, templates] = await Promise.all([
     getStaff(),
     getClinic(),
     getProtocols(),
     getReminders(),
     getPatients(),
-    getVisits(),
+    patientId ? getPatientRecord(patientId) : getRecords(),
+    getVisits({ statuses: ["completed"], patientIds: patientId ? [patientId] : undefined }),
     getServices(),
     getStaffMembers(),
     getTemplates(),
   ]);
-  const records = (await Promise.all(patients.map(({ id }) => getPatientRecord(id)))).flat();
+  const patients = patientId ? allPatients.filter(({ id }) => id === patientId) : allPatients;
   return {
     protocols,
     reminders,

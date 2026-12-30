@@ -1,4 +1,5 @@
-import type { Status, VisitMode } from "../index";
+import type { RecordItemKind, Status, VisitMode } from "../index";
+import type { ValidationKey } from "../validation";
 
 type Visit = { mode: VisitMode; status: Status<"visit">; starts_at: string; ends_at: string };
 
@@ -8,6 +9,9 @@ export const LOW_CONFIDENCE = 0.8;
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 export const MAX_FILES = 10;
 export const MAX_MESSAGE_PHOTOS = 5;
+
+/** An estimate can be accepted for 30 days. */
+export const estimateExpired = (createdAt: string, now: number, timeZone: string) => daysUntil(createdAt, now, timeZone) < -30;
 
 export type DueState = "overdue" | "due_soon" | "up_to_date";
 
@@ -34,18 +38,21 @@ const closed = (v: Pick<Visit, "ends_at">, now: number) => now > Date.parse(v.en
 /** Still ahead or going on. A visit counts until its room closes. */
 export const isUpcoming = (v: Pick<Visit, "status" | "ends_at">, now: number) => (v.status === "pending_payment" || ACTIVE.includes(v.status)) && !closed(v, now);
 
+/** The questions for the vet can be answered and changed until the visit starts. */
+export const canAnswer = (v: Pick<Visit, "status" | "starts_at">, now: number) => (v.status === "pending_payment" || v.status === "booked") && now < Date.parse(v.starts_at);
+
 /** Video rooms open 10 minutes before the start. */
 export const canJoin = (v: Visit, now: number) =>
   v.mode === "video" && ACTIVE.includes(v.status) && now >= Date.parse(v.starts_at) - 10 * MINUTE && !closed(v, now);
 
-/** Open visits sorted into today and the six days after it. One that began yesterday and is still open counts as today. */
-export function weekOf<V extends Pick<Visit, "starts_at">>(visits: V[], now: number, timeZone: string) {
+/** Open visits on their day, a week at a time, starting today: four weeks, or more when a visit is further away. One that began yesterday and is still open counts as today. */
+export function weeksOf<V extends Pick<Visit, "starts_at">>(visits: V[], now: number, timeZone: string) {
   const today = Date.parse(dayKey(new Date(now).toISOString(), timeZone));
-  const away = (v: V) => Math.max(0, daysUntil(v.starts_at, now, timeZone));
-  return {
-    days: Array.from({ length: 7 }, (_, i) => ({ key: new Date(today + i * DAY).toISOString().slice(0, 10), visits: visits.filter((v) => away(v) === i) })),
-    later: visits.filter((v) => away(v) > 6),
-  };
+  const away = visits.map((v) => Math.max(0, daysUntil(v.starts_at, now, timeZone)));
+  const weeks = Math.max(4, ...away.map((d) => Math.floor(d / 7) + 1));
+  return Array.from({ length: weeks }, (_, w) =>
+    Array.from({ length: 7 }, (_, d) => ({ key: new Date(today + (w * 7 + d) * DAY).toISOString().slice(0, 10), visits: visits.filter((_, i) => away[i] === w * 7 + d) })),
+  );
 }
 
 /** The visit to show first today. One that has ended only leads when nothing else is left, even while its room is still open. */
@@ -91,6 +98,29 @@ export function weightInKg({ value, unit }: { value?: string; unit?: string }) {
   return kg > 0 && kg < 150 ? kg : null;
 }
 
+/** A weight in the owner's unit. One that can't be converted stays as it was written. */
+export function weightIn<D extends { value?: string; unit?: string }>(data: D, unit: "kg" | "lb"): D {
+  const kg = weightInKg(data);
+  return kg === null || data.unit?.trim().toLowerCase() === unit ? data : { ...data, value: String(fromKg(kg, unit)), unit };
+}
+
+/** Confirmed weights, oldest first. On the same day, the one saved last comes last. */
+export const weightHistory = <I extends { kind: RecordItemKind; confirmed: boolean; date: string; data: { value?: string; unit?: string } }>(items: I[]) =>
+  items.filter((i) => i.kind === "weight" && i.confirmed).flatMap((item) => {
+    const kg = weightInKg(item.data);
+    return kg === null ? [] : [{ item, date: item.date, kg }];
+  }).sort((a, b) => a.date.localeCompare(b.date));
+
+/** Owners correct what they confirmed or typed. What the clinic wrote stays the clinic's. */
+export const isOwnItem = (i: { source: "upload" | "clinic" | "owner"; confirmed: boolean }) => i.confirmed && i.source !== "clinic";
+
+/** What is wrong with the day a pet died, if anything. Days are written YYYY-MM-DD, `today` in the owner's time zone. */
+export function deathDayProblem(day: string, dob: string | null, today: string): ValidationKey | null {
+  if (!day) return "date";
+  if (day > today) return "not_future";
+  return dob && day < dob ? "before_birth" : null;
+}
+
 /** Phone numbers are stored as +<country><number>. A 10-digit number is read as US or Canada. */
 export function toE164(input: string) {
   const digits = input.replace(/\D/g, "");
@@ -133,14 +163,16 @@ export function zonedTime(day: string, hour: number, minute: number, timeZone: s
 const icsText = (s: string) => s.replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\r?\n/g, "\\n");
 const icsTime = (iso: string) => new Date(iso).toISOString().replace(/[-:]|\.\d{3}/g, "");
 
-export function icsFile(e: { id: string; title: string; location: string; starts_at: string; ends_at: string }) {
+/** `madeAt` tells a calendar which of two files for the same visit is newer. */
+export function icsFile(e: { id: string; title: string; location: string; starts_at: string; ends_at: string }, madeAt: number) {
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
     "PRODID:-//PetVet//Owner app//EN",
     "BEGIN:VEVENT",
     `UID:${e.id}`,
-    `DTSTAMP:${icsTime(e.starts_at)}`,
+    `DTSTAMP:${icsTime(new Date(madeAt).toISOString())}`,
+    `SEQUENCE:${Math.floor(madeAt / MINUTE)}`,
     `DTSTART:${icsTime(e.starts_at)}`,
     `DTEND:${icsTime(e.ends_at)}`,
     `SUMMARY:${icsText(e.title)}`,

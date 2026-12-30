@@ -67,6 +67,9 @@ export function freeSlots({
   return slots.sort((a, b) => a.time.localeCompare(b.time));
 }
 
+/** Until it starts, a visit can be cancelled, also when the owner is already here. */
+export const canCancel = ({ status }: Pick<Visit, "status">): boolean => status === "booked" || status === "checked_in";
+
 /** The owner has 10 minutes to turn up before a vet may mark a no-show. */
 export function canMarkNoShow({ status, startsAt }: Pick<Visit, "status" | "startsAt">, now: string): boolean {
   return status === "booked" && Date.parse(now) >= Date.parse(startsAt) + NO_SHOW_AFTER_MIN * MINUTE_MS;
@@ -74,9 +77,8 @@ export function canMarkNoShow({ status, startsAt }: Pick<Visit, "status" | "star
 
 /** What the owner gets back for a cancelled visit or a no-show, by the clinic's cancellation rule. */
 export function refundCents(
-  { priceCents, depositCents }: Pick<Service, "priceCents" | "depositCents">,
+  { priceCents, depositCents, startsAt }: Pick<Visit, "priceCents" | "depositCents" | "startsAt">,
   { cancellationCutoffHours, lateCancelRefund }: Pick<Clinic["settings"], "cancellationCutoffHours" | "lateCancelRefund">,
-  startsAt: string,
   now: string,
 ): number {
   const isInTime = Date.parse(startsAt) - Date.parse(now) >= cancellationCutoffHours * 60 * MINUTE_MS;

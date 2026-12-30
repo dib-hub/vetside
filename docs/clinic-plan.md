@@ -57,7 +57,7 @@ Limits that hold everywhere:
 
 - Only a vet approves an owner summary or a reminder protocol, or changes a rule decision, and only to a stricter path.
 - Front desk never edits clinical notes or plans.
-- Only a clinic admin changes roles and licenses, and nobody changes their own role.*
+- Only a clinic admin changes roles, credentials and licenses, and nobody changes their own role.*
 
 `lib/auth/roles.ts` turns this table into named capabilities such as `reports.view`. Screens never compare role names. They ask one of two questions:
 
@@ -141,7 +141,7 @@ Data: `services.json`, `templates.json`, `audit-log.json`; more fields in `clini
 
 ## Phase 3. Patients
 
-Data: `patients.json`, `records.json`, `rules.json`, `imports.json`; a sample file for the import in `public/demo/`. Pepper has a full record with items nobody confirmed, Saffron an empty one, Bruno has died. Whiskers is in the data but on no screen, because the owner stopped sharing records.
+Data: `patients.json`, `records.json`, `rules.json`, `imports.json`; a sample file for the import in `public/demo/`. Pepper has a full record with items nobody confirmed, Saffron an empty one, Bruno has died. The owner of Whiskers stopped sharing records, so the pet is on no patient screen; the visit booked for January 22 stays, with its payment.
 
 - [x] Patient list: search by pet, owner, phone or microchip
 - [x] Patient record: profile, consents, and a timeline labelled by source; unconfirmed items never look like fact
@@ -159,7 +159,7 @@ Settled while building:
 
 ## Phase 4. Schedule
 
-Data: `visits.json` (two weeks around the demo's "now"), `availability.json`, `time-off.json`. Nala was booked for 8:15 AM today and never came, so a vet can mark the no-show. Dr. Patel is away on Friday, January 22.
+Data: `visits.json` (two weeks around the demo's "now"), `availability.json`, `time-off.json`. Nala was booked for 8:15 AM today and never came, so a vet can mark the no-show. Dr. Patel is away on Friday, January 22. The summary of Clover's visit on January 13 was never sent, so Today still shows it.
 
 - [x] Today: key numbers, needs-attention links, five-column board, vet and location filters, check-in
 - [x] Mark a no-show, from the board or the calendar
@@ -173,6 +173,9 @@ Settled while building:
 - Dragging a visit opens the move form with the new time filled in. Nothing moves, and no owner hears about it, before someone presses "Move visit".
 - Cancelling and marking a no-show first say what the owner gets back by the clinic's cancellation rule. No money moves.
 - Blocking time never cancels visits. The form says how many are in the way.
+- A checked-in visit can still be cancelled, but not moved. A check-in by mistake cannot be undone.
+- An older visit stays on Today until its owner has the summary.
+- The calendar loads visits from four weeks back. It loads more when someone goes further back.
 - Only a vet marks a no-show, as spec page 6 says. A vet blocks only their own time; front desk and clinic admins block anyone's and edit the weekly hours.
 - Booking does not check the rules, the vet's licenses or the species they treat. That needs the rules engine.
 
@@ -190,20 +193,20 @@ Data: `intakes.json`, `visit-notes.json`, `plans.json`, `rule-decisions.json`, `
 Settled while building:
 
 - An intake summary says who wrote it: AI, AI with changes by the team, or the team alone. Without the owner's consent to AI there is no draft, and staff write it.
-- The workspace shows an intake only after someone approved it. An approved intake can still be edited, and then needs a new approval.
+- The workspace shows an intake only after someone approved it, except its allergies, which show above the plan at once. An approved intake can still be edited, and then needs a new approval; saving it without a change does not.
 - Notes are kept as you type. The plan has its own save button, because it is checked against the limits. A visit cannot be completed while the plan is unsaved or past the limits.
 - The rules decision and its limits apply to video visits only. A stricter path needs a reason and cannot be undone.
-- A decision holds for one vet on one day. When a video visit moves to another vet or day, or has no decision, the strictest path applies until the rules are checked again. The demo cannot check them again.
+- A decision holds for one vet on one day. When a video visit moves to another vet or day, when another vet opens it to do the work, or when it has no decision, the strictest path applies until the rules are checked again. So another vet cannot send a summary with medicines for a colleague's video visit. The demo cannot check them again.
 - A medicine group that no checked rule covers counts as "only after an exam in person".
-- Completing a video visit records a video exam, unless the path was triage, advice or "exam in the clinic". An exam in person is recorded with its own button.
-- The owner summary takes its medicines and the next check from the plan, so they cannot differ. It can be written once the visit has started. After it is sent, notes, plan and summary are read only.
+- Completing a video visit records a video exam, unless the path was triage, advice or "exam in the clinic". An exam in person is recorded with its own button, also after the visit is complete. It counts from the day of the visit.
+- The owner summary takes its medicines and the next check from the plan, so they cannot differ. It can be written once the visit has started. After it is sent, notes, plan and summary are read only. A warning sign that is added to the plan after the draft is listed beside the draft.
 - Allergies and weight are repeated above the plan, including allergies the owner has not confirmed, labeled as such. The patient's column can be in another tab or scrolled away while someone prescribes.
 - "Generate owner summary" copies the notes and the plan. No AI runs, and no owner gets a message.
 - The decisions are rows in the dummy data. A test checks each one against the rule rows, the vet's licenses and the pet's VCPR.
 
 ## Phase 6. Video and payments
 
-Data: `payments.json`. Open Willow's visit as Dr. Patel and press "Start video", or any of today's visits as Sam at the front desk.
+Data: `payments.json`. Gus's visit on January 16 was paid with two cards. Open Willow's visit as Dr. Patel and press "Start video", or any of today's visits as Sam at the front desk.
 
 - [x] Vet video room layout: a placeholder where the video goes, intake panel, quick notes
 - [x] Payment panel on the visit, and refund dialog for front desk and clinic admin
@@ -215,7 +218,9 @@ Settled while building:
 - The owner has one open payment link at a time, so nobody pays twice.
 - A refund that is still waiting already lowers what can be refunded. A refund always needs a reason, and a second dialog repeats the amount and the owner before it starts.
 - Cancelling a visit starts the refund of the clinic's own rule. Staff can refund the rest by hand.
-- Nobody owes money for a visit that was cancelled, expired or a no-show.
+- A refund is one row for each payment it gives back from, the newest payment first, because Stripe refunds each payment on its own.
+- A visit keeps the price and deposit it was booked with, also when the clinic changes the service.
+- Nobody owes money for a visit that was cancelled, expired or a no-show, so its open payment link is closed.
 
 ## Phase 7. Continuity of care
 
@@ -320,7 +325,7 @@ Not in this plan. Each screen above needs these before real use.
 - **Data and access:** Supabase tables, row-level security per role, sign-in with 2FA (including the `/auth/callback` page the email link opens), an idle lock the server enforces too, staff invites, audit log rows for every important write.
 - **Rules engine:** `decide(input, rules)` in `packages/core`, seeded with the verified rows on spec page 7, one test per row.
 - **Schedule:** checking again on the server that a time is free, running the rules decision again when a visit moves, double-booking protection, telling owners about a new time, live updates on Today.
-- **Money:** the refund by the clinic's rule when a visit is cancelled, closing a follow-up as won when its visit is paid, and audit log rows for refunds.
+- **Money:** the refund by the clinic's rule and closing the open payment link when a visit is cancelled, closing a follow-up as won when its visit is paid, and audit log rows for refunds.
 - **Integrations:** Stripe Connect, charges and webhooks; Stripe Billing for the plan; Daily rooms and webhooks; Gemini tasks with personal details removed; Resend emails.
 - **New clinics:** each one starts with the standard templates, because staff can change templates but not add one.
 - **Scheduled jobs:** AI queue, notifications, reminders, expired holds, estimates and links, nightly VCPR check, read-only after 14 days.
@@ -333,12 +338,12 @@ The spec describes these but gives them nowhere to be stored:
 - `clinic_members`: a license number and expiry date for each region (decision 7), and a photo.
 - `clinic_locations` and `templates`: a name.
 - `clinics`: `plan_status`. Logo, phone, email, ER partner, booking limits, currency, refund rule and "page published" can go in `settings`.
-- `visits`: location, which the Today filter uses.
+- `visits`: location, which the Today filter uses, and the price, deposit and currency at booking.
 - `availability`: `mode` needs a value for hours that take both kinds of visit; we use `any`.
 - `record_items`: the last day of a medicine, and when the owner confirmed an item. `rules`: the name of the source.
 - `pets`: the date of the weight, because an old weight means a wrong dose.
 - `intakes`: when it was approved, and the questions staff asked the owner. `rule_decisions`: which stricter path the vet chose, and when; it only has room for the reason and the person.
-- `payments`: whether a row is a charge or a refund, the reason, who did it, and the last four digits of the card. `visits`: when a visit was booked and when it was cancelled.
+- `payments`: whether a row is a charge or a refund, which charge a refund belongs to, the reason, who did it, and the last four digits of the card. `visits`: when a visit was booked and when it was cancelled.
 - `estimates`: deposit, when it was sent and answered, and who wrote it.
 - `follow_ups`: linked visit, closing date and reason, call log.
 - `referrals`: receiving clinic, needed for the incoming tab; the pet and owner of an incoming one; the date of each step; the visit; which records were shared. Also the list of clinics we refer to, and the days until one is overdue.

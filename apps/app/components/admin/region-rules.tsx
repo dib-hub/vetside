@@ -1,13 +1,16 @@
+import { Fragment } from "react";
 import { DAY } from "@repo/core/owner/logic";
 import { findRule, lastStarted, notReplaced, ruleAt, STALE_AFTER_DAYS } from "@repo/core/rules/engine";
 import { RULE_KEYS, STRICT, type Region, type Rule } from "@repo/core/rules/keys";
 import { useLocale, useTranslations } from "next-intl";
+import { ConfirmButton } from "@/components/shared/confirm-button";
 import { Disclosure } from "@/components/shared/disclosure";
 import { List } from "@/components/shared/list";
 import { textLink } from "@/components/shared/text-link";
 import { Day } from "@/components/shared/time";
 import { Mark } from "@/components/shared/mark";
 import { Status } from "@/components/shared/status";
+import { withdrawRule } from "@/lib/actions/admin";
 import { regionCode, ruleState, versionsOf, waitingRule } from "@/lib/admin/logic";
 import { regionName } from "@/lib/admin/region-name";
 import { RuleAnswer } from "./rule-answer";
@@ -25,13 +28,14 @@ export function RegionRules({ rules, region, today }: { rules: Rule[]; region: R
       {RULE_KEYS.map((key) => {
         const own = ruleAt(rules, region, key, today);
         const used = own ?? findRule(rules, region, key, today);
+        const last = lastStarted(rules, region, key, today);
         const next = waitingRule(rules, region, key, today);
         const versions = versionsOf(rules, region, key);
         const counted = notReplaced(versions);
         const newest = versions[0]?.version ?? 0;
         const state = ruleState(used, today);
         const strict = !used || state === "stale";
-        const editor = { region, ruleKey: key, newest, current: lastStarted(rules, region, key, today)?.effective_from ?? null, today, place };
+        const editor = { region, ruleKey: key, newest, current: last?.effective_from ?? null, today, place };
         return (
           <li key={key} className="grid gap-3 py-4 md:grid-cols-[minmax(0,1fr)_auto]">
             <div className="grid content-start gap-2">
@@ -44,7 +48,7 @@ export function RegionRules({ rules, region, today }: { rules: Rule[]; region: R
                 {used && !own && <Status value="inherited" />}
                 {own && !own.source_url && <Status value="no_source" />}
               </div>
-              {strict && <p className="text-sm text-muted-foreground">{used ? t.rich("stale_note", { saved: () => <strong key="s" className="font-semibold"><RuleAnswer ruleKey={key} value={used.value} /></strong> }) : t("missing_note")}</p>}
+              {strict && <p className="text-sm text-muted-foreground">{used ? t.rich("stale_note", { saved: () => <strong key="s" className="font-semibold"><RuleAnswer ruleKey={key} value={used.value} /></strong> }) : last?.effective_to ? t.rich("ended_note", { date: () => <Day key="d" date={last.effective_to ?? ""} /> }) : t("missing_note")}</p>}
               {used && !own && <p className="text-sm text-muted-foreground">{t("inherited_note", { country: regionName(region.country, locale) })}</p>}
               {own && (
                 <p className="text-sm text-muted-foreground">
@@ -60,12 +64,21 @@ export function RegionRules({ rules, region, today }: { rules: Rule[]; region: R
                   <Status value="scheduled" />
                   <span>{t.rich("next", { value: () => <strong key="v" className="font-semibold"><RuleAnswer ruleKey={key} value={next.value} /></strong>, date: () => <Day key="d" date={next.effective_from} /> })}</span>
                   <RuleEditor key={next.id} {...editor} base={next} label="edit_next" />
+                  <ConfirmButton label={<>{t("withdraw")}<span className="sr-only"> {t(`key_${key}`)}</span></>} title={t("withdraw_title")} body={t("withdraw_body")} confirm={t("withdraw")} action={withdrawRule.bind(null, region, key, next.id, newest)} />
                 </div>
               )}
-              {versions.length > 1 && (
+              {(versions.length > 1 || (versions.length > 0 && !own && !next)) && (
                 <Disclosure label={t("versions", { count: versions.length })} className="text-sm">
                   <ol className="divide-y border-y">
-                    {versions.map((v) => <li key={v.id} className="py-2">{t.rich("version", { number: v.version, value: () => <strong key="v" className="font-semibold"><RuleAnswer ruleKey={key} value={v.value} /></strong>, from: () => <Day key="f" date={v.effective_from} />, checked: () => <Day key="c" date={v.checked_on} /> })}{!counted.includes(v) && <span className="block text-muted-foreground">{t("replaced")}</span>}</li>)}
+                    {versions.map((v) => (
+                      <li key={v.id} className="py-2">
+                        {v.withdrawn
+                          ? t.rich("version_withdrawn", { number: v.version, from: () => <Day key="f" date={v.effective_from} /> })
+                          : t.rich("version", { number: v.version, value: () => <strong key="v" className="font-semibold"><RuleAnswer ruleKey={key} value={v.value} /></strong>, from: () => <Day key="f" date={v.effective_from} />, until: () => v.effective_to && <Fragment key="u"> {t.rich("until", { to: () => <Day key="t" date={v.effective_to ?? ""} /> })}</Fragment>, checked: () => <Day key="c" date={v.checked_on} /> })}
+                        {!v.withdrawn && v.source_url && <> <a href={v.source_url} target="_blank" rel="noreferrer" className={textLink}>{t("source")}<span className="sr-only"> {t("version_number", { number: v.version })}</span></a></>}
+                        {!v.withdrawn && !counted.includes(v) && <span className="block text-muted-foreground">{t("replaced")}</span>}
+                      </li>
+                    ))}
                   </ol>
                 </Disclosure>
               )}

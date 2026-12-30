@@ -56,14 +56,20 @@ test("an email typed before the page's script loads is not lost", async ({ page 
   await expect(page.getByText("If dana.whitfield@harborlane.example belongs to an account")).toBeVisible();
 });
 
-test("an unknown email gets the same answer as a known one, and no way in", async ({ page }) => {
-  await openLinkFor(page, "nobody@harborlane.example");
-  await expect(page.getByText(/^No link to open/)).toBeVisible();
+test("an unknown email gets the same answer as a known one, and its link starts an owner account", async ({ page }) => {
+  await page.goto("/sign-in");
+  await page.getByLabel("Email", { exact: true }).fill("nobody@harborlane.example");
+  await page.getByRole("button", { name: "Email me a link" }).click();
+  await expect(page.getByText("If nobody@harborlane.example belongs to an account")).toBeVisible();
   await page.getByRole("button", { name: "Send it again" }).click();
-  await expect(page.getByText("If that address has an account, another link is on its way.")).toBeVisible();
+  await expect(page.getByText("Another link is on its way.")).toBeVisible();
   await page.getByRole("button", { name: "Use a different email" }).click();
   await expect(page.getByLabel("Email", { exact: true })).toBeFocused();
   await expect(page.getByLabel("Email", { exact: true })).toHaveValue("nobody@harborlane.example");
+  await openLinkFor(page, "nobody@harborlane.example");
+  await expect(page).toHaveURL(/\/app\/onboarding$/);
+  await page.goto("/clinic");
+  await expect(page).toHaveURL(/\/app\/onboarding$/); // a new owner never gets into the console
 });
 
 test("an invited nurse sets up two-step sign-in and reaches the console", async ({ page }) => {

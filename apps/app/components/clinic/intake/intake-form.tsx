@@ -11,8 +11,8 @@ import { Button } from "@/components/ui/button";
 import type { IntakeSummary, RecordItem } from "@/lib/clinic/data";
 import { intakeSummarySchema } from "@/lib/clinic/setup-schemas";
 import { useFields } from "../setup/setup-form";
+import { LISTS } from "./intake-summary";
 
-const LISTS = ["keyHistory", "currentMeds", "allergies", "missingInfo", "questionsForVet"] as const;
 type Draft = Omit<IntakeSummary, "writtenBy" | "isEdited">;
 
 /** Writes the summary of an intake, or changes the draft of the AI. */

@@ -15,7 +15,7 @@ import { estimateSchema } from "@/lib/clinic/setup-schemas";
 import { ItemList } from "../setup/item-list";
 import { useFields, useListError } from "../setup/setup-form";
 import { PaymentPlans } from "./payment-plans";
-import { useMoney } from "./use-money";
+import { useMoney } from "../use-money";
 
 type Draft = Pick<Estimate, "lines" | "depositCents">;
 

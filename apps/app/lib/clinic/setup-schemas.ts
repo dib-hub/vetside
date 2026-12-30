@@ -326,10 +326,11 @@ export const blockTimeSchema = z
     reason: z.string().trim().max(200, errorKey("tooLong")),
   })
   .refine(({ firstDay, lastDay }) => firstDay <= lastDay, { path: ["lastDay"], error: errorKey("lastDay") })
-  .refine(({ isAllDay, firstDay, lastDay, from, to }) => isAllDay || isLater(`${firstDay} ${from}`, `${lastDay} ${to}`), {
-    path: ["to"],
-    error: errorKey("endTime"),
-  });
+  .refine(
+    ({ isAllDay, firstDay, lastDay, from, to }) =>
+      isAllDay || (from !== "" && to !== "" && `${firstDay} ${from}` < `${lastDay} ${to}`),
+    { path: ["to"], error: errorKey("endTime") },
+  );
 
 /** A list that is typed with one item on each line. */
 const lines = z

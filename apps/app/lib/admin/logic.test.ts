@@ -31,6 +31,18 @@ test.each<[string, CronJob, CronRun | null, string]>([
   ["never ran", "holds", null, "late"],
 ])("background job %s", (_, job, run, state) => expect(l.cronState(job, run, now)).toBe(state));
 
+test("moved runs keep their age, so a healthy job stays healthy", () => {
+  const run = (ms: number): CronRun => ({ last_run_at: ago(ms), duration_ms: 1, ok: true, error: null });
+  const cron = { "ai-queue": run(40_000), notify: null, holds: run(3 * MINUTE), links: run(95 * MINUTE), nightly: run(0) };
+  const later = now + 5 * DAY;
+  const states = (at: typeof cron | ReturnType<typeof l.moveRuns>) => [at["ai-queue"], at.holds].map((r, i) => l.cronState(i ? "holds" : "ai-queue", r, later));
+  expect(states(cron)).toEqual(["late", "late"]);
+  const moved = l.moveRuns(cron, 5 * DAY);
+  expect(states(moved)).toEqual(["ok", "ok"]);
+  expect(l.cronState("links", moved.links, later)).toBe("late");
+  expect(moved.notify).toBe(null);
+});
+
 test("break-glass access closes by itself", () => {
   expect(l.isOpen({ expires_at: ago(-1000) }, now)).toBe(true);
   expect(l.isOpen({ expires_at: ago(0) }, now)).toBe(false);
@@ -74,7 +86,10 @@ describe("email templates", () => {
     expect(l.templateProblems("booking_confirmed", "Hi {{pet_name}", "{{link}}").broken).toBe(true);
     expect(l.templateProblems("magic_link", "{{link}}", "no link in the body").missing).toEqual(["link"]);
   });
-  test("there is one for every email in the spec", () => expect(TEMPLATE_KINDS).toHaveLength(20));
+  test("fill in what is known and keep the other blanks", () => {
+    expect(l.fillBlanks("{{owner_name}} to {{ clinic_name }}: {{link}}", { owner_name: "Maya", clinic_name: "Harbor" })).toBe("Maya to Harbor: {{link}}");
+  });
+  test("there is one for every email in the spec", () => expect(TEMPLATE_KINDS).toHaveLength(21));
 });
 
 test("red-flag lists drop blanks and repeats, and show what changed", () => {

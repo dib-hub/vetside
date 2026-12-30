@@ -18,13 +18,17 @@ async function getShellData() {
   return { staff, clinic, screens };
 }
 
-/** What happened that the viewer may open, also while the console is read only. */
+const READ_ALERTS_SHOWN = 50;
+
+/** What happened that the viewer may open, also while the console is read only. Old alerts are left out once they are read. */
 async function Bell({ className }: { className: string }) {
   const [staff, clinic] = await Promise.all([getStaff(), getClinic()]);
   const saved = (await getNotifications(staff.id)).filter(({ kind }) =>
     can({ ...staff, isReadOnly: false }, NOTIFICATION_RULES[kind].capability),
   );
-  return <NotificationBell saved={saved} staffId={staff.id} now={clinic.now} className={className} />;
+  const read = saved.filter(({ readAt }) => readAt !== null).slice(0, READ_ALERTS_SHOWN);
+  const shown = saved.filter((alert) => alert.readAt === null || read.includes(alert));
+  return <NotificationBell saved={shown} staffId={staff.id} now={clinic.now} className={className} />;
 }
 
 /** Every role can search; what it finds depends on the role. */

@@ -36,18 +36,17 @@ export default function FollowUpsPage() {
 }
 
 async function FollowUps() {
-  const [viewer, { name, now, timezone, settings }, followUps, estimates, visits, patients, staff, templates, t] =
-    await Promise.all([
-      getStaff(),
-      getClinic(),
-      getFollowUps(),
-      getEstimates(),
-      getVisits(),
-      getPatients(),
-      getStaffMembers(),
-      getTemplates(),
-      getTranslations(),
-    ]);
+  const [viewer, { name, now, timezone, settings }, followUps, estimates, patients, staff, templates, t] = await Promise.all([
+    getStaff(),
+    getClinic(),
+    getFollowUps(),
+    getEstimates(),
+    getPatients(),
+    getStaffMembers(),
+    getTemplates(),
+    getTranslations(),
+  ]);
+  const visits = await getVisits({ patientIds: followUps.map(({ patientId }) => patientId) });
   const isFollowedUp = (patientId: string) => followUps.some((followUp) => followUp.patientId === patientId);
 
   return (
@@ -56,7 +55,7 @@ async function FollowUps() {
       <FollowUpBoard
         followUps={followUps}
         estimates={estimates.filter(({ id }) => followUps.some(({ estimateId }) => estimateId === id))}
-        visits={visits.filter(({ patientId }) => isFollowedUp(patientId))}
+        visits={visits}
         phones={Object.fromEntries(
           patients.filter(({ id }) => isFollowedUp(id)).map(({ id, owner }) => [id, owner.phone]),
         )}

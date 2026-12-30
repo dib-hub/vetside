@@ -121,6 +121,10 @@ export function VisitForm({
         ...place,
         serviceId: service.id,
         mode: service.mode,
+        // What the owner agrees to pay now, also when the clinic changes the service later.
+        priceCents: service.priceCents,
+        depositCents: service.depositCents,
+        currency: service.currency,
         status: "booked",
         intakeStatus: "not_started",
         ownerSummaryStatus: null,

@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import type { IntakeSummary as Summary } from "@/lib/clinic/data";
 
-const LISTS = ["keyHistory", "currentMeds", "allergies", "missingInfo", "questionsForVet"] as const;
+export const LISTS = ["keyHistory", "currentMeds", "allergies", "missingInfo", "questionsForVet"] as const;
 
 /** What the vet reads before the visit. */
 export function IntakeSummary({ summary }: { summary: Summary }) {

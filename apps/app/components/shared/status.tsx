@@ -22,7 +22,7 @@ const toneOf: Record<StatusKey, Tone> = {
   // Records
   processing: "open", review: "soon", failed: "bad",
   // Visits
-  pending_payment: "soon", booked: "good", checked_in: "good", in_progress: "good", completed: "good", cancelled: "stopped", no_show: "bad", expired: "stopped",
+  pending_payment: "soon", card_needed: "soon", booked: "good", checked_in: "good", in_progress: "good", completed: "good", cancelled: "stopped", no_show: "bad", expired: "stopped",
   // Estimates and payments
   sent: "open", accepted: "good", declined: "stopped", paid: "good", unpaid: "soon", refunded: "off",
   // Links and invites

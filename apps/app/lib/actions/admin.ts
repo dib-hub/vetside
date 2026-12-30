@@ -14,6 +14,7 @@ export const pauseClinic = action(z.tuple([id, reason]), currentAdmin, admin.pau
 export const restoreClinic = action(z.tuple([id, reason]), currentAdmin, admin.restoreClinic);
 
 export const saveRule = action(z.tuple([region, ruleKey, ruleForm, version, id.nullable()]), currentAdmin, admin.saveRule);
+export const withdrawRule = action(z.tuple([region, ruleKey, id, version]), currentAdmin, admin.withdrawRule);
 export const testRules = action(z.tuple([testVisit]), currentAdmin, admin.testRules, { changes: false });
 
 export const saveRedFlagDraft = action(z.tuple([redFlagSpecies, redFlagItems, savedAt]), currentAdmin, admin.saveRedFlagDraft);

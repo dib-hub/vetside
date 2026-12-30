@@ -10,7 +10,6 @@ export type DateRange = { from: string; to: string };
 type VisitRow = ReportData["visits"][number];
 export type VisitCounts = Record<VisitRow["mode"], number>;
 export type Share = { part: number; whole: number };
-export type Report = ReturnType<typeof buildReport>;
 
 const PRESET_DAYS = { "7d": 7, "30d": 30, "90d": 90 };
 const LEAD_BINS = [

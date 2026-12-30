@@ -20,7 +20,7 @@ test("people without the role get page not found, and no clinic data", async ({ 
   await demo("not-admin");
   for (const path of ["/admin", "/admin/rules", `/admin/clinics/${CLINIC.harbor}`, "/admin/break-glass"]) {
     await page.goto(path);
-    await expect(page.getByRole("heading", { name: "We can't find that page" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
     await expect(page.getByRole("navigation")).toHaveCount(0);
     expect(await page.content()).not.toMatch(/Harbor Animal Clinic|<title>[^<]*(Harbor|rules|glass)/);
   }

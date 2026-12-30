@@ -17,8 +17,8 @@ import {
   getClinic,
   getEstimates,
   getFollowUps,
+  getPatient,
   getPatientRecord,
-  getPatients,
   getReferrals,
   getRules,
   getServices,
@@ -50,14 +50,8 @@ export default function PatientPage({ params }: Props) {
 }
 
 async function Patient({ params }: Pick<Props, "params">) {
-  const [{ id }, viewer, clinic, patients, t] = await Promise.all([
-    params,
-    getStaff(),
-    getClinic(),
-    getPatients(),
-    getTranslations(),
-  ]);
-  const patient = patients.find((pet) => pet.id === id);
+  const { id } = await params;
+  const [viewer, clinic, patient, t] = await Promise.all([getStaff(), getClinic(), getPatient(id), getTranslations()]);
   if (!patient) notFound();
   const today = dateInZone(clinic.now, clinic.timezone);
   // Without this capability the record is never read, so nothing clinical is sent.
@@ -124,20 +118,20 @@ async function Activity({ patient: { id, name } }: { patient: PatientData }) {
   const viewer = await getStaff();
   const [{ now, timezone }, visits, services, vets, estimates, followUps, referrals, reminders] = await Promise.all([
     getClinic(),
-    getVisits(),
+    getVisits({ patientIds: [id] }),
     getServices(),
     getVets(),
     can(viewer, "estimates.view") ? getEstimates() : [],
     can(viewer, "follow-ups.view") ? getFollowUps() : undefined,
     can(viewer, "referrals.view") ? getReferrals() : undefined,
-    can(viewer, "reminders.view") ? getReminderData() : undefined,
+    can(viewer, "reminders.view") ? getReminderData(id) : undefined,
   ]);
   const ofPatient = <Item extends { patientId: string | null }>(items: Item[]) =>
     items.filter(({ patientId }) => patientId === id);
   return (
     <PatientActivity
       patient={{ id, name }}
-      visits={ofPatient(visits)}
+      visits={visits}
       services={services.map((service) => ({ id: service.id, name: service.name }))}
       vets={vets}
       estimates={ofPatient(estimates)}
@@ -147,7 +141,7 @@ async function Activity({ patient: { id, name } }: { patient: PatientData }) {
         reminders && {
           protocols: reminders.protocols,
           reminders: ofPatient(reminders.reminders),
-          pets: reminders.pets.filter((pet) => pet.id === id),
+          pets: reminders.pets,
         }
       }
       clinic={{ now, timezone }}
