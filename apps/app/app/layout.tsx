@@ -1,22 +1,11 @@
 import type { Metadata } from "next";
-import { Figtree, IBM_Plex_Mono, Newsreader } from "next/font/google";
+import { Mona_Sans } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
-import icon from "@repo/ui/brand/mark-solid.svg";
+import icon from "@repo/ui/brand/mark-lit.svg";
 import "./globals.css";
 
-const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
-  variable: "--font-newsreader",
-});
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-plex-mono",
-});
+const mona = Mona_Sans({ subsets: ["latin"], axes: ["wdth"], variable: "--font-mona" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app");
@@ -30,10 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const { common, error } = await getMessages(); // only what error.tsx needs, each area sends its own text
   return (
-    <html
-      lang={await getLocale()}
-      className={`${figtree.variable} ${newsreader.variable} ${plexMono.variable}`}
-    >
+    <html lang={await getLocale()} className={mona.variable}>
       <body className="bg-background font-sans text-foreground">
         <NextIntlClientProvider messages={{ common, error }}>{children}</NextIntlClientProvider>
       </body>

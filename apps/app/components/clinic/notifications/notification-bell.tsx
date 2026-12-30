@@ -63,7 +63,7 @@ export function NotificationBell({
         {unread.length > 0 && (
           <span
             aria-hidden
-            className="absolute top-0.5 right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-highlight px-1 text-xs font-medium text-highlight-foreground tabular-nums"
+            className="absolute top-0.5 right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-highlight px-1 text-xs font-semibold text-highlight-foreground ring-1 ring-highlight-foreground tabular-nums"
           >
             {unread.length}
           </span>

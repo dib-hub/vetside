@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { Choices } from "@/components/shared/choices";
 import { textLink } from "@/components/shared/text-link";
 import { Day, LedgerDate } from "@/components/shared/time";
-import { Mark } from "@/components/shared/mark";
+import { StampMark } from "@/components/shared/mark";
 import { ActionButton } from "@/components/shared/action-button";
 import { setMedicineStopped } from "@/lib/actions/owner";
 import type { TimelineEvent } from "@/lib/owner/types";
@@ -43,7 +43,7 @@ export function Timeline({ events }: { events: TimelineEvent[] }) {
               {e.item && <EditItem item={e.item} />}
               </div>
             </div>
-            {e.confirmed && <Mark className="text-primary" />}
+            {e.confirmed && <StampMark className="text-primary" />}
           </li>
         ))}
       </ol>

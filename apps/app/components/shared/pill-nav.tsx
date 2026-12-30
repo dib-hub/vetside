@@ -8,7 +8,7 @@ export function PillLink({ current, ...props }: Omit<ComponentProps<typeof Link>
   return (
     <Link
       aria-current={current ? "page" : undefined}
-      className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-input bg-card px-4 text-sm font-medium hover:bg-muted active:bg-muted aria-[current]:border-primary aria-[current]:bg-accent aria-[current]:text-accent-foreground"
+      className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-input bg-card px-4 text-sm font-medium not-aria-[current]:hover:bg-muted not-aria-[current]:active:bg-muted aria-[current]:border-primary aria-[current]:bg-primary aria-[current]:font-semibold aria-[current]:text-primary-foreground"
       {...props}
     />
   );

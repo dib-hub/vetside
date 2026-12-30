@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getTranslations } from "next-intl/server";
-import icon from "@repo/ui/brand/mark-solid.svg";
+import icon from "@repo/ui/brand/mark-lit.svg";
 
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const [shared, t] = await Promise.all([getTranslations("shared.common"), getTranslations("owner.app")]);

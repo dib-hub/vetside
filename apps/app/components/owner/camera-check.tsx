@@ -54,7 +54,7 @@ export function CameraCheck({ visitId }: { visitId: string }) {
           <video ref={video} autoPlay muted playsInline aria-label={t("your_camera")} className="aspect-video w-full -scale-x-100 rounded-lg bg-inverse object-cover" />
           <div className="grid gap-1">
             <p className="text-sm">{t("say_something")}</p>
-            <div className="h-2 overflow-hidden rounded-full bg-muted"><div ref={meter} className="h-full origin-left scale-x-0 rounded-full bg-primary" /></div>
+            <div className="h-2 overflow-hidden rounded-sm bg-muted"><div ref={meter} className="h-full origin-left scale-x-0 rounded-sm bg-primary" /></div>
           </div>
         </>
       ) : (

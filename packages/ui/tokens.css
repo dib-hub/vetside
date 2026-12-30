@@ -1,10 +1,12 @@
 /*
- * The design system's single source of truth. Brand: Evergreen and Oat, with the stamp.
+ * The design system's single source of truth. Brand: evergreen on white, with a little apricot.
+ * Apricot marks what is on over evergreen. It is never a large surface.
  *
  * Layer 1, brand: the only place a colour value is written. Rebranding or retuning means editing these blocks
  * and nothing else. Dark mode overrides only the values that move.
  * Layer 2, roles: what components use (bg-background, text-muted-foreground, border-input). Names follow shadcn/ui
  * so its components work unchanged.
+ * Layer 3, the three habits both apps share: how display type is set, how data is set, and the lamp on a key.
  *
  * Every text pair below is WCAG AA checked in both modes. Check any new pair before using it.
  */
@@ -14,27 +16,29 @@
 
 :root {
   color-scheme: light;
-  --brand-ground: #f7f3ec; /* oat */
-  --brand-ground-2: #efe8dc;
+  --brand-ground: #f3f6f4; /* near white */
+  --brand-ground-2: #e3eae6;
   --brand-paper: #ffffff;
-  --brand-ink: #13201c;
-  --brand-ink-2: #55625d;
+  --brand-ink: #10201b;
+  --brand-ink-2: #4d5f58;
   --brand-primary: #1a5c4e; /* evergreen */
   --brand-primary-hover: #12483d;
   --brand-on-primary: #ffffff;
-  --brand-deep: #0a2621;
+  --brand-deep: #0a2621; /* deep evergreen */
   --brand-on-deep: #ffffff;
-  --brand-tint: #ddebe5; /* mint */
-  --brand-line: #e3dccf;
-  --brand-control: #857e70; /* 3:1 or more on ground and paper: input and control borders */
-  --brand-highlight: #f0c28e; /* apricot: small emphasis and foil stamps on dark panels */
-  --brand-on-highlight: #13201c;
+  --brand-tint: #d9ebe3;
+  --brand-line: #d0dcd6;
+  --brand-control: #6a7d75; /* 3:1 or more on ground and paper: input and control borders */
+  --brand-highlight: #f0c28e; /* apricot: what is on, on dark surfaces */
+  --brand-on-highlight: #10201b;
+  --brand-lamp: #f0c28e; /* the strip at the end of a primary key */
   --brand-danger: #b42318;
   --brand-on-danger: #ffffff;
   --brand-warning: #8a5a00;
   --brand-warning-ground: #fcf0d8;
 }
 
+/* The same brand at night. */
 .dark {
   color-scheme: dark;
   --brand-ground: #0b1714;
@@ -50,10 +54,11 @@
   --brand-tint: #1b3a32;
   --brand-line: #223530;
   --brand-control: #6f8079;
-  --brand-danger: #f28b7d;
-  --brand-on-danger: #0b1714;
+  --brand-lamp: #ffffff;
+  --brand-danger: #f59a8d;
+  --brand-on-danger: #071821;
   --brand-warning: #f2cf8a;
-  --brand-warning-ground: #3a2a08;
+  --brand-warning-ground: #3a2c0d;
 }
 
 @theme inline {
@@ -84,8 +89,55 @@
   --color-input: var(--brand-control);
   --color-ring: var(--brand-primary);
 
-  /* Newsreader, Figtree, IBM Plex Mono. Each app sets the variables: next/font in apps/app, Astro fonts in apps/marketing. */
-  --font-display: var(--font-newsreader), ui-serif, Georgia, serif;
-  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace; /* stamps, record labels and counters only */
+  /* One family, Mona Sans. Its width does the work of a second one: wide for display, narrow for data. Each app sets
+     the variable: next/font in apps/app, Astro fonts in apps/marketing. */
+  --font-display: var(--font-mona), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-mona), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mona), ui-sans-serif, system-ui, sans-serif; /* stamps, record labels and counters only */
+
+  /* Nearly square. Only faces, dots and the stamp are round. */
+  --radius-sm: 0.1875rem;
+  --radius-md: 0.3125rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.5rem;
+  --radius-3xl: 0.5rem;
+}
+
+@layer components {
+  .font-display {
+    font-stretch: 114%;
+    font-weight: 560;
+    letter-spacing: -0.03em;
+  }
+  .font-mono {
+    font-stretch: 88%;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* A primary key carries a strip of light at its end. It brightens and widens when the key can be pressed right now. */
+@utility key-lamp {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block: 0.3125rem;
+    right: 0.3125rem;
+    width: 0.25rem;
+    border-radius: 0.125rem;
+    background: var(--brand-lamp);
+    opacity: 0.7;
+    transform-origin: right;
+    transition: opacity 200ms ease-out, transform 200ms ease-out;
+  }
+  &:hover::after,
+  &:focus-visible::after {
+    opacity: 1;
+    transform: scaleX(1.75);
+  }
+  &:disabled::after {
+    opacity: 0.25;
+    transform: none;
+  }
 }

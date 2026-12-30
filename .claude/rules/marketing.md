@@ -20,7 +20,7 @@ The marketing site carries the brand: 3D, scroll animation and scroll progress a
 ## Budgets (a change that breaks one does not merge)
 
 - LCP under 2.5 s on a mid-range phone; the LCP element is an image or text, never a canvas.
-- Each clip 2 MB or less, H.264, no sound, loaded only as the reader gets near it. Every photo and clip is credited in `public/media/CREDITS.md` with a licence that allows commercial use.
+- Each clip 2 MB or less, or 3.5 MB for the one film the scroll plays (desktop only), H.264, no sound, loaded only as the reader gets near it. Every photo and clip is credited in `public/media/CREDITS.md` with a licence that allows commercial use.
 - 60 fps target while scrolling. Animate `transform` and `opacity` only.
 - With `prefers-reduced-motion`, nothing pins, scrubs, parallaxes or rotates.
 

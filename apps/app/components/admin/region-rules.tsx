@@ -8,7 +8,7 @@ import { Disclosure } from "@/components/shared/disclosure";
 import { List } from "@/components/shared/list";
 import { textLink } from "@/components/shared/text-link";
 import { Day } from "@/components/shared/time";
-import { Mark } from "@/components/shared/mark";
+import { StampMark } from "@/components/shared/mark";
 import { Status } from "@/components/shared/status";
 import { withdrawRule } from "@/lib/actions/admin";
 import { regionCode, ruleState, versionsOf, waitingRule } from "@/lib/admin/logic";
@@ -42,7 +42,7 @@ export function RegionRules({ rules, region, today }: { rules: Rule[]; region: R
               <h2 className="font-medium">{t(`key_${key}`)}</h2>
               <div className="flex flex-wrap items-center gap-2">
                 {/* The stamp is only for a rule a person checked against its source. */}
-                {own?.source_url && !strict && <Mark className="text-primary" />}
+                {own?.source_url && !strict && <StampMark className="text-primary" />}
                 <p className="font-display text-xl"><RuleAnswer ruleKey={key} value={strict ? STRICT[key] : used.value} /></p>
                 <Status value={state} />
                 {used && !own && <Status value="inherited" />}

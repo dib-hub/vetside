@@ -7,7 +7,7 @@ import { PetCard } from "@/components/owner/pet-card";
 import { Week } from "@/components/owner/week";
 import { CardGrid, Column } from "@/components/shared/columns";
 import { List } from "@/components/shared/list";
-import { Mark } from "@/components/shared/mark";
+import { StampMark } from "@/components/shared/mark";
 import { PetPicture } from "@/components/shared/pet-picture";
 import { textLink } from "@/components/shared/text-link";
 import { Day, LedgerDate, When } from "@/components/shared/time";
@@ -93,7 +93,7 @@ async function OwnerHome({ viewer }: { viewer: Viewer }) {
                     {e.item && e.href
                       ? <a href={e.href} target="_blank" rel="noreferrer" className={textLink}>{eventName(e)}</a>
                       : <Link href={e.href ?? `/app/pets/${e.pet_id}?tab=timeline`} className={textLink}>{eventName(e)}</Link>}
-                    {e.confirmed && <Mark className="size-7 text-primary" />}
+                    {e.confirmed && <StampMark className="size-7 text-primary" />}
                   </li>
                 ))}
               </ul>

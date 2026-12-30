@@ -21,8 +21,8 @@ export function Meter({ label, used, limit }: { label: string; used: number; lim
         <p className="font-medium">{label}</p>
         <p className="text-sm whitespace-nowrap tabular-nums">{amount}</p>
       </div>
-      <div role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={limit} aria-valuenow={Math.min(used, limit)} aria-valuetext={`${amount}. ${t(state)}`} className="h-2 overflow-hidden rounded-full bg-border">
-        <div className={cn("h-full rounded-full", fills[state].bar)} style={{ width: `${Math.min(100, (used / limit) * 100)}%` }} />
+      <div role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={limit} aria-valuenow={Math.min(used, limit)} aria-valuetext={`${amount}. ${t(state)}`} className="h-2 overflow-hidden rounded-sm bg-border">
+        <div className={cn("h-full rounded-sm", fills[state].bar)} style={{ width: `${Math.min(100, (used / limit) * 100)}%` }} />
       </div>
       {state === "over" ? <Problem>{t(state)}</Problem> : <p className={cn("text-sm", fills[state].text)}>{t(state)}</p>}
     </div>

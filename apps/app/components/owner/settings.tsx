@@ -165,9 +165,9 @@ function Switch({ id, on, label, note, disabled, onClick, children }: { id: stri
         aria-describedby={`${id}-note`}
         disabled={disabled}
         onClick={onClick}
-        className={cn("relative h-7 w-12 shrink-0 rounded-full outline-offset-2 outline-ring before:absolute before:-inset-2 focus-visible:outline-2", on ? "bg-primary" : "bg-input")}
+        className={cn("relative h-7 w-12 shrink-0 rounded-lg outline-offset-2 outline-ring before:absolute before:-inset-2 focus-visible:outline-2", on ? "bg-primary" : "bg-input")}
       >
-        <span className={cn("absolute top-1 left-1 size-5 rounded-full bg-card transition-transform duration-200 ease-out", on && "translate-x-5")} />
+        <span className={cn("absolute top-1 left-1 size-5 rounded-sm bg-card transition-transform duration-200 ease-out", on && "translate-x-5")} />
       </button>
     </div>
   );

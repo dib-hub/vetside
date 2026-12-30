@@ -7,15 +7,53 @@ description: The house design system for this repo. Use before writing, changing
 
 The look is locked. `packages/ui/tokens.css` is the single source of truth for colour and type, and it overrides anything below, anything in a third-party skill, and your own taste. Do not propose a new palette, font pairing or visual style; apply this one. Never copy a value out of `tokens.css` into a component or into this file.
 
-## The brand: Evergreen and Oat, with the stamp
+## The brand: evergreen
 
-Calm and clinical like the best health brands, warm like the best pet brands. One deep evergreen on warm oat, apricot used sparingly, light serif headlines, real photography. The one distinctive device is the stamp: the mark a person leaves when they have checked something. It carries the product's first rule (AI prepares, a human approves) into the look.
+A calm clinic by day, a house with a lamp on by night. Deep evergreen and clean white do the work, and a little apricot marks what matters. Both apps use it. The marketing site tells it as a story from 9:12 PM to 7:30 AM; the product is the same clinic in daylight, quiet and exact.
+
+Three ideas carry it. When a new screen needs a decision, decide from these:
+
+1. **Green and white are the building; apricot is the lamp.** Surfaces, type and controls are evergreen and white. No cream, no oat. The rest of the warmth comes from photographs of animals and people.
+2. **Apricot means on.** `highlight` marks what is switched on over a dark surface: the current menu item, the strip on a key, an approved letter. It is a flat colour. Nothing glows: no coloured shadows, no halos, no blurred light behind type or buttons.
+3. **A person decides.** The strongest emphasis on a screen belongs to a human approval, because that is the product's first rule (AI prepares, a human approves).
+
+### Colour
+
+Values live in `tokens.css` only. By role:
+
+| Role | What it is | Use |
+| --- | --- | --- |
+| `background`, `muted` | White with a breath of green; a panel beside it | Page, trays, table heads |
+| `card` | Pure white | Anything that holds content |
+| `primary` | Evergreen | The one main key on a screen, the current tab, links |
+| `inverse` | Deep evergreen, the night colour | Sidebars, the video room, night scenes |
+| `highlight` | Apricot | What is on, over `inverse` or `primary`. On a light surface it needs a dark edge or it disappears |
+| `secondary`, `accent` | Pale green | Good states, hover, quiet selection |
+| `warning`, `destructive` | Outside the brand on purpose | Only for what needs attention or is dangerous |
+
+### Shape
+
+- Precise, not soft: corners are 3 to 8px (`rounded-sm` to `rounded-3xl` already resolve to that). Only faces, status dots, notification counts and the stamp are round. No pills.
+- Depth comes from surfaces and hairlines, not from shadows. Panels sit side by side with a 1px gap.
+
+### Keys
+
+- A button is a key. The primary one is evergreen with an apricot strip at its end (`key-lamp`), which brightens when the key can be pressed. One lit key per screen: a second action is `outline`, a third is `ghost`.
+- Switches between views (menus, tabs in a tray, plan switches) are keys in a tray: the current one is pressed, in `primary` on light surfaces and in `highlight` on dark ones.
+- On the marketing site the strip's colour fills the whole key when it is pointed at. In the product it only brightens.
 
 ### The mark
 
-- `packages/ui/brand/mark.svg`: a round stamp with a dashed inner ring and a V that is also a tick. It draws in `currentColor`, so set its colour with a text role: `text-primary` on light surfaces, `text-inverse-foreground` or `text-highlight` on `bg-inverse`.
-- `packages/ui/brand/mark-solid.svg`: the filled form for favicons, app icons and any size under 24px. It is an asset file, so it carries its own colour values.
-- The wordmark is live text: "PetVet" in `font-display`, weight 500, tracking -0.01em, beside the mark with a gap of half the mark's width. Never redraw, stretch, outline or recolour either one. Minimum mark size 20px; clear space of half its width on every side.
+- `packages/ui/brand/mark.svg`: a crescent, cut square at the top and tapering to a point. A moon, for care after hours, and a pet curled up. It draws in `currentColor`: `text-primary` on light surfaces, `text-inverse-foreground` or `text-highlight` on `bg-inverse`.
+- `packages/ui/brand/mark-lit.svg`: the crescent in white on an evergreen tile, for favicons, app icons and any size under 24px. It is an asset file, so it carries its own colour values.
+- `packages/ui/brand/stamp.svg`: the small round stamp with a tick, for confirmed items only (see below). It is not the logo.
+- The wordmark is live text: "PetVet" in `font-display`, weight 640, beside the mark with a gap of about a third of the type size, the mark centred on the capitals. Never redraw, stretch, outline or recolour either one. Minimum mark size 20px; clear space of half its width on every side.
+
+### Photography
+
+- Real animals and people, sharp enough to see single hairs, at home in the evening or on white by day. The animal keeps its natural colour; everything round it is graded to deep evergreen, with warm lamplight.
+- Luna is one dog, a black and white border collie. Use the same dog everywhere she is named.
+- No soft, noisy or enlarged footage. Start from 4K for anything that fills a screen.
 
 ### The stamp
 
@@ -26,8 +64,8 @@ A stamp means a person confirmed or approved this. Use it only for that:
 
 How it is built:
 
-- A ring (1.5px), a dashed inner ring (1px), and in the centre a tick, a date or initials. Ring text is `font-mono`, uppercase, tracking 0.14em, 12px or larger, naming what happened and who or when: `CONFIRMED · 14 JAN`.
-- Colour: `text-primary` on light surfaces; `text-highlight` (apricot, the foil) on `bg-inverse`.
+- A ring (1.5px), a dashed inner ring (1px), and in the centre a tick, a date or initials. Ring text is semibold, sentence case, 12px or larger, naming what happened and who or when: `Approved · Dr. Patel · Dec 21`.
+- Colour: `text-primary` on light surfaces; `text-highlight` on `bg-inverse`.
 - In the product it sits straight, at most one per card or row, and never replaces the text status beside it. On the marketing site it may tilt 8 to 14 degrees anticlockwise, one per section.
 - Lists of records and timeline entries are ruled like a ledger: hairline `border-border` rules between rows, a `font-mono` date or id in the first column.
 
@@ -45,7 +83,7 @@ The rules come in three tiers.
 - No hex, `rgb()`, `hsl()` or `oklch()` literal, no arbitrary colour (`bg-[#...]`), no stock Tailwind palette (`bg-green-700`) and no hard-coded shadow or border colour in a component. Zero and structural values (`transparent`, `currentColor`) are exempt.
 - Choose a role by what the element is, not by the hue it has today. A missing role is added to layer 2 of `tokens.css`; a missing brand colour is added to layer 1.
 - Always pair a surface with its own foreground: `bg-primary text-primary-foreground`, never `bg-primary text-white`.
-- `highlight` is for small emphasis with `highlight-foreground` text. It is never a button, a large surface, or more than about 5% of a viewport.
+- `highlight` is for small emphasis with `highlight-foreground` text. It is never a large surface, or more than about 5% of a viewport. Over `inverse` it may be the one lit key; on a light surface it is never a button.
 
 ### Contrast and colour meaning
 
@@ -55,7 +93,7 @@ The rules come in three tiers.
 
 ### Type
 
-- `font-display` (Newsreader, 400 to 500, optical size on) for display text and headings. `font-sans` (Figtree, 400, 500, 600) for interface and text. `font-mono` (IBM Plex Mono, 400, 500) only for stamp text, record labels (dates, ids) and counters; never for body text, headings or buttons. No other family.
+- One family, Mona Sans, set at three widths. `font-display` (wide, 560, tight) for display text and headings; `font-sans` (normal, 400, 500, 600) for interface and text; `font-mono` (narrow, tabular figures) only for record labels (dates, ids) and counters. The classes set width, weight and spacing; do not set them by hand. No other family.
 - Sizes in px: 64 and 48 display; 36 and 28 headings; 20, 18, 16 body (line height 24); 14; 12. Nothing in between, nothing under 12.
 - Doses, weights, money and times use `tabular-nums`.
 - Prose lines are 45 to 75 characters wide.
@@ -101,7 +139,7 @@ The rules come in three tiers.
 
 - Dark is opt-in: `class="dark"` on `<html>`. It is defined in the `.dark` block of `tokens.css`, which overrides only the brand values that move. The marketing site stays light.
 - Components need no `dark:` colour utilities: roles already resolve to the right value. Use `dark:` only for things that are not colour roles, such as swapping an image.
-- Dark is designed, not inverted: the ground is never pure black, text never pure white, and the primary is lighter and less saturated. Keep it that way when retuning, and contrast-check every pair again.
+- Dark is designed, not inverted: the ground is deep evergreen (never pure black), text is never pure white, and the keys are what is lit. Keep it that way when retuning, and contrast-check every pair again.
 - Test both modes before calling a screen done.
 
 ## Finish

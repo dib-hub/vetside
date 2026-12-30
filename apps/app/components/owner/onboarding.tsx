@@ -60,7 +60,7 @@ export function Onboarding({ viewer, linked, invites, pet }: { viewer: Viewer; l
     <Page narrow title={t(`${name}_title`)} intro={t(`${name}_intro`)}>
       <div className="grid gap-2">
         <p className="text-sm text-muted-foreground">{t("progress", { step, total: STEPS.length })}</p>
-        <div aria-hidden className="flex gap-2">{STEPS.map((s, i) => <span key={s} className={`h-1 flex-1 rounded-full ${i < step ? "bg-primary" : "bg-border"}`} />)}</div>
+        <div aria-hidden className="flex gap-2">{STEPS.map((s, i) => <span key={s} className={`h-1 flex-1 rounded-sm ${i < step ? "bg-primary" : "bg-border"}`} />)}</div>
       </div>
       {bodies[name]}
       {step > 1 && <Button variant="ghost" className="justify-self-start" disabled={pending} onClick={() => run(onboardingBack)}>{t("back")}</Button>}

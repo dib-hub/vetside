@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 export async function Brand() {
   const t = await getTranslations("app");
   return (
-    <p className="flex items-center gap-3.5 font-display text-xl font-medium tracking-[-0.01em]">
+    <p className="flex items-center gap-2.5 font-display text-xl font-[640]">
       {/* A mask lets the mark take the text colour, which an <img> cannot. */}
       <span
         aria-hidden

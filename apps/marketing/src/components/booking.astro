@@ -1,0 +1,86 @@
+---
+import mark from "@repo/ui/brand/mark.svg?raw";
+import { en } from "../copy/en";
+import Button from "./button.astro";
+import Icon from "./icon.astro";
+
+const t = en.book;
+// Receives the request as JSON by POST. Until it is set, the form works and says that nothing was sent.
+const endpoint: string | undefined = import.meta.env.PUBLIC_DEMO_ENDPOINT;
+const text = { errors: t.errors, sending: t.sending, card: t.card };
+---
+
+<dialog id="book" class="book" aria-labelledby="book-title" data-lenis-prevent data-endpoint={endpoint} data-text={JSON.stringify(text)}>
+	<div class="book-body">
+		<form novalidate method="dialog">
+			<h2 id="book-title" class="font-display text-4xl tracking-[-0.02em]" tabindex="-1">{t.title}</h2>
+			<ol class="book-steps">{t.steps.map((step, i) => <li aria-current={i === 0 ? "step" : undefined}>{step}</li>)}</ol>
+
+			<div data-step="0">
+				<fieldset aria-describedby="book-day-error">
+					<legend>{t.day}</legend>
+					<div class="book-days" data-days></div>
+					<p class="book-error" id="book-day-error" data-error="day" hidden><Icon name="alert" class="size-4" /><span></span></p>
+				</fieldset>
+				<fieldset class="mt-7">
+					<legend>{t.time}</legend>
+					<div class="grid gap-2 sm:grid-cols-3">
+						{t.times.map(({ id, name, hours }) => (
+							<label class="pick"><input type="radio" name="time" value={id} data-name={name} data-hours={hours} checked={id === "evening"} /><span class="block font-semibold">{name}</span><span class="text-sm">{hours}</span></label>
+						))}
+					</div>
+					<p class="mt-3 text-sm text-muted-foreground">{t.zone} <span data-zone></span></p>
+				</fieldset>
+				<div class="book-actions"><Button large data-next>{t.next}</Button></div>
+			</div>
+
+			<div data-step="1" hidden>
+				<div class="grid gap-x-5 gap-y-4 sm:grid-cols-2">
+					{([["name", t.name, "text", "name"], ["clinic", t.clinic, "text", "organization"], ["email", t.email, "email", "email"]] as const).map(([name, label, type, complete]) => (
+						<div>
+							<label class="book-label" for={`book-${name}`}>{label}</label>
+							<input class="book-input" id={`book-${name}`} name={name} type={type} autocomplete={complete} maxlength="200" required aria-describedby={`book-${name}-error`} />
+							<p class="book-error" id={`book-${name}-error`} data-error={name} hidden><Icon name="alert" class="size-4" /><span></span></p>
+						</div>
+					))}
+					<fieldset>
+						<legend>{t.locations}</legend>
+						<div class="grid grid-cols-[auto_auto_auto] gap-2">{t.locationOptions.map((option, i) => <label class="pick pick-small"><input type="radio" name="locations" value={option} checked={i === 0} />{option}</label>)}</div>
+					</fieldset>
+				</div>
+				<fieldset class="mt-6">
+					<legend>{t.first}</legend>
+					<div class="flex flex-wrap gap-2">{t.topics.map(({ id, text }, i) => <label class="pick pick-small"><input type="radio" name="topic" value={id} data-name={text} checked={i === 0} />{text}</label>)}</div>
+				</fieldset>
+				<p class="book-error" data-error="send" role="alert" hidden><Icon name="alert" class="size-4" /><span></span></p>
+				<div class="book-actions"><button type="button" class="button-quiet" data-back>{t.back}</button><Button type="submit" large icon="camera" data-send>{t.send}</Button></div>
+			</div>
+
+			<div data-step="2" hidden>
+				<h3 class="font-display text-4xl" tabindex="-1">{endpoint ? t.sent : t.preview}</h3>
+				<p class="mt-4 max-w-sm text-lg leading-relaxed">{endpoint ? t.sentBody : t.previewBody}</p>
+				<div class="book-actions"><Button large data-close>{t.done}</Button></div>
+			</div>
+		</form>
+
+		<div class="book-sky" data-sky="evening">
+			<span class="book-light book-morning"></span><span class="book-light book-midday"></span>
+			<div class="book-orb" aria-hidden="true"><Fragment set:html={mark} /><span></span></div>
+			<div class="book-card" aria-live="polite">
+				<p class="text-sm font-semibold">{t.card.title}</p>
+				<p class="mt-2 text-balance font-display text-4xl leading-[1.05] tracking-[-0.02em]" data-show="day">{t.card.day}</p>
+				<p class="mt-1 text-lg" data-show="time"></p>
+				<p class="book-line"><span data-show="name">{t.card.who}</span><span data-show="clinic">{t.card.clinic}</span></p>
+				<p class="book-line"><span>{t.card.first}</span><span data-show="topic"></span></p>
+			</div>
+		</div>
+		<button type="button" class="book-close" data-close aria-label={t.close}><Icon name="close" class="size-6" /></button>
+	</div>
+</dialog>
+
+<script>
+	import { startBooking } from "../scripts/booking";
+
+	const dialog = document.querySelector<HTMLDialogElement>("#book");
+	if (dialog) startBooking(dialog);
+</script>

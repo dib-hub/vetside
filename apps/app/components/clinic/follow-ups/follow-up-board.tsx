@@ -106,10 +106,10 @@ export function FollowUpBoard({
 
   return (
     <>
-      <dl className="flex flex-col gap-1 border-l-2 border-primary pl-4">
+      <dl className="flex w-full flex-col gap-1 rounded-lg bg-inverse px-5 py-4 text-inverse-foreground sm:w-fit sm:min-w-72">
         <dt className="text-sm">{t("wonBack")}</dt>
-        <dd className="text-[1.75rem] leading-9 tabular-nums">{money(won.amountCents, clinic.settings.currency)}</dd>
-        <dd className="text-sm text-muted-foreground">{t("wonBackCount", { count: won.count })}</dd>
+        <dd className="font-display text-[1.75rem] leading-9 text-highlight tabular-nums">{money(won.amountCents, clinic.settings.currency)}</dd>
+        <dd className="text-sm text-inverse-foreground/80">{t("wonBackCount", { count: won.count })}</dd>
       </dl>
 
       {items.length === 0 ? (
@@ -162,10 +162,10 @@ export function FollowUpBoard({
               {COLUMNS.map((column) => {
                 const columnItems = shown.filter(({ followUp }) => columnOf(followUp) === column);
                 return (
-                  <section key={column} aria-labelledby={`follow-ups-${column}`} className="min-w-0">
+                  <section key={column} aria-labelledby={`follow-ups-${column}`} className="min-w-0 rounded-lg bg-muted p-3">
                     <h3
                       id={`follow-ups-${column}`}
-                      className="mb-3 flex items-baseline justify-between gap-2 border-b border-input pb-2 text-sm font-semibold"
+                      className="mb-3 flex items-baseline justify-between gap-2 text-sm font-semibold"
                     >
                       {t(`columns.${column}`)}
                       <span className="font-mono text-sm font-normal text-muted-foreground">{columnItems.length}</span>

@@ -1,0 +1,11 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "./icon.astro";
+
+/** The key: a film-dark or lit body with a lamp at its end. Pointed at, the light floods out of the lamp across the key. */
+type Props = { icon?: "camera" | "check"; large?: boolean } & HTMLAttributes<"a"> & Omit<HTMLAttributes<"button">, keyof HTMLAttributes<"a">> & { type?: "button" | "submit" };
+const { icon, large, class: className, href, ...rest } = Astro.props;
+const Tag = href ? "a" : "button";
+---
+
+<Tag href={href} type={href ? undefined : "button"} class:list={["button", large && "button-large", className]} {...rest}><span><slot /></span>{icon && <Icon name={icon} />}</Tag>

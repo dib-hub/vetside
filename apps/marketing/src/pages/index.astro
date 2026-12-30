@@ -1,38 +1,37 @@
 ---
-import { Font } from "astro:assets";
-import icon from "@repo/ui/brand/mark-solid.svg?url";
+import { Font, Picture } from "astro:assets";
+import icon from "@repo/ui/brand/mark-lit.svg?url";
 import mark from "@repo/ui/brand/mark.svg?raw";
-import approve from "../assets/places/approve.jpg";
-import check from "../assets/places/check.jpg";
-import clinic from "../assets/places/clinic.jpg";
-import distance from "../assets/places/distance.jpg";
-import home from "../assets/places/home.jpg";
-import landing from "../assets/places/landing.jpg";
-import sky from "../assets/places/sky.jpg";
-import visit from "../assets/places/visit.jpg";
+import lunaCut from "../assets/acts/luna-cut.webp";
+import luna from "../assets/acts/luna.jpg";
+import check from "../assets/acts/check.jpg";
+import lunaDay from "../assets/acts/luna-day.webp";
+import night from "../assets/acts/night.jpg";
+import town from "../assets/acts/town.jpg";
+import xray from "../assets/acts/xray.jpg";
+import Act from "../components/act.astro";
+import Booking from "../components/booking.astro";
+import Button from "../components/button.astro";
 import Icon from "../components/icon.astro";
-import Place from "../components/place.astro";
-import ProductScreens from "../components/product-screens.astro";
-import Screen from "../components/screen.astro";
+import Stamp from "../components/stamp.astro";
 import { en as t } from "../copy/en";
 import "../styles/global.css";
 
-// Set PUBLIC_DEMO_URL to the scheduling page (Calendly, HubSpot or similar). Until then the button shows a placeholder.
-const demoUrl: string | undefined = import.meta.env.PUBLIC_DEMO_URL;
-const bookHref = demoUrl ?? `#${t.landing.id}`;
 
-const shots = [
-	{ image: home, video: "home.mp4", focus: "0.62 0.66", tone: "light" },
-	{ image: distance, video: "distance.mp4", focus: "0.5 0.55", tone: "dark", once: true },
-	{ image: check, video: "check.mp4", focus: "0.72 0.55", tone: "dark" },
-	{ image: visit, video: "visit.mp4", focus: "0.44 0.4", tone: "dark" },
-	{ image: clinic, focus: "0.66 0.4", tone: "dark" },
-	{ image: approve, video: "approve.mp4", focus: "0.55 0.4", tone: "light" },
-	{ image: sky, video: "sky.mp4", focus: "0.6 0.5", tone: "light" },
-] as const;
-const screens = { check: "check", visit: "visit", rules: "rules", approval: "approval", record: "record" } as const;
-const stops = [...t.places, { id: "console", label: t.console.label }, { id: t.landing.id, label: t.landing.label }];
-const pad = (n: number) => String(n).padStart(2, "0");
+const { home, town: questions, check: firstCheck, visit, rules, approval, record } = t.acts;
+/** "9:12 PM" as minutes since midnight. */
+const minuteOf = (time: string) => {
+	const [, h, m, half] = /^(\d+):(\d+) (AM|PM)$/.exec(time) ?? [];
+	return (Number(h) % 12) * 60 + Number(m) + (half === "PM" ? 720 : 0);
+};
+const stops = [
+	...Object.entries(t.acts).map(([id, { label, time }]) => ({ id, label, time })),
+	{ id: "console", label: t.console.label, time: "" },
+	{ id: t.landing.id, label: t.landing.label, time: "" },
+];
+// Where each question floats over the town: from the left, from the bottom, depth.
+const windows = ["0.34 0.5 0.5", "0.68 0.555 0.35", "0.55 0.36 0.8", "0.5 0.55 0.3", "0.71 0.42 0.6"];
+const states = ["0.213 0.627 0", "0.787 0.846 0", "0.245 0.45 0"];
 ---
 
 <html lang="en">
@@ -45,211 +44,361 @@ const pad = (n: number) => String(n).padStart(2, "0");
 		<meta property="og:type" content="website" />
 		<meta property="og:title" content={t.meta.title} />
 		<meta property="og:description" content={t.meta.description} />
-		<Font cssVariable="--font-figtree" preload />
-		<Font cssVariable="--font-newsreader" preload />
-		<Font cssVariable="--font-plex-mono" />
+		<Font cssVariable="--font-mona" />
 		<script is:inline>
-			// Decided before first paint so the page never jumps. shortcut: phones, touch and low-power devices get the stacked page, give them a flight of their own once it is designed and tested on real phones
+			// Decided before first paint so the page never jumps. shortcut: phones, touch and low-power devices get the stacked page, give them a stage of their own once it is designed and tested on real phones
 			if (
 				matchMedia("(prefers-reduced-motion: no-preference) and (pointer: fine) and (min-width: 1024px) and (min-height: 38rem)").matches &&
 				(navigator.hardwareConcurrency || 0) > 4 &&
 				(navigator.deviceMemory || 8) > 4
 			)
-				document.documentElement.classList.add("flight");
+				document.documentElement.classList.add("story");
 		</script>
 	</head>
 	<body class="bg-background font-sans text-foreground">
-		<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">{t.skip}</a>
-
-		<div id="stage" class="fixed inset-0 z-0" aria-hidden="true" data-papers={JSON.stringify(t.record.papers)}></div>
-
-		<header class="fixed inset-x-0 top-0 z-30 border-b border-border bg-card lg:inset-x-8 lg:top-4 lg:mx-auto lg:max-w-7xl lg:rounded-xl lg:border">
-			<div class="flex items-center justify-between gap-6 py-3 pr-3 pl-5">
-				<a href="/" class="flex min-h-11 items-center gap-3 font-display text-xl font-medium tracking-[-0.01em]">
-					<span class="size-7 text-primary" aria-hidden="true" set:html={mark} />
-					{t.brand}
-				</a>
-				<div class="flex items-center gap-6">
-					<div class="header-swap hidden lg:grid">
-						<nav aria-label={t.nav.label} class="header-links flex items-center gap-8 text-sm">
-							{t.nav.links.map((link) => <a href={link.href} class="inline-flex min-h-11 items-center hover:text-primary">{link.text}</a>)}
-						</nav>
-						<p class="header-cta flex items-center justify-end gap-2 text-sm text-muted-foreground" aria-hidden="true"><span data-cta-text></span><Icon name="arrow" class="size-4" /></p>
-					</div>
-					<a href={bookHref} class="button-primary">{t.nav.book}</a>
-				</div>
+		<header class="chrome site-head fixed inset-x-0 top-0 z-30">
+			<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">{t.skip}</a>
+			<div class="bar">
+				<a href="/" class="lockup font-display"><span aria-hidden="true" set:html={mark} />{t.brand}</a>
+				<nav aria-label={t.nav.label} class="menu">
+					{t.nav.links.map((link) => <a href={link.href}>{link.text}</a>)}
+				</nav>
+				<Button href={`#${t.landing.id}`} data-book icon="camera">{t.nav.book}</Button>
 			</div>
 			<div class="page-progress lg:hidden" aria-hidden="true"></div>
 		</header>
 
-		<main id="main" class="relative z-10">
-			{t.places.map((place, i) => {
-				const screen = screens[place.id as keyof typeof screens];
-				return (
-					<Place {...place} {...shots[i]!} first={i === 0}>
-						{i === 0 && (
-							<p class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
-								<a href={bookHref} class="button-primary button-large">{t.nav.book}</a>
-								<a href="#check" class="inline-flex min-h-11 items-center underline decoration-1 underline-offset-4 hover:text-primary">{t.nav.links[0].text}</a>
-							</p>
-						)}
-						{screen && <ProductScreens slot="card" name={screen} />}
-					</Place>
-				);
-			})}
+		<main id="main">
+			<div id="stage" aria-hidden="true" data-dawn={minuteOf(record.time) + 1440} data-papers={JSON.stringify(record.papers)}></div>
 
-			<div id="ground" data-chapter data-cta={t.console.cta} class="relative bg-background">
-				<section id="console" aria-labelledby="console-title" class="px-6 py-24 md:px-16 lg:pt-40">
-					<div class="mx-auto max-w-7xl">
-						<div class="reveal grid gap-6 lg:grid-cols-[3fr_2fr] lg:items-end lg:gap-16">
-							<h2 id="console-title" class="font-display text-4xl leading-[1.08] tracking-[-0.02em] text-balance md:text-5xl">{t.console.title}</h2>
-							<p class="max-w-md text-lg leading-relaxed text-muted-foreground">{t.console.body}</p>
-						</div>
-						<Screen title={t.console.boardTitle} class="reveal mt-12">
-							<div class="overflow-x-auto" tabindex="0" role="group" aria-label={t.console.boardTitle}>
-								<ul class="grid min-w-[62rem] grid-cols-5 divide-x divide-border">
-									{t.console.columns.map((column) => (
-										<li class="min-h-72 p-4">
-											<p class="flex items-center justify-between text-sm font-semibold">{column.name}<span class="font-mono text-xs font-normal text-muted-foreground">{column.cards.length}</span></p>
-											<ul class="mt-4 grid gap-3">
-												{column.cards.map(([name, kind, when]) => (
-													<li class="rounded-lg border border-border bg-background p-4">
-														<p class="font-semibold">{name}</p>
-														<p class="mt-1 text-sm text-muted-foreground">{kind}</p>
-														<p class="mt-3 text-sm tabular-nums">{when}</p>
-													</li>
-												))}
-											</ul>
-										</li>
-									))}
-								</ul>
-							</div>
-						</Screen>
-						<dl class="mt-16 grid gap-x-16 gap-y-8 md:grid-cols-3">
-							{t.console.points.map(([term, text]) => (
-								<div class="reveal border-t border-foreground pt-4"><dt class="text-xl font-semibold">{term}</dt><dd class="mt-2 leading-relaxed text-muted-foreground">{text}</dd></div>
-							))}
-						</dl>
+			<Act id="home" {...home} minute={minuteOf(home.time)} scene="film" file="luna" focus="0.5 0.52" relief={0.26} drop={0.34}>
+				<div slot="photo" class="hero-photo" aria-hidden="true">
+					<Picture src={luna} alt="" formats={["avif", "webp"]} widths={[640, 960, 1280, 1920]} sizes="(max-aspect-ratio: 1/1) 180vw, 100vw" loading="eager" fetchpriority="high" />
+					<p class="hero-clock font-display">{home.time.split(" ")[0]}<small>{home.time.split(" ")[1]}</small></p>
+					<Picture src={lunaCut} alt="" formats={["avif", "webp"]} widths={[640, 960, 1280, 1920]} sizes="(max-aspect-ratio: 1/1) 180vw, 100vw" loading="eager" />
+				</div>
+				<h1 id="home-title" class="title-xl">{home.title.split(". ").map((line, i) => <span class="block">{i ? line : `${line}.`}</span>)}</h1>
+				<div class="act-aside">
+					<p class="text-lg leading-relaxed text-pretty">{home.body}</p>
+					<Button href={`#${t.landing.id}`} data-book icon="camera" large class="mt-6">{t.nav.book}</Button>
+				</div>
+			</Act>
+
+			<Act id="town" topic="visits" {...questions} minute={minuteOf(questions.time)} scene="film" file="town" scrub focus="0.5 0.45" relief={0.9} image={town}>
+				<div class="act-words">
+					<h2 id="town-title" class="title-xl">{questions.title}</h2>
+					<p class="mt-6 text-lg leading-relaxed text-pretty">{questions.body}</p>
+				</div>
+				<ul class="voices">
+					{questions.questions.map((question, i) => (
+						<li data-pin={windows[i]}><q class="voice font-display" data-at={(0.04 + i * 0.13).toFixed(2)} style={`--size:${[2.1, 1.5, 2.6, 1.3, 1.9][i]}rem`}>{question}</q></li>
+					))}
+				</ul>
+			</Act>
+
+			<Act id="check" topic="safety" {...firstCheck} minute={minuteOf(firstCheck.time)} scene="film" file="check" focus="0.42 0.4" relief={0.4} image={check}>
+				<div class="act-words check-words">
+					<div data-at="0" data-until="0.64">
+						<h2 id="check-title" class="title">{firstCheck.title}</h2>
+						<p class="mt-5 leading-relaxed text-pretty">{firstCheck.body}</p>
 					</div>
-				</section>
-
-				<section aria-labelledby="beside-title" class="bg-muted px-6 py-24 md:px-16 lg:py-32">
-					<div class="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[2fr_3fr] lg:gap-24">
-						<div class="reveal">
-							<h2 id="beside-title" class="font-display text-4xl leading-[1.12] tracking-[-0.01em] text-balance">{t.beside.title}</h2>
-							<p class="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">{t.beside.body}</p>
+					<div data-at="0.66" data-until="0.85">
+						<p class="title">{firstCheck.ifYes}</p>
+						<p class="mt-5 leading-relaxed text-pretty">{firstCheck.ifYesBody}</p>
+					</div>
+					<div data-at="0.87">
+						<p class="title">{firstCheck.clear}</p>
+						<p class="mt-5 leading-relaxed text-pretty">{firstCheck.clearBody}</p>
+					</div>
+				</div>
+				<div class="checkin">
+					<div class="checkin-card">
+						<div class="flex items-center gap-3">
+							<span class="checkin-pet"><Picture src={check} alt="" formats={["avif", "webp"]} widths={[320]} sizes="160px" /></span>
+							<p class="leading-snug"><span class="block font-semibold">{firstCheck.card}</span><span class="text-sm text-muted-foreground">{firstCheck.pet}</span></p>
 						</div>
-						<div class="reveal grid sm:grid-cols-2">
-							{([[t.beside.ours, t.beside.oursList, true], [t.beside.theirs, t.beside.theirsList, false]] as const).map(([title, list, ours]) => (
-								<div class:list={["p-8", ours ? "bg-primary text-primary-foreground" : "bg-card"]}>
-									<h3 class="text-xl font-semibold">{title}</h3>
-									<ul class="mt-6">{list.map((item) => <li class:list={["border-t py-3", ours ? "border-primary-foreground/30" : "border-border"]}>{item}</li>)}</ul>
+						<div class="tally" aria-hidden="true">{[0.14, 0.34, 0.52, ...firstCheck.rest.map((_, i) => 0.56 + i * 0.012)].map((at) => <span data-at={at.toFixed(3)}></span>)}</div>
+						<ol class="asks">
+							{firstCheck.asks.map(({ spot, question, why }, i) => (
+								<li data-at={[0, 0.2, 0.39][i]} data-until={[0.2, 0.39, 0.54][i]}>
+									<p class="flex justify-between text-sm text-muted-foreground"><span>{spot}</span><span>{i + 1} {firstCheck.count}</span></p>
+									<p class="mt-3 font-display text-xl leading-[1.25] text-balance">{question}</p>
+									<p class="mt-3 text-sm leading-relaxed text-muted-foreground">{why}</p>
+									<p class="answers"><span aria-hidden="true">{firstCheck.yes}</span><span data-at={[0.14, 0.34, 0.52][i]}>{firstCheck.no}</span></p>
+								</li>
+							))}
+							<li data-at="0.54" data-until="0.86">
+								<p class="font-display text-xl leading-[1.25]">{firstCheck.restTitle}</p>
+								<ul class="mt-4">{firstCheck.rest.map((item, i) => <li class="quick"><span>{item}</span><span data-at={(0.56 + i * 0.012).toFixed(3)}>{firstCheck.no}</span></li>)}</ul>
+							</li>
+							<li class="checkin-clear" data-at="0.86">
+								<Icon name="check" class="size-8 text-primary" />
+								<p class="mt-4 font-display text-4xl leading-tight">{firstCheck.clearCard}</p>
+								<p class="checkin-next">{firstCheck.clearNext}</p>
+							</li>
+						</ol>
+					</div>
+					<div class="checkin-stop" data-at="0.66" data-until="0.85">
+						<Icon name="alert" class="size-8" />
+						<p class="mt-5 font-display text-4xl leading-[1.05] text-balance">{firstCheck.alertTitle}</p>
+						<p class="mt-3 leading-relaxed">{firstCheck.alertBody}</p>
+						<ul>{firstCheck.actions.map((action, i) => <li><Icon name={(["phone", "directions", "bell"] as const)[i]!} />{action}</li>)}</ul>
+					</div>
+				</div>
+			</Act>
+
+			<Act id="visit" topic="visits" {...visit} minute={minuteOf(visit.time)} scene="film" file="night" focus="0.42 0.55" relief={0.5} image={night}>
+				<div class="act-words">
+					<h2 id="visit-title" class="title">{visit.title}</h2>
+					<p class="mt-5 leading-relaxed text-pretty">{visit.body}</p>
+				</div>
+				<figure class="call">
+					<div data-slot="call"><Picture src={check} alt="" formats={["avif", "webp"]} widths={[480, 960]} sizes="(min-width: 1024px) 34rem, 100vw" /></div>
+					<figcaption class="mt-4 grid gap-x-8 gap-y-2 text-sm leading-relaxed sm:grid-cols-[auto_1fr]">
+						<p><span class="block font-semibold">{visit.window}</span><span class="flex items-center gap-2"><span class="live-dot" aria-hidden="true"></span>{visit.status}</span></p>
+						<p><span class="block font-semibold">{visit.noteTitle}</span>{visit.note}</p>
+					</figcaption>
+				</figure>
+			</Act>
+
+			<Act id="rules" topic="rules" {...rules} minute={minuteOf(rules.time)} scene="map">
+				<div class="act-words">
+					<h2 id="rules-title" class="title-xl">{rules.title}</h2>
+					<p class="text-lg leading-relaxed text-pretty">{rules.body}</p>
+					<p class="mt-4 text-sm">{rules.note}</p>
+				</div>
+				<ul class="states">
+					{rules.states.map((state, i) => (
+						<li data-pin={states[i]} data-side={i === 1 ? "left" : undefined}><div class="state" data-at={(i * 0.303 + 0.06).toFixed(3)} data-until={i < 2 ? (i * 0.303 + 0.3).toFixed(3) : undefined}><h3 class="font-display text-3xl">{state.name}</h3><p class="mt-1">{state.mode}</p><p class="font-semibold">{state.limit}</p></div></li>
+					))}
+				</ul>
+			</Act>
+
+			<Act id="approval" topic="records" {...approval} minute={minuteOf(approval.time)} scene="sheet">
+				<h2 id="approval-title" class="title-xl act-words">{approval.title}</h2>
+				<article class="letter bg-card text-card-foreground" data-slot="sheet">
+					<p class="flex items-baseline justify-between gap-4 text-sm"><span>{approval.from}</span><span class="grid text-right font-semibold *:col-start-1 *:row-start-1"><span class="letter-draft text-warning-foreground" data-at="0" data-until="0.62" aria-hidden="true">{approval.draft}</span><span class="text-primary" data-at="0.62">{approval.approved}</span></span></p>
+					<h3 class="mt-8 font-display text-4xl tracking-[-0.01em]">{approval.heading}</h3>
+					<p class="mt-6 font-display text-2xl leading-relaxed">
+						{approval.paragraphs.before}{" "}<del data-at="0.2">{approval.paragraphs.cut}</del><ins data-at="0.32">{" "}{approval.paragraphs.added}</ins>{approval.paragraphs.after}
+					</p>
+					<p class="mt-5 font-display text-2xl leading-relaxed">{approval.paragraphs.watch}</p>
+					<p class="mt-24 text-sm text-muted-foreground">{approval.note}</p>
+					<Stamp id="stamp-approval" text={approval.stamp} class="text-primary" data-at="0.6" />
+				</article>
+				<div class="act-aside"><p class="text-lg leading-relaxed text-pretty">{approval.body}</p></div>
+			</Act>
+
+			<Act id="record" topic="records" {...record} minute={minuteOf(approval.time)} scene="wall" light image={xray}>
+				<div class="row" data-slot="row">
+					<div class="act-words">
+						<h2 id="record-title" class="title">{record.title}</h2>
+						<p class="mt-5 text-lg leading-relaxed text-pretty">{record.body}</p>
+					</div>
+					<ol>
+						{record.rows.map((row, i) => (
+							<li>
+								<div class="paper" data-slot="paper" aria-hidden="true"><p class="font-display text-lg">{record.papers[i]!.title}</p>{record.papers[i]!.lines.map((line) => <p>{line}</p>)}</div>
+								<div class="entry" data-at={(0.42 + i * 0.1).toFixed(2)}>
+									<p class="font-display text-2xl">{row.date}</p>
+									<p class="mt-1 font-semibold">{row.item}</p>
+									<p class="text-sm">{row.from}</p>
+									<p class:list={["mt-2 flex items-center gap-2 text-sm font-semibold", row.ok ? "text-primary" : "text-warning-foreground"]}>{row.ok && <Icon name="check" class="size-4" />}{row.ok ? record.ok : record.pending}</p>
 								</div>
-							))}
-						</div>
-					</div>
-				</section>
+							</li>
+						))}
+					</ol>
+				</div>
+			</Act>
 
-				<section aria-labelledby="promises-title" class="bg-inverse px-6 py-24 text-inverse-foreground md:px-16 lg:py-32">
-					<div class="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[2fr_3fr] lg:gap-24">
-						<div class="reveal">
-							<h2 id="promises-title" class="font-display text-4xl leading-[1.08] tracking-[-0.02em] md:text-5xl">{t.promises.title}</h2>
-							<p class="mt-6 max-w-sm text-lg leading-relaxed">{t.promises.body}</p>
-						</div>
-						<dl>
-							{t.promises.rows.map(([term, text]) => (
-								<div class="reveal grid gap-x-8 gap-y-1 border-t border-inverse-foreground/25 py-6 last:border-b md:grid-cols-[2fr_3fr]"><dt class="text-xl font-semibold">{term}</dt><dd class="leading-relaxed">{text}</dd></div>
-							))}
-						</dl>
-					</div>
-				</section>
-
-				<section id="plans" aria-labelledby="plans-title" class="px-6 py-24 md:px-16 lg:py-32">
-					<div class="mx-auto max-w-5xl">
-						<h2 id="plans-title" class="reveal font-display text-4xl leading-[1.08] tracking-[-0.02em] md:text-5xl">{t.plans.title}</h2>
-						<p class="reveal mt-6 text-lg text-muted-foreground">{t.plans.body}</p>
-						<table aria-labelledby="plans-title" class="mt-12 w-full text-left">
-							<thead>
-								<tr class="border-b border-foreground">
-									<th scope="col" class="py-4 pr-4 text-sm font-normal text-muted-foreground">{t.plans.feature}</th>
-									{[t.plans.starter, t.plans.growth].map((plan) => <th scope="col" class="w-20 py-4 text-center text-lg font-semibold md:w-40">{plan}</th>)}
-								</tr>
-							</thead>
-							<tbody>
-								{t.plans.rows.map(([feature, ...plans]) => (
-									<tr class="border-b border-border">
-										<th scope="row" class="py-4 pr-4 font-normal">{feature}</th>
-										{plans.map((has) => (
-											<td class="py-4 text-center"><Icon name={has ? "check" : "minus"} class={has ? "inline size-5 text-primary" : "inline size-5 text-muted-foreground"} /><span class="sr-only">{has ? t.plans.included : t.plans.missing}</span></td>
-										))}
-									</tr>
+			<div id="ground" class="relative z-10 bg-background">
+				<div data-chapter data-light data-time={record.time} data-topic="board">
+				<section id="console" aria-labelledby="console-title" class="overflow-clip px-5 pt-24 pb-24 md:px-10 lg:pt-40">
+					<h2 id="console-title" class="title-xl max-w-[18ch]">{t.console.title}</h2>
+					<figure class="board mt-14 lg:mt-20">
+						<figcaption class="flex items-baseline justify-between gap-6 pb-4"><span class="font-display text-3xl">{t.console.boardTitle}</span><span class="text-sm text-muted-foreground">{t.sample}</span></figcaption>
+						<div class="lanes" tabindex="0" role="group" aria-label={t.console.boardTitle}>
+							<ul class="grid min-w-[62rem] grid-cols-5 lg:min-w-0">
+								{t.console.columns.map((column) => (
+									<li class="lane">
+										<p class="flex items-baseline justify-between px-2 pb-3 font-semibold">{column.name}<span class="tabular-nums text-muted-foreground">{column.cards.length}</span></p>
+										<ul>
+											{column.cards.map(([name, kind, when]) => (
+												<li class:list={["slot", name === "Luna" && "slot-luna"]}>
+													{name === "Luna" && <Picture src={luna} alt="" formats={["avif", "webp"]} widths={[480]} sizes="15rem" class="slot-photo" />}
+													<p class="font-display text-2xl">{name}</p>
+													<p class="text-sm text-muted-foreground">{kind}</p>
+													<p class:list={["mt-2 flex items-center gap-2 text-sm tabular-nums", name === "Luna" && "font-semibold text-primary"]}>{name === "Luna" && <Icon name="check" class="size-4" />}{when}</p>
+												</li>
+											))}
+										</ul>
+									</li>
 								))}
-							</tbody>
-						</table>
+							</ul>
+						</div>
+					</figure>
+					<div class="mt-16 grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_2fr]">
+						<p class="max-w-md text-lg leading-relaxed">{t.console.body}</p>
+						<dl class="grid gap-8 md:grid-cols-3">{t.console.points.map(([term, text]) => <div><dt class="font-display text-2xl">{term}</dt><dd class="mt-2 leading-relaxed text-muted-foreground">{text}</dd></div>)}</dl>
 					</div>
 				</section>
 
-				<section id="questions" aria-labelledby="questions-title" class="px-6 pb-24 md:px-16 lg:pb-40">
-					<div class="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[2fr_3fr] lg:gap-24">
-						<h2 id="questions-title" class="reveal font-display text-4xl leading-[1.12] tracking-[-0.01em] text-balance">{t.questions.title}</h2>
-						<div class="border-b border-border">
+				<section aria-labelledby="beside-title" class="beside">
+					<div class="beside-head">
+						<h2 id="beside-title" class="title-xl">{t.beside.title}</h2>
+						<p class="max-w-md text-lg leading-relaxed text-pretty">{t.beside.body}</p>
+					</div>
+					<div class="dock">
+						<div class="dock-ours">
+							<h3 class="font-display text-3xl">{t.beside.ours}</h3>
+							<p class="mt-1 text-muted-foreground">{t.beside.oursNote}</p>
+							<ul>{t.beside.oursList.map(([item, now]) => <li><span class="font-display">{item}</span><span class="text-sm text-muted-foreground">{now}</span></li>)}</ul>
+							<p class="mt-5 text-sm text-muted-foreground">{t.sample}</p>
+						</div>
+						<div class="dock-file" aria-hidden="true">
+							<p class="text-sm font-semibold">{t.beside.file}</p>
+							<ul>{t.beside.fileRows.map(([name, kind]) => <li><span>{name}</span><span>{kind}</span></li>)}</ul>
+							<p class="flex items-center gap-2 text-sm"><Icon name="check" class="size-4 text-primary" />{t.beside.fileCheck}</p>
+						</div>
+						<div class="dock-theirs">
+							<h3 class="font-display text-3xl">{t.beside.theirs}</h3>
+							<p class="mt-1">{t.beside.theirsNote}</p>
+							<ul>{t.beside.theirsList.map((item) => <li class="font-display">{item}</li>)}</ul>
+						</div>
+					</div>
+				</section>
+
+				<section aria-labelledby="promises-title" class="px-5 py-24 md:px-10 lg:py-40">
+					<h2 id="promises-title" class="text-xl font-semibold">{t.promises.title}</h2>
+					<p class="mt-1 text-lg text-muted-foreground">{t.promises.body}</p>
+					<dl class="mt-12">{t.promises.rows.map(([term, text]) => <div class="promise"><dt class="font-display">{term}</dt><dd class="text-lg leading-relaxed">{text}</dd></div>)}</dl>
+				</section>
+
+				<section id="plans" aria-labelledby="plans-title" data-topic="plans" class="plans">
+					<div class="beside-head">
+						<h2 id="plans-title" class="title-xl">{t.plans.title}</h2>
+						<p class="max-w-md text-lg leading-relaxed text-pretty">{t.plans.body}</p>
+					</div>
+					<!-- One viewer with nine panels. Starter lights the top row, Growth lights them all. Every panel can be read unlit. -->
+					<div class="viewer">
+						<div class="viewer-head">
+							<fieldset class="switch">
+								<legend class="sr-only">{t.plans.switch}</legend>
+								<label><input type="radio" name="plan" value="starter" checked />{t.plans.starter}</label>
+								<label><input type="radio" name="plan" value="growth" />{t.plans.growth}</label>
+							</fieldset>
+							<p class="viewer-for"><span>{t.plans.starterFor}</span><span>{t.plans.growthFor}</span></p>
+						</div>
+						<ul class="panels">
+							{[...t.plans.starterList, ...t.plans.growthList].map(([item, note], i) => {
+								const slips = t.plans.slips;
+								return (
+									<li class:list={["panel", i > 4 && "panel-growth"]} style={`--n:${i > 4 ? i - 5 : i}`}>
+										<div class="slip" aria-hidden="true">
+											{i === 0 && <Picture src={night} alt="" formats={["avif", "webp"]} widths={[480]} sizes="18rem" class="slip-photo" />}
+											{i === 1 && <div class="slip-nine">{Array.from({ length: 9 }).map((_, n) => <span class={n === 3 ? "red" : undefined}></span>)}</div>}
+											{i === 2 && <p class="slip-note"><del>{slips.note[0]}</del><ins>{slips.note[1]}</ins></p>}
+											{i === 3 && <Picture src={xray} alt="" formats={["avif", "webp"]} widths={[480]} sizes="18rem" class="slip-photo slip-film" />}
+											{i === 4 && <p class="slip-rule"><span>{slips.rule[0]}</span><Icon name="check" class="size-4" />{slips.rule[1]}</p>}
+											{i === 5 && <p class="slip-rule"><span>{slips.followUp[0]}</span>{slips.followUp[1]}</p>}
+											{i === 6 && <ol class="slip-stages">{slips.stages.map((stage, n) => <li class={n < 3 ? "done" : undefined}>{stage}</li>)}</ol>}
+											{i === 7 && <Picture src={town} alt="" formats={["avif", "webp"]} widths={[480]} sizes="18rem" class="slip-photo" />}
+											{i === 8 && slips.bars.map((bar, n) => <p class="slip-bar" style={`--share:${[34, 78][n]}%`}>{bar}</p>)}
+										</div>
+										<h3>{item}</h3>
+										<p>{note}</p>
+										{i > 4 && <p class="panel-tag">{t.plans.only}</p>}
+									</li>
+								);
+							})}
+							<li class="panel-cta"><Button href={`#${t.landing.id}`} data-book icon="camera" large>{t.plans.choose}</Button></li>
+						</ul>
+					</div>
+					<h3 class="mt-16 text-xl font-semibold">{t.plans.pilot}</h3>
+					<div class="days" aria-hidden="true">{Array.from({ length: 60 }, (_, i) => <span style={`--i:${i}`}></span>)}</div>
+					<ol class="pilot">{t.plans.pilotSteps.map(([when, what]) => <li><p class="font-display text-3xl">{when}</p><p class="mt-2 max-w-xs leading-relaxed">{what}</p></li>)}</ol>
+				</section>
+
+				<section id="questions" aria-labelledby="questions-title" class="px-5 py-24 md:px-10 lg:py-40">
+					<div class="mx-auto max-w-4xl">
+						<h2 id="questions-title" class="title">{t.questions.title}</h2>
+						<div class="mt-10 border-b border-border">
 							{t.questions.items.map(([question, answer]) => (
 								<details class="group border-t border-border">
-									<summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-semibold hover:text-primary">
+									<summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 py-6 font-display text-2xl hover:text-primary">
 										{question}
 										<span class="relative size-4 shrink-0" aria-hidden="true"><span class="absolute top-1/2 h-px w-full bg-current"></span><span class="absolute left-1/2 h-full w-px bg-current group-open:hidden"></span></span>
 									</summary>
-									<p class="max-w-2xl pb-6 leading-relaxed text-muted-foreground">{answer}</p>
+									<p class="max-w-2xl pb-8 text-lg leading-relaxed text-muted-foreground">{answer}</p>
 								</details>
 							))}
 						</div>
 					</div>
 				</section>
-			</div>
 
-			<Place {...t.landing} image={landing} video="landing.mp4" focus="0.6 0.45" tone="dark" once afterGround>
-				<p class="mt-8">
-					{demoUrl ? <a href={demoUrl} class="button-primary button-large">{t.nav.book}</a> : <span class="inline-block rounded-lg border border-dashed border-current px-6 py-3 font-semibold">{t.landing.missing}</span>}
-				</p>
-			</Place>
+				</div>
+
+				<!-- The opening shot again, with the light on. -->
+				<section id={t.landing.id} data-chapter data-light data-time={record.time} aria-labelledby="demo-title" class="morning">
+					<div class="morning-view" aria-hidden="true">
+						<p class="morning-clock font-display">{t.landing.time.split(" ")[0]}<small>{t.landing.time.split(" ")[1]}</small></p>
+						<Picture src={lunaDay} alt="" fallbackFormat="webp" formats={["avif", "webp"]} widths={[640, 960, 1280, 1920]} sizes="(max-width: 1023px) 170vw, 100vw" class="morning-luna" />
+					</div>
+					<div class="morning-ledge">
+						<h2 id="demo-title" class="title-xl max-w-[15ch]">{t.landing.title}</h2>
+						<div class="max-w-md">
+							<p class="text-lg leading-relaxed">{t.landing.body}</p>
+							<p class="mt-6"><Button data-book icon="camera" large>{t.nav.book}</Button></p>
+							<noscript><p class="mt-4 font-semibold">{t.landing.noScript}</p></noscript>
+						</div>
+					</div>
+				</section>
+			</div>
 		</main>
 
-		<footer class="relative z-10 bg-inverse px-6 pt-16 pb-12 lg:pb-28 text-inverse-foreground md:px-16">
-			<div class="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[2fr_1fr]">
+		<footer class="relative z-10 bg-inverse px-5 pt-16 pb-12 text-inverse-foreground md:px-10 lg:pb-32">
+			<div class="grid gap-10 lg:grid-cols-[2fr_1fr]">
 				<div>
-					<p class="flex items-center gap-3 font-display text-[1.75rem] font-medium tracking-[-0.01em]"><span class="size-9" aria-hidden="true" set:html={mark} />{t.brand}</p>
+					<p class="lockup font-display text-3xl"><span aria-hidden="true" set:html={mark} />{t.brand}</p>
 					<p class="mt-4 max-w-sm leading-relaxed">{t.footer.line}</p>
 				</div>
 				<nav aria-label={t.footer.label} class="grid grid-cols-2 gap-x-8 self-start">
 					{t.nav.links.map((link) => <a href={link.href} class="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{link.text}</a>)}
 				</nav>
 			</div>
-			<div class="mx-auto mt-12 grid max-w-7xl gap-4 border-t border-inverse-foreground/25 pt-6 text-sm leading-relaxed lg:grid-cols-2 lg:gap-16">
+			<p class="sign font-display" aria-hidden="true">{t.brand}</p>
+			<div class="mt-12 grid gap-4 border-t border-inverse-foreground/25 pt-6 text-sm leading-relaxed lg:grid-cols-2 lg:gap-16">
 				<p>{t.footer.emergency}</p>
 				<p>{t.footer.credits}</p>
 			</div>
 		</footer>
 
-		<nav aria-label={t.route.label} class="route fixed bottom-4 left-1/2 z-30 hidden -translate-x-1/2 items-center gap-4 rounded-full border border-border bg-card py-1 pr-6 pl-3 lg:flex">
-			<ol class="flex">
-				{stops.map((stop, i) => (
-					<li><a href={`#${stop.id}`} aria-label={stop.label} title={stop.label} aria-current={i === 0 ? "true" : undefined} class="route-stop grid h-11 w-11 place-items-center"><span class="route-dot"></span></a></li>
-				))}
-			</ol>
-			<p class="flex w-40 items-baseline gap-3 text-sm" aria-hidden="true"><span class="font-mono text-xs text-muted-foreground"><span data-route-count>01</span> / {pad(stops.length)}</span><span data-route-label class="font-semibold">{stops[0]!.label}</span></p>
-		</nav>
+		<div class="chrome rail fixed inset-x-0 bottom-0 z-30 hidden items-start gap-8 px-10 lg:flex">
+			<p class="rail-clock font-display" aria-hidden="true"><span data-clock>{home.time}</span><small class="font-sans">{t.route.clock}</small></p>
+			<nav aria-label={t.route.label} class="relative flex-1">
+				<ol data-rail-line>
+					{stops.map((stop, i) => (
+						<li style={`--i:${i}`}><a href={`#${stop.id}`} data-stop aria-current={i === 0 ? "true" : undefined}>{stop.label}</a></li>
+					))}
+				</ol>
+			</nav>
+			<button type="button" hidden data-motion-toggle data-pause={t.motion.pause} data-play={t.motion.play} aria-label={t.motion.pause} class="grid size-11 shrink-0 place-items-center [[hidden]]:hidden">
+				<Icon name="pause" class="motion-pause size-5" /><Icon name="play" class="motion-play size-5" />
+			</button>
+		</div>
 
-		<button type="button" hidden data-motion-toggle data-pause={t.motion.pause} data-play={t.motion.play} class="group fixed right-8 bottom-4 z-30 flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm hover:text-primary [[hidden]]:hidden">
-			<Icon name="pause" class="size-4 group-data-paused:hidden" /><Icon name="play" class="hidden size-4 group-data-paused:block" /><span>{t.motion.pause}</span>
-		</button>
+		<Booking />
 
 		<script>
-			const chapters = [...document.querySelectorAll<HTMLElement>("[data-chapter]")];
-			const stops = [...document.querySelectorAll<HTMLElement>(".route-stop")];
-			const count = document.querySelector("[data-route-count]");
-			const label = document.querySelector("[data-route-label]");
-			const ctaText = document.querySelector("[data-cta-text]");
+			import { startTravel } from "../scripts/travel";
+
+			startTravel((goal) => goal.scrollIntoView({ behavior: "instant" }));
+
 			const root = document.documentElement;
+			const chapters = [...document.querySelectorAll<HTMLElement>("[data-chapter]")];
+			const stops = [...document.querySelectorAll<HTMLElement>("[data-stop]")];
+			const clock = document.querySelector("[data-clock]");
+			const line = document.querySelector<HTMLElement>("[data-rail-line]");
 			const marker = new IntersectionObserver(
 				(entries) => {
 					for (const { isIntersecting, target } of entries) {
@@ -260,25 +409,49 @@ const pad = (n: number) => String(n).padStart(2, "0");
 							if (i === index) stop.setAttribute("aria-current", "true");
 							else stop.removeAttribute("aria-current");
 						});
-						if (count) count.textContent = String(index + 1).padStart(2, "0");
-						if (label) label.textContent = stops[index]?.title ?? "";
-						// The header keeps the button and trades the menu for one line about what is on screen.
-						if (target.dataset.cta && ctaText) ctaText.textContent = target.dataset.cta;
-						root.toggleAttribute("data-moving", Boolean(target.dataset.cta));
+						// The story sets these itself, because its sky turns light half-way through an act.
+						if (root.classList.contains("story")) continue;
+						root.toggleAttribute("data-day", "light" in target.dataset);
+						line?.style.setProperty("--at", String(index + 0.5));
+						if (clock) clock.textContent = target.dataset.time ?? clock.textContent;
 					}
 				},
 				{ rootMargin: "-50% 0px -50% 0px" },
 			);
 			chapters.forEach((chapter) => marker.observe(chapter));
 
+			// The menu marks the part of the page the reader is in: from its own section to the next one in the menu.
+			const menu = [...document.querySelectorAll<HTMLAnchorElement>(".menu a")];
+			const tray = document.querySelector<HTMLElement>(".menu");
+			const parts = [...document.querySelectorAll("main section[id]")];
+			const here = new IntersectionObserver(
+				(entries) => {
+					const seen = entries.find((entry) => entry.isIntersecting)?.target;
+					if (!seen) return;
+					const before = parts.slice(0, parts.indexOf(seen) + 1).reverse();
+					const part = seen.id === "demo" ? undefined : before.find((section) => menu.some((link) => link.hash === `#${section.id}`));
+					menu.forEach((link) => {
+						const on = link.hash === `#${part?.id}`;
+						link.toggleAttribute("data-here", on);
+						if (!on) return;
+						tray?.style.setProperty("--left", `${link.offsetLeft}px`);
+						tray?.style.setProperty("--right", `${tray.clientWidth - link.offsetLeft - link.offsetWidth}px`);
+					});
+					tray?.toggleAttribute("data-on", Boolean(part));
+				},
+				{ rootMargin: "-50% 0px -50% 0px" },
+			);
+			parts.forEach((part) => here.observe(part));
+
 			const stage = document.getElementById("stage");
-			if (stage && root.classList.contains("flight")) {
-				const papers = JSON.parse(stage.dataset.papers ?? "[]");
-				import("../scripts/flight").then(({ startFlight }) => startFlight(stage, [...document.querySelectorAll<HTMLElement>("[data-place]")], papers)).catch((error: unknown) => {
-					// Without the script the stacked page is complete on its own.
-					root.classList.remove("flight");
-					console.error(error);
-				});
+			if (stage && root.classList.contains("story")) {
+				import("../scripts/story")
+					.then(({ startStory }) => startStory(stage, [...document.querySelectorAll<HTMLElement>("[data-act]")], JSON.parse(stage.dataset.papers ?? "[]")))
+					.catch((error: unknown) => {
+						// Without the stage the stacked page is complete on its own.
+						root.classList.remove("story");
+						console.error(error);
+					});
 			}
 		</script>
 	</body>

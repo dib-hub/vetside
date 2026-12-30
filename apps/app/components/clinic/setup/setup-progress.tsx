@@ -9,7 +9,7 @@ export function SetupProgress({ done, plan }: { done: SetupStepKey[]; plan: Plan
   return (
     <div className="flex w-full max-w-sm flex-col gap-2">
       <p className="text-sm tabular-nums">{t("progress", { done: count, total: steps.length })}</p>
-      <div aria-hidden className="h-2 overflow-hidden rounded-full bg-border">
+      <div aria-hidden className="h-2 overflow-hidden rounded-sm bg-border">
         <div className="h-full bg-primary" style={{ width: `${(count / steps.length) * 100}%` }} />
       </div>
     </div>

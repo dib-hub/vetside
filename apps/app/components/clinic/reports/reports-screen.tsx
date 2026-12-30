@@ -120,17 +120,17 @@ export async function ReportsScreen({
       </div>
 
       <section aria-label={t("reports.tiles.title")}>
-        <dl className="grid divide-y divide-border rounded-lg border border-border bg-card text-card-foreground md:grid-cols-5 md:divide-x md:divide-y-0">
+        <dl className="grid divide-y divide-inverse-foreground/20 rounded-lg bg-inverse text-inverse-foreground md:grid-cols-5 md:divide-x md:divide-y-0">
           {METRICS.map((key) => (
             <div
               key={key}
               className="grid grid-cols-[1fr_auto] items-center gap-x-4 px-4 py-3 md:flex md:flex-col md:items-start md:py-4"
             >
               <dt className="text-sm md:order-2">{t(`today.metrics.${key}`)}</dt>
-              <dd className="row-span-2 text-xl font-medium tabular-nums md:order-1 md:text-[1.75rem] md:leading-9">
+              <dd className="row-span-2 text-highlight font-display text-xl tabular-nums md:order-1 md:text-[1.75rem] md:leading-9">
                 {key === "careWonBack" ? money : percent(rates[key])}
               </dd>
-              <dd className="text-xs text-muted-foreground tabular-nums md:order-3">
+              <dd className="text-xs text-inverse-foreground/80 tabular-nums md:order-3">
                 {key === "careWonBack"
                   ? t("reports.tiles.careWonBack", { count: careWonBack.count })
                   : t(`reports.tiles.${key}`, rates[key])}

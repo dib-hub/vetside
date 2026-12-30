@@ -17,7 +17,7 @@ export function ApprovalStamp({ by, at, timeZone }: { by: string; at: string; ti
         </span>
       </span>
       <p className="min-w-0 text-sm">
-        <span className="block font-mono text-xs tracking-[0.14em] text-primary uppercase">
+        <span className="block font-semibold text-primary">
           {t("approved", { date: format.dateTime(moment, { month: "short", day: "numeric", timeZone }) })}
         </span>
         {t("by", { name: by, time: format.dateTime(moment, { hour: "numeric", minute: "2-digit", timeZone }) })}

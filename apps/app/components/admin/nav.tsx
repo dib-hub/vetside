@@ -47,7 +47,7 @@ export function AdminNav({ name }: { name?: string }) {
                 <Link
                   href={href}
                   aria-current={current ? "page" : undefined}
-                  className={cn("flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium whitespace-nowrap text-inverse-foreground/80 outline-inverse-foreground hover:bg-inverse-foreground/10 hover:text-inverse-foreground active:bg-inverse-foreground/10", current && "bg-inverse-foreground/15 text-inverse-foreground")}
+                  className={cn("flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium whitespace-nowrap text-inverse-foreground/80 outline-inverse-foreground hover:bg-inverse-foreground/10 hover:text-inverse-foreground active:bg-inverse-foreground/10", current && "bg-highlight font-semibold text-highlight-foreground hover:bg-highlight hover:text-highlight-foreground active:bg-highlight")}
                 >
                   <Icon aria-hidden className="size-5" strokeWidth={1.5} />
                   {t(key)}

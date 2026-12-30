@@ -10,7 +10,7 @@ export function Stamp({ text, className }: { text: string; className?: string })
       <circle cx="64" cy="64" r="41" strokeWidth="1" strokeDasharray="3 4" />
       <path d="M50 60 62 78 82 50" strokeWidth="4" />
       <path id={ring} d="M64 116a52 52 0 1 1 .01 0" stroke="none" />
-      <text className="font-mono uppercase" fontSize="12" letterSpacing="0.14em" fill="currentColor" stroke="none">
+      <text className="font-semibold" fontSize="12.5" letterSpacing="0.06em" fill="currentColor" stroke="none">
         <textPath href={`#${ring}`} startOffset="50%" textAnchor="middle">{text}</textPath>
       </text>
     </svg>

@@ -120,15 +120,15 @@ async function KeyNumbers({ today, currency, hasFollowUps }: { today: string; cu
 
   return (
     <section aria-label={t("title")}>
-      <dl className="grid divide-y divide-border rounded-lg border border-border bg-card text-card-foreground md:auto-cols-fr md:grid-flow-col md:divide-x md:divide-y-0">
+      <dl className="grid divide-y divide-inverse-foreground/20 rounded-lg bg-inverse text-inverse-foreground md:auto-cols-fr md:grid-flow-col md:divide-x md:divide-y-0">
         {tiles.map(({ key, value, period }) => (
           <div
             key={key}
             className="grid grid-cols-[1fr_auto] items-center gap-x-4 px-4 py-3 md:flex md:flex-col md:items-start md:py-4"
           >
             <dt className="text-sm md:order-2">{t(key)}</dt>
-            <dd className="row-span-2 text-xl font-medium tabular-nums md:order-1 md:text-[1.75rem] md:leading-9">{value}</dd>
-            <dd className="text-xs text-muted-foreground md:order-3">{period}</dd>
+            <dd className="row-span-2 text-highlight font-display text-xl tabular-nums md:order-1 md:text-[1.75rem] md:leading-9">{value}</dd>
+            <dd className="text-xs text-inverse-foreground/80 md:order-3">{period}</dd>
           </div>
         ))}
       </dl>

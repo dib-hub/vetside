@@ -112,10 +112,10 @@ export function TodayBoard({
           {BOARD_COLUMNS.map((column) => {
             const columnVisits = shown.filter((visit) => boardColumn(visit) === column);
             return (
-              <section key={column} id={column} aria-labelledby={`${column}-title`} className="min-w-0 scroll-mt-4">
+              <section key={column} id={column} aria-labelledby={`${column}-title`} className="min-w-0 scroll-mt-4 rounded-lg bg-muted p-3">
                 <h3
                   id={`${column}-title`}
-                  className="mb-3 flex items-baseline justify-between gap-2 border-b border-input pb-2 text-sm font-semibold"
+                  className="mb-3 flex items-baseline justify-between gap-2 text-sm font-semibold"
                 >
                   {t(`board.columns.${column}`)}
                   <span className="font-mono text-sm font-normal text-muted-foreground">{columnVisits.length}</span>

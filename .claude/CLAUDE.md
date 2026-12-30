@@ -8,7 +8,7 @@ Clinic-connected virtual vet platform. The source of truth is `docs/build-spec.p
 | --- | --- | --- |
 | `apps/marketing` | Static public site: `/`, `/for-clinics`, `/help`, `/legal/*` | Astro 7, Tailwind v4 |
 | `apps/app` | The product: owner app `/app`, clinic console `/clinic`, admin `/admin`, clinic page `/c/[slug]`, token pages `/share` and `/r`, auth, `/api` | Next.js 16 (App Router), Tailwind v4 |
-| `packages/ui` | The design system: `tokens.css` (colour, type, dark mode), `brand/` (the mark); shared components later | CSS |
+| `packages/ui` | The design system: `tokens.css` (the evergreen brand: colour, type, corners, dark mode), `brand/` (the mark); shared components later | CSS |
 | `packages/core` | Pure domain code with no I/O: statuses, Zod schemas, the rules engine | TypeScript |
 | `supabase/` | Migrations, seed, RLS tests. Not created yet: `pnpm dlx supabase init` at the root | Postgres |
 | `docs/` | The build spec, and `clinic-plan.md`: the phased plan for `/clinic`, frontend only for now, on dummy data in `apps/app/data/clinic` | |

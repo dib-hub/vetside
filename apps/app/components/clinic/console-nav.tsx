@@ -53,9 +53,9 @@ export function ConsoleNav({ screens, onNavigate }: { screens: NavScreen[]; onNa
                 onClick={onNavigate}
                 aria-current={isCurrent ? "page" : undefined}
                 className={cn(
-                  "relative flex min-h-11 items-center gap-3 rounded-md px-3 text-sm transition-colors duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-highlight",
+                  "flex min-h-11 items-center gap-3 rounded-md px-3 text-sm transition-colors duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-highlight",
                   isCurrent
-                    ? "bg-primary font-medium text-primary-foreground before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-highlight"
+                    ? "bg-highlight font-semibold text-highlight-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-inverse"
                     : "hover:bg-inverse-foreground/10 active:bg-inverse-foreground/15",
                 )}
               >

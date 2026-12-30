@@ -14,13 +14,17 @@ The element's own style is its finished state. The keyframe supplies only the st
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .reveal {
-      animation: rise-in linear both;
+      animation-name: rise-in;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: view();
       animation-range: entry 0% entry 60%;
     }
   }
 }
 ```
+
+Do not use the `animation` shorthand here: the build folds the timeline into it, browsers reject the result, and the effect silently stops working in production only.
 
 Browsers without scroll-driven animation show the content with no animation. That is the fallback; do not add a scroll listener to imitate it.
 
@@ -42,7 +46,9 @@ Image wipe: same structure, animating `clip-path` from `inset(0 0 100% 0)`. Para
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
     .page-progress {
-      animation: grow-x linear both;
+      animation-name: grow-x;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: scroll(root);
     }
   }
@@ -69,7 +75,7 @@ Mark the current chapter with an `IntersectionObserver` that moves `aria-current
 
 Pin with CSS, not a library: a tall section with a `position: sticky` child one screen high. The steps are ordinary stacked sections in the HTML; the sticky layout applies only on wide screens with motion allowed.
 
-- Read the scroll position once per frame, for the whole page, and write the result to a custom property the CSS uses. `src/scripts/flight.ts` does this with `--text` and `--card`. Do not add a second listener.
+- Read the scroll position once per frame, for the whole page, and write the result to a custom property the CSS uses. `src/scripts/story.ts` does this with `--words` and `data-at`. Do not add a second listener.
 - Measure positions on resize, not on every frame.
 - Scrubbed values are linear or eased by distance, never by time, so they do not lag the finger.
 
@@ -79,4 +85,4 @@ Words are wrapped in spans at build time and staggered with `animation-delay`: r
 
 ## Smooth scrolling (Lenis)
 
-Lenis starts with the flight and nowhere else, and is stepped from the flight's own frame loop (`autoRaf: false`). Never on touch devices: native scrolling is better there.
+Lenis starts with the stage and nowhere else, and is stepped from the stage's own frame loop (`autoRaf: false`). Do not use its `anchors` option: it lets the browser jump first. `travel.ts` handles clicks on `#` links: a near section scrolls, a far one changes over with a soft wipe in the direction of travel (`document.startViewTransition`), because racing past five acts looks broken. With reduced motion it jumps. It then moves focus to the section. Never on touch devices: native scrolling is better there.
