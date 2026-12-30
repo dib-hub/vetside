@@ -130,7 +130,7 @@ function templates(now: number): T.Template[] {
     record_ready: ["Check {{pet_name}}'s new record", "Hi {{owner_name}},\n\nWe have read your file. Check each item before it is saved:\n{{link}}"],
     receipt: ["Receipt from {{clinic_name}}", "Hi {{owner_name}},\n\nYou paid {{amount}} for {{pet_name}}.\n\nSee your receipt:\n{{link}}"],
     payment_failed: ["Your payment did not go through", "Hi {{owner_name}},\n\nWe could not charge {{amount}} for {{pet_name}}'s visit.\n\nPay here:\n{{link}}"],
-    clinic_invite: ["{{owner_name}} would like to use Vetside with you", "Hello {{clinic_name}},\n\nI'd like to book visits and share my pet's records with you on Vetside. Would you join?\n\n{{link}}\n\n{{owner_name}}"],
+    clinic_invite: ["{{owner_name}} would like to use PetVet with you", "Hello {{clinic_name}},\n\nI'd like to book visits and share my pet's records with you on PetVet. Would you join?\n\n{{link}}\n\n{{owner_name}}"],
     referral_sent: ["Referral for {{pet_name}}", "{{clinic_name}} has referred {{pet_name}} to you.\n\nSee the records and update the status:\n{{link}}"],
     referral_updated: ["{{pet_name}}'s referral: {{status}}", "The referral for {{pet_name}} is now: {{status}}.\n\nOpen it:\n{{link}}"],
     staff_invite: ["Join {{clinic_name}} on PetVet", "You have been invited to {{clinic_name}}.\n\nSet up your account:\n{{link}}"],

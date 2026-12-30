@@ -359,8 +359,8 @@ test.describe("on an iPhone", () => {
     await bookExam(page);
     await open(page, "/app/visits");
     await page.getByRole("link", { name: /Clinic exam/ }).first().click();
-    await expect(page.getByText("Keep Vetside on your home screen")).toHaveCount(0);
+    await expect(page.getByText("Keep PetVet on your home screen")).toHaveCount(0);
     await page.getByRole("button", { name: "Pay $85.00" }).click();
-    await expect(page.getByText("Keep Vetside on your home screen")).toBeVisible();
+    await expect(page.getByText("Keep PetVet on your home screen")).toBeVisible();
   });
 });
